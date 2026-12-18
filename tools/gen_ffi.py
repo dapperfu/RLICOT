@@ -85,7 +85,7 @@ def parse(path):
     return name, ret, args, types
 
 
-RUST_KEYWORDS = {"type", "fn", "mod", "ref", "use", "impl", "trait", "loop", "move", "box", "where", "in", "as"}
+RUST_KEYWORDS = {"type", "struct", "enum", "match", "const", "static", "self", "super", "crate", "let", "mut", "fn", "pub", "dyn", "abstract", "final", "override", "virtual", "yield", "macro", "async", "await", "try", "gen", "fn", "mod", "ref", "use", "impl", "trait", "loop", "move", "box", "where", "in", "as"}
 
 
 def ident(name):
