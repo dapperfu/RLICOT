@@ -53,7 +53,9 @@ fn main() {
 
     println!("cargo:rustc-link-search=native={}", out.display());
     println!("cargo:rustc-link-lib=static=slicot");
-    println!("cargo:rustc-link-lib=dylib=lapack");
-    println!("cargo:rustc-link-lib=dylib=blas");
-    println!("cargo:rustc-link-lib=dylib=gfortran");
+    // Versioned sonames: Debian/Ubuntu ship them with the runtime packages,
+    // while the unversioned libblas.so/liblapack.so need the -dev packages.
+    for lib in ["liblapack.so.3", "libblas.so.3", "libgfortran.so.5"] {
+        println!("cargo:rustc-link-arg=-l:{lib}");
+    }
 }
