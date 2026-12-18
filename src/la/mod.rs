@@ -5,6 +5,7 @@
 pub mod aux;
 pub mod dgetrf;
 pub mod dgetrs;
+pub mod dlange;
 pub mod level1;
 pub mod level2;
 pub mod level3;
