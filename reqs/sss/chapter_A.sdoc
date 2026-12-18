@@ -1,0 +1,1107 @@
+[DOCUMENT]
+TITLE: SLICOT Chapter A: Analysis Routines - Rust Port
+
+[REQUIREMENT]
+UID: SSS-AB01MD
+STATUS: Draft
+TITLE: Port AB01MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB01MD (slicot/src/AB01MD.f) that satisfies the following purpose::
+
+    To find a controllable realization for the linear time-invariant
+    single-input system
+
+            dX/dt = A * X + B * U,
+
+    where A is an N-by-N matrix and B is an N element vector which
+    are reduced by this routine to orthogonal canonical form using
+    (and optionally accumulating) orthogonal similarity
+    transformations.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB01ND
+STATUS: Draft
+TITLE: Port AB01ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB01ND (slicot/src/AB01ND.f) that satisfies the following purpose::
+
+    To find a controllable realization for the linear time-invariant
+    multi-input system
+
+            dX/dt = A * X + B * U,
+
+    where A and B are N-by-N and N-by-M matrices, respectively,
+    which are reduced by this routine to orthogonal canonical form
+    using (and optionally accumulating) orthogonal similarity
+    transformations.  Specifically, the pair (A, B) is reduced to
+    the pair (Ac, Bc),  Ac = Z' * A * Z,  Bc = Z' * B,  given by
+
+            [ Acont     *    ]         [ Bcont ]
+       Ac = [                ],   Bc = [       ],
+            [   0    Auncont ]         [   0   ]
+
+       and
+
+               [ A11 A12  . . .  A1,p-1 A1p ]         [ B1 ]
+               [ A21 A22  . . .  A2,p-1 A2p ]         [ 0  ]
+               [  0  A32  . . .  A3,p-1 A3p ]         [ 0  ]
+       Acont = [  .   .   . . .    .     .  ],   Bc = [ .  ],
+               [  .   .     . .    .     .  ]         [ .  ]
+               [  .   .       .    .     .  ]         [ .  ]
+               [  0   0   . . .  Ap,p-1 App ]         [ 0  ]
+
+    where the blocks  B1, A21, ..., Ap,p-1  have full row ranks and
+    p is the controllability index of the pair.  The size of the
+    block  Auncont is equal to the dimension of the uncontrollable
+    subspace of the pair (A, B).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB01OD
+STATUS: Draft
+TITLE: Port AB01OD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB01OD (slicot/src/AB01OD.f) that satisfies the following purpose::
+
+    To reduce the matrices A and B using (and optionally accumulating)
+    state-space and input-space transformations U and V respectively,
+    such that the pair of matrices
+
+       Ac = U' * A * U,    Bc = U' * B * V
+
+    are in upper "staircase" form. Specifically,
+
+            [ Acont     *    ]         [ Bcont ]
+       Ac = [                ],   Bc = [       ],
+            [   0    Auncont ]         [   0   ]
+
+       and
+
+               [ A11 A12  . . .  A1,p-1 A1p ]         [ B1 ]
+               [ A21 A22  . . .  A2,p-1 A2p ]         [ 0  ]
+               [  0  A32  . . .  A3,p-1 A3p ]         [ 0  ]
+       Acont = [  .   .   . . .    .     .  ],   Bc = [ .  ],
+               [  .   .     . .    .     .  ]         [ .  ]
+               [  .   .       .    .     .  ]         [ .  ]
+               [  0   0   . . .  Ap,p-1 App ]         [ 0  ]
+
+    where the blocks  B1, A21, ..., Ap,p-1  have full row ranks and
+    p is the controllability index of the pair.  The size of the
+    block Auncont is equal to the dimension of the uncontrollable
+    subspace of the pair (A, B).  The first stage of the reduction,
+    the "forward" stage, accomplishes the reduction to the orthogonal
+    canonical form (see SLICOT library routine AB01ND). The blocks
+    B1, A21, ..., Ap,p-1 are further reduced in a second, "backward"
+    stage to upper triangular form using RQ factorization. Each of
+    these stages is optional.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB04MD
+STATUS: Draft
+TITLE: Port AB04MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB04MD (slicot/src/AB04MD.f) that satisfies the following purpose::
+
+    To perform a transformation on the parameters (A,B,C,D) of a
+    system, which is equivalent to a bilinear transformation of the
+    corresponding transfer function matrix.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB05MD
+STATUS: Draft
+TITLE: Port AB05MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB05MD (slicot/src/AB05MD.f) that satisfies the following purpose::
+
+    To obtain the state-space model (A,B,C,D) for the cascaded
+    inter-connection of two systems, each given in state-space form.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB05ND
+STATUS: Draft
+TITLE: Port AB05ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB05ND (slicot/src/AB05ND.f) that satisfies the following purpose::
+
+    To obtain the state-space model (A,B,C,D) for the feedback
+    inter-connection of two systems, each given in state-space form.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB05OD
+STATUS: Draft
+TITLE: Port AB05OD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB05OD (slicot/src/AB05OD.f) that satisfies the following purpose::
+
+    To obtain the state-space model (A,B,C,D) for rowwise
+    concatenation (parallel inter-connection on outputs, with separate
+    inputs) of two systems, each given in state-space form.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB05PD
+STATUS: Draft
+TITLE: Port AB05PD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB05PD (slicot/src/AB05PD.f) that satisfies the following purpose::
+
+    To compute the state-space model G = (A,B,C,D) corresponding to
+    the sum G = G1 + alpha*G2, where G1 = (A1,B1,C1,D1) and
+    G2 = (A2,B2,C2,D2).  G, G1, and G2 are the transfer-function
+    matrices of the corresponding state-space models.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB05QD
+STATUS: Draft
+TITLE: Port AB05QD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB05QD (slicot/src/AB05QD.f) that satisfies the following purpose::
+
+    To append two systems G1 and G2 in state-space form together.
+    If G1 = (A1,B1,C1,D1) and G2 = (A2,B2,C2,D2) are the state-space
+    models of the given two systems having the transfer-function
+    matrices G1 and G2, respectively, this subroutine constructs the
+    state-space model G = (A,B,C,D) which corresponds to the
+    transfer-function matrix
+
+                          ( G1 0  )
+                      G = (       )
+                          ( 0  G2 )
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB05RD
+STATUS: Draft
+TITLE: Port AB05RD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB05RD (slicot/src/AB05RD.f) that satisfies the following purpose::
+
+    To construct for a given state space system (A,B,C,D) the closed-
+    loop system (Ac,Bc,Cc,Dc) corresponding to the mixed output and
+    state feedback control law
+
+         u = alpha*F*y + beta*K*x + G*v
+         z = H*y.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB05SD
+STATUS: Draft
+TITLE: Port AB05SD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB05SD (slicot/src/AB05SD.f) that satisfies the following purpose::
+
+    To construct for a given state space system (A,B,C,D) the closed-
+    loop system (Ac,Bc,Cc,Dc) corresponding to the output feedback
+    control law
+
+         u = alpha*F*y + v.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB07MD
+STATUS: Draft
+TITLE: Port AB07MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB07MD (slicot/src/AB07MD.f) that satisfies the following purpose::
+
+    To find the dual of a given state-space representation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB07ND
+STATUS: Draft
+TITLE: Port AB07ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB07ND (slicot/src/AB07ND.f) that satisfies the following purpose::
+
+    To compute the inverse (Ai,Bi,Ci,Di) of a given system (A,B,C,D).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB08MD
+STATUS: Draft
+TITLE: Port AB08MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB08MD (slicot/src/AB08MD.f) that satisfies the following purpose::
+
+    To compute the normal rank of the transfer-function matrix of a
+    state-space model (A,B,C,D).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB08ND
+STATUS: Draft
+TITLE: Port AB08ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB08ND (slicot/src/AB08ND.f) that satisfies the following purpose::
+
+    To construct for a linear multivariable system described by a
+    state-space model (A,B,C,D) a regular pencil (lambda*B - A ) which
+                                                          f   f
+    has the invariant zeros of the system as generalized eigenvalues.
+    The routine also computes the orders of the infinite zeros and the
+    right and left Kronecker indices of the system (A,B,C,D).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB08NX
+STATUS: Draft
+TITLE: Port AB08NX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB08NX (slicot/src/AB08NX.f) that satisfies the following purpose::
+
+    To extract from the (N+P)-by-(M+N) system
+                 ( B  A )
+                 ( D  C )
+    an (NU+MU)-by-(M+NU) "reduced" system
+                 ( B' A')
+                 ( D' C')
+    having the same transmission zeros but with D' of full row rank.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09AD
+STATUS: Draft
+TITLE: Port AB09AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09AD (slicot/src/AB09AD.f) that satisfies the following purpose::
+
+    To compute a reduced order model (Ar,Br,Cr) for a stable original
+    state-space representation (A,B,C) by using either the square-root
+    or the balancing-free square-root Balance & Truncate (B & T)
+    model reduction method.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09AX
+STATUS: Draft
+TITLE: Port AB09AX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09AX (slicot/src/AB09AX.f) that satisfies the following purpose::
+
+    To compute a reduced order model (Ar,Br,Cr) for a stable original
+    state-space representation (A,B,C) by using either the square-root
+    or the balancing-free square-root Balance & Truncate model
+    reduction method. The state dynamics matrix A of the original
+    system is an upper quasi-triangular matrix in real Schur canonical
+    form. The matrices of the reduced order system are computed using
+    the truncation formulas:
+
+         Ar = TI * A * T ,  Br = TI * B ,  Cr = C * T .
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09BD
+STATUS: Draft
+TITLE: Port AB09BD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09BD (slicot/src/AB09BD.f) that satisfies the following purpose::
+
+    To compute a reduced order model (Ar,Br,Cr,Dr) for a stable
+    original state-space representation (A,B,C,D) by using either the
+    square-root or the balancing-free square-root Singular
+    Perturbation Approximation (SPA) model reduction method.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09BX
+STATUS: Draft
+TITLE: Port AB09BX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09BX (slicot/src/AB09BX.f) that satisfies the following purpose::
+
+    To compute a reduced order model (Ar,Br,Cr,Dr) for a stable
+    original state-space representation (A,B,C,D) by using either the
+    square-root or the balancing-free square-root
+    Singular Perturbation Approximation (SPA) model reduction method.
+    The state dynamics matrix A of the original system is an upper
+    quasi-triangular matrix in real Schur canonical form. The matrices
+    of a minimal realization are computed using the truncation
+    formulas:
+
+         Am = TI * A * T ,  Bm = TI * B ,  Cm = C * T .      (1)
+
+    Am, Bm, Cm and D serve further for computing the SPA of the given
+    system.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09CD
+STATUS: Draft
+TITLE: Port AB09CD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09CD (slicot/src/AB09CD.f) that satisfies the following purpose::
+
+    To compute a reduced order model (Ar,Br,Cr,Dr) for a stable
+    original state-space representation (A,B,C,D) by using the
+    optimal Hankel-norm approximation method in conjunction with
+    square-root balancing.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09CX
+STATUS: Draft
+TITLE: Port AB09CX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09CX (slicot/src/AB09CX.f) that satisfies the following purpose::
+
+    To compute a reduced order model (Ar,Br,Cr,Dr) for a stable
+    original state-space representation (A,B,C,D) by using the optimal
+    Hankel-norm approximation method in conjunction with square-root
+    balancing. The state dynamics matrix A of the original system is
+    an upper quasi-triangular matrix in real Schur canonical form.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09DD
+STATUS: Draft
+TITLE: Port AB09DD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09DD (slicot/src/AB09DD.f) that satisfies the following purpose::
+
+    To compute a reduced order model by using singular perturbation
+    approximation formulas.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09ED
+STATUS: Draft
+TITLE: Port AB09ED
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09ED (slicot/src/AB09ED.f) that satisfies the following purpose::
+
+    To compute a reduced order model (Ar,Br,Cr,Dr) for an original
+    state-space representation (A,B,C,D) by using the optimal
+    Hankel-norm approximation method in conjunction with square-root
+    balancing for the ALPHA-stable part of the system.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09FD
+STATUS: Draft
+TITLE: Port AB09FD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09FD (slicot/src/AB09FD.f) that satisfies the following purpose::
+
+    To compute a reduced order model (Ar,Br,Cr) for an original
+    state-space representation (A,B,C) by using either the square-root
+    or the balancing-free square-root Balance & Truncate (B & T)
+    model reduction method in conjunction with stable coprime
+    factorization techniques.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09GD
+STATUS: Draft
+TITLE: Port AB09GD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09GD (slicot/src/AB09GD.f) that satisfies the following purpose::
+
+    To compute a reduced order model (Ar,Br,Cr,Dr) for an original
+    state-space representation (A,B,C,D) by using either the
+    square-root or the balancing-free square-root Singular
+    Perturbation Approximation (SPA) model reduction method in
+    conjunction with stable coprime factorization techniques.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09HD
+STATUS: Draft
+TITLE: Port AB09HD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09HD (slicot/src/AB09HD.f) that satisfies the following purpose::
+
+    To compute a reduced order model (Ar,Br,Cr,Dr) for an original
+    state-space representation (A,B,C,D) by using the stochastic
+    balancing approach in conjunction with the square-root or
+    the balancing-free square-root Balance & Truncate (B&T)
+    or Singular Perturbation Approximation (SPA) model reduction
+    methods for the ALPHA-stable part of the system.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09HX
+STATUS: Draft
+TITLE: Port AB09HX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09HX (slicot/src/AB09HX.f) that satisfies the following purpose::
+
+    To compute a reduced order model (Ar,Br,Cr,Dr) for an original
+    stable state-space representation (A,B,C,D) by using the
+    stochastic balancing approach in conjunction with the square-root
+    or the balancing-free square-root Balance & Truncate (B&T) or
+    Singular Perturbation Approximation (SPA) model reduction methods.
+    The state dynamics matrix A of the original system is an upper
+    quasi-triangular matrix in real Schur canonical form and D must be
+    full row rank.
+
+    For the B&T approach, the matrices of the reduced order system
+    are computed using the truncation formulas:
+
+         Ar = TI * A * T ,  Br = TI * B ,  Cr = C * T .     (1)
+
+    For the SPA approach, the matrices of a minimal realization
+    (Am,Bm,Cm) are computed using the truncation formulas:
+
+         Am = TI * A * T ,  Bm = TI * B ,  Cm = C * T .     (2)
+
+    Am, Bm, Cm and D serve further for computing the SPA of the given
+    system.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09HY
+STATUS: Draft
+TITLE: Port AB09HY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09HY (slicot/src/AB09HY.f) that satisfies the following purpose::
+
+    To compute the Cholesky factors Su and Ru of the controllability
+    Grammian P = Su*Su' and observability Grammian Q = Ru'*Ru,
+    respectively, satisfying
+
+           A*P  + P*A' +  scalec^2*B*B'   = 0,       (1)
+
+           A'*Q + Q*A  +  scaleo^2*Cw'*Cw = 0,       (2)
+
+    where
+           Cw = Hw - Bw'*X,
+           Hw = inv(Dw)*C,
+           Bw = (B*D' + P*C')*inv(Dw'),
+           D*D' = Dw*Dw' (Dw upper triangular),
+
+    and, with Aw = A - Bw*Hw, X is the stabilizing solution of the
+    Riccati equation
+
+           Aw'*X + X*Aw + Hw'*Hw + X*Bw*Bw'*X = 0.   (3)
+
+    The P-by-M matrix D must have full row rank. Matrix A must be
+    stable and in a real Schur form.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09ID
+STATUS: Draft
+TITLE: Port AB09ID
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09ID (slicot/src/AB09ID.f) that satisfies the following purpose::
+
+    To compute a reduced order model (Ar,Br,Cr,Dr) for an original
+    state-space representation (A,B,C,D) by using the frequency
+    weighted square-root or balancing-free square-root
+    Balance & Truncate (B&T) or Singular Perturbation Approximation
+    (SPA) model reduction methods. The algorithm tries to minimize
+    the norm of the frequency-weighted error
+
+          ||V*(G-Gr)*W||
+
+    where G and Gr are the transfer-function matrices of the original
+    and reduced order models, respectively, and V and W are
+    frequency-weighting transfer-function matrices. V and W must not
+    have poles on the imaginary axis for a continuous-time
+    system or on the unit circle for a discrete-time system.
+    If G is unstable, only the ALPHA-stable part of G is reduced.
+    In case of possible pole-zero cancellations in V*G and/or G*W,
+    the absolute values of parameters ALPHAO and/or ALPHAC must be
+    different from 1.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09IX
+STATUS: Draft
+TITLE: Port AB09IX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09IX (slicot/src/AB09IX.f) that satisfies the following purpose::
+
+    To compute a reduced order model (Ar,Br,Cr,Dr) for an original
+    state-space representation (A,B,C,D) by using the square-root or
+    balancing-free square-root Balance & Truncate (B&T) or
+    Singular Perturbation Approximation (SPA) model reduction methods.
+    The computation of truncation matrices TI and T is based on
+    the Cholesky factor S of a controllability Grammian P = S*S'
+    and the Cholesky factor R of an observability Grammian Q = R'*R,
+    where S and R are given upper triangular matrices.
+
+    For the B&T approach, the matrices of the reduced order system
+    are computed using the truncation formulas:
+
+         Ar = TI * A * T ,  Br = TI * B ,  Cr = C * T .     (1)
+
+    For the SPA approach, the matrices of a minimal realization
+    (Am,Bm,Cm) are computed using the truncation formulas:
+
+         Am = TI * A * T ,  Bm = TI * B ,  Cm = C * T .     (2)
+
+    Am, Bm, Cm and D serve further for computing the SPA of the given
+    system.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09IY
+STATUS: Draft
+TITLE: Port AB09IY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09IY (slicot/src/AB09IY.f) that satisfies the following purpose::
+
+    To compute for given state-space representations
+    (A,B,C,0), (AV,BV,CV,DV), and (AW,BW,CW,DW) of the
+    transfer-function matrices G, V and W, respectively,
+    the Cholesky factors of the frequency-weighted
+    controllability and observability Grammians corresponding
+    to a frequency-weighted model reduction problem.
+    G, V and W must be stable transfer-function matrices with
+    the state matrices A, AV, and AW in real Schur form.
+    It is assumed that the state space realizations (AV,BV,CV,DV)
+    and (AW,BW,CW,DW) are minimal. In case of possible pole-zero
+    cancellations in forming V*G and/or G*W, the parameters for the
+    choice of frequency-weighted Grammians ALPHAO and/or ALPHAC,
+    respectively, must be different from 1.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09JD
+STATUS: Draft
+TITLE: Port AB09JD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09JD (slicot/src/AB09JD.f) that satisfies the following purpose::
+
+    To compute a reduced order model (Ar,Br,Cr,Dr) for an original
+    state-space representation (A,B,C,D) by using the frequency
+    weighted optimal Hankel-norm approximation method.
+    The Hankel norm of the weighted error
+
+          op(V)*(G-Gr)*op(W)
+
+    is minimized, where G and Gr are the transfer-function matrices
+    of the original and reduced systems, respectively, V and W are
+    invertible transfer-function matrices representing the left and
+    right frequency weights, and op(X) denotes X, inv(X), conj(X) or
+    conj(inv(X)). V and W are specified by their state space
+    realizations (AV,BV,CV,DV) and (AW,BW,CW,DW), respectively.
+    When minimizing ||V*(G-Gr)*W||, V and W must be antistable.
+    When minimizing inv(V)*(G-Gr)*inv(W), V and W must have only
+    antistable zeros.
+    When minimizing conj(V)*(G-Gr)*conj(W), V and W must be stable.
+    When minimizing conj(inv(V))*(G-Gr)*conj(inv(W)), V and W must
+    be minimum-phase.
+    If the original system is unstable, then the frequency weighted
+    Hankel-norm approximation is computed only for the
+    ALPHA-stable part of the system.
+
+    For a transfer-function matrix G, conj(G) denotes the conjugate
+    of G given by G'(-s) for a continuous-time system or G'(1/z)
+    for a discrete-time system.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09JV
+STATUS: Draft
+TITLE: Port AB09JV
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09JV (slicot/src/AB09JV.f) that satisfies the following purpose::
+
+    To construct a state-space representation (A,BS,CS,DS) of the
+    projection of V*G or conj(V)*G containing the poles of G, from the
+    state-space representations (A,B,C,D) and (AV-lambda*EV,BV,CV,DV),
+    of the transfer-function matrices G and V, respectively.
+    G is assumed to be a stable transfer-function matrix and
+    the state matrix A must be in a real Schur form.
+    When computing the stable projection of V*G, it is assumed
+    that G and V have completely distinct poles.
+    When computing the stable projection of conj(V)*G, it is assumed
+    that G and conj(V) have completely distinct poles.
+
+    Note: For a transfer-function matrix G, conj(G) denotes the
+    conjugate of G given by G'(-s) for a continuous-time system or
+    G'(1/z) for a discrete-time system.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09JW
+STATUS: Draft
+TITLE: Port AB09JW
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09JW (slicot/src/AB09JW.f) that satisfies the following purpose::
+
+    To construct a state-space representation (A,BS,CS,DS) of the
+    projection of G*W or G*conj(W) containing the poles of G, from the
+    state-space representations (A,B,C,D) and (AW-lambda*EW,BW,CW,DW),
+    of the transfer-function matrices G and W, respectively.
+    G is assumed to be a stable transfer-function matrix and
+    the state matrix A must be in a real Schur form.
+    When computing the stable projection of G*W, it is assumed
+    that G and W have completely distinct poles.
+    When computing the stable projection of G*conj(W), it is assumed
+    that G and conj(W) have completely distinct poles.
+
+    Note: For a transfer-function matrix G, conj(G) denotes the
+    conjugate of G given by G'(-s) for a continuous-time system or
+    G'(1/z) for a discrete-time system.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09JX
+STATUS: Draft
+TITLE: Port AB09JX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09JX (slicot/src/AB09JX.f) that satisfies the following purpose::
+
+    To check stability/antistability of finite eigenvalues with
+    respect to a given stability domain.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09KD
+STATUS: Draft
+TITLE: Port AB09KD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09KD (slicot/src/AB09KD.f) that satisfies the following purpose::
+
+    To compute a reduced order model (Ar,Br,Cr,Dr) for an original
+    state-space representation (A,B,C,D) by using the frequency
+    weighted optimal Hankel-norm approximation method.
+    The Hankel norm of the weighted error
+
+          V*(G-Gr)*W    or    conj(V)*(G-Gr)*conj(W)
+
+    is minimized, where G and Gr are the transfer-function matrices
+    of the original and reduced systems, respectively, and V and W
+    are the transfer-function matrices of the left and right frequency
+    weights, specified by their state space realizations (AV,BV,CV,DV)
+    and (AW,BW,CW,DW), respectively. When minimizing the weighted
+    error V*(G-Gr)*W, V and W must be antistable transfer-function
+    matrices. When minimizing conj(V)*(G-Gr)*conj(W), V and W must be
+    stable transfer-function matrices.
+    Additionally, V and W must be invertible transfer-function
+    matrices, with the feedthrough matrices DV and DW invertible.
+    If the original system is unstable, then the frequency weighted
+    Hankel-norm approximation is computed only for the
+    ALPHA-stable part of the system.
+
+    For a transfer-function matrix G, conj(G) denotes the conjugate
+    of G given by G'(-s) for a continuous-time system or G'(1/z)
+    for a discrete-time system.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09KX
+STATUS: Draft
+TITLE: Port AB09KX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09KX (slicot/src/AB09KX.f) that satisfies the following purpose::
+
+    To construct a state-space representation (A,BS,CS,DS) of the
+    stable projection of V*G*W or conj(V)*G*conj(W) from the
+    state-space representations (A,B,C,D), (AV,BV,CV,DV), and
+    (AW,BW,CW,DW) of the transfer-function matrices G, V and W,
+    respectively. G is assumed to be a stable transfer-function
+    matrix and the state matrix A must be in a real Schur form.
+    When computing the stable projection of V*G*W, V and W are assumed
+    to be completely unstable transfer-function matrices.
+    When computing the stable projection of conj(V)*G*conj(W),
+    V and W are assumed to be stable transfer-function matrices.
+
+    For a transfer-function matrix G, conj(G) denotes the conjugate
+    of G given by G'(-s) for a continuous-time system or G'(1/z)
+    for a discrete-time system.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09MD
+STATUS: Draft
+TITLE: Port AB09MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09MD (slicot/src/AB09MD.f) that satisfies the following purpose::
+
+    To compute a reduced order model (Ar,Br,Cr) for an original
+    state-space representation (A,B,C) by using either the square-root
+    or the balancing-free square-root Balance & Truncate (B & T)
+    model reduction method for the ALPHA-stable part of the system.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB09ND
+STATUS: Draft
+TITLE: Port AB09ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB09ND (slicot/src/AB09ND.f) that satisfies the following purpose::
+
+    To compute a reduced order model (Ar,Br,Cr,Dr) for an original
+    state-space representation (A,B,C,D) by using either the
+    square-root or the balancing-free square-root Singular
+    Perturbation Approximation (SPA) model reduction method for the
+    ALPHA-stable part of the system.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB13AD
+STATUS: Draft
+TITLE: Port AB13AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB13AD (slicot/src/AB13AD.f) that satisfies the following purpose::
+
+    To compute the Hankel-norm of the ALPHA-stable projection of the
+    transfer-function matrix G of the state-space system (A,B,C).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB13AX
+STATUS: Draft
+TITLE: Port AB13AX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB13AX (slicot/src/AB13AX.f) that satisfies the following purpose::
+
+    To compute the Hankel-norm of the transfer-function matrix G of
+    a stable state-space system (A,B,C). The state dynamics matrix A
+    of the given system is an upper quasi-triangular matrix in
+    real Schur form.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB13BD
+STATUS: Draft
+TITLE: Port AB13BD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB13BD (slicot/src/AB13BD.f) that satisfies the following purpose::
+
+    To compute the H2 or L2 norm of the transfer-function matrix G
+    of the system (A,B,C,D). G must not have poles on the imaginary
+    axis, for a continuous-time system, or on the unit circle, for
+    a discrete-time system. If the H2-norm is computed, the system
+    must be stable.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB13CD
+STATUS: Draft
+TITLE: Port AB13CD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB13CD (slicot/src/AB13CD.f) that satisfies the following purpose::
+
+    To compute the H-infinity norm of the continuous-time stable
+    system
+
+                         | A | B |
+                  G(s) = |---|---| .
+                         | C | D |
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB13DD
+STATUS: Draft
+TITLE: Port AB13DD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB13DD (slicot/src/AB13DD.f) that satisfies the following purpose::
+
+    To compute the L-infinity norm of a continuous-time or
+    discrete-time system, either standard or in the descriptor form,
+
+                                    -1
+       G(lambda) = C*( lambda*E - A ) *B + D .
+
+    The norm is finite if and only if the matrix pair (A,E) has no
+    eigenvalue on the boundary of the stability domain, i.e., the
+    imaginary axis, or the unit circle, respectively. It is assumed
+    that the matrix E is nonsingular.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB13DX
+STATUS: Draft
+TITLE: Port AB13DX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB13DX (slicot/src/AB13DX.f) that satisfies the following purpose::
+
+    To compute the maximum singular value of a given continuous-time
+    or discrete-time transfer-function matrix, either standard or in
+    the descriptor form,
+
+                                    -1
+       G(lambda) = C*( lambda*E - A ) *B + D ,
+
+    for a given complex value lambda, where lambda = j*omega, in the
+    continuous-time case, and lambda = exp(j*omega), in the
+    discrete-time case. The matrices A, E, B, C, and D are real
+    matrices of appropriate dimensions. Matrix A must be in an upper
+    Hessenberg form, and if JOBE ='G', the matrix E must be upper
+    triangular. The matrices B and C must correspond to the system
+    in (generalized) Hessenberg form.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB13ED
+STATUS: Draft
+TITLE: Port AB13ED
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB13ED (slicot/src/AB13ED.f) that satisfies the following purpose::
+
+    To estimate beta(A), the 2-norm distance from a real matrix A to
+    the nearest complex matrix with an eigenvalue on the imaginary
+    axis. The estimate is given as
+
+           LOW <= beta(A) <= HIGH,
+
+    where either
+
+           (1 + TOL) * LOW >= HIGH,
+
+    or
+
+           LOW = 0   and   HIGH = delta,
+
+    and delta is a small number approximately equal to the square root
+    of machine precision times the Frobenius norm (Euclidean norm)
+    of A. If A is stable in the sense that all eigenvalues of A lie
+    in the open left half complex plane, then beta(A) is the distance
+    to the nearest unstable complex matrix, i.e., the complex
+    stability radius.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB13FD
+STATUS: Draft
+TITLE: Port AB13FD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB13FD (slicot/src/AB13FD.f) that satisfies the following purpose::
+
+    To compute beta(A), the 2-norm distance from a real matrix A to
+    the nearest complex matrix with an eigenvalue on the imaginary
+    axis. If A is stable in the sense that all eigenvalues of A lie
+    in the open left half complex plane, then beta(A) is the complex
+    stability radius, i.e., the distance to the nearest unstable
+    complex matrix. The value of beta(A) is the minimum of the
+    smallest singular value of (A - jwI), taken over all real w.
+    The value of w corresponding to the minimum is also computed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AB13MD
+STATUS: Draft
+TITLE: Port AB13MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AB13MD (slicot/src/AB13MD.f) that satisfies the following purpose::
+
+    To compute an upper bound on the structured singular value for a
+    given square complex matrix and a given block structure of the
+    uncertainty.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AG07BD
+STATUS: Draft
+TITLE: Port AG07BD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AG07BD (slicot/src/AG07BD.f) that satisfies the following purpose::
+
+    To compute the inverse (Ai-lambda*Ei,Bi,Ci,Di) of a given
+    descriptor system (A-lambda*E,B,C,D).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AG08BD
+STATUS: Draft
+TITLE: Port AG08BD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AG08BD (slicot/src/AG08BD.f) that satisfies the following purpose::
+
+    To extract from the system pencil
+
+                      ( A-lambda*E B )
+          S(lambda) = (              )
+                      (      C     D )
+
+    a regular pencil Af-lambda*Ef which has the finite Smith zeros of
+    S(lambda) as generalized eigenvalues. The routine also computes
+    the orders of the infinite Smith zeros and determines the singular
+    and infinite Kronecker structure of system pencil, i.e., the right
+    and left Kronecker indices, and the multiplicities of infinite
+    eigenvalues.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AG08BY
+STATUS: Draft
+TITLE: Port AG08BY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine AG08BY (slicot/src/AG08BY.f) that satisfies the following purpose::
+
+    To extract from the (N+P)-by-(M+N) descriptor system pencil
+
+       S(lambda) = ( B   A - lambda*E  )
+                   ( D        C        )
+
+    with E nonsingular and upper triangular a
+    (NR+PR)-by-(M+NR) "reduced" descriptor system pencil
+
+                          ( Br  Ar-lambda*Er )
+             Sr(lambda) = (                  )
+                          ( Dr     Cr        )
+
+    having the same finite Smith zeros as the pencil
+    S(lambda) but with Dr, a PR-by-M full row rank
+    left upper trapezoidal matrix, and Er, an NR-by-NR
+    upper triangular nonsingular matrix.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
