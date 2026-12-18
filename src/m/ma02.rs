@@ -302,3 +302,68 @@ mod tests_ma02fd {
         assert!(ma02fd(&mut 2.0, 2.0).is_err());
     }
 }
+
+/// MA02GD: column interchanges on `a`: for each column `j` in `k1..=k2`
+/// (reverse order when `incx < 0`), swap columns `j` and `ipiv[jx]`, as after
+/// LAPACK DGETRF. Indices in `ipiv` are 0-based. `incx == 0` does nothing (SSS-MA02GD).
+pub fn ma02gd(
+    mut a: MatMut<'_, f64>,
+    k1: usize,
+    k2: usize,
+    ipiv: &[usize],
+    incx: isize,
+) -> Result<()> {
+    if incx == 0 || a.nrows() == 0 || k1 > k2 {
+        return Ok(());
+    }
+    let ncols = a.ncols();
+    let step = incx.unsigned_abs();
+    let mut swap = |j: usize, jx: usize| -> Result<()> {
+        let jp = *ipiv.get(jx).ok_or(Error::IllegalArgument("IPIV"))?;
+        if j >= ncols || jp >= ncols {
+            return Err(Error::IllegalArgument("IPIV"));
+        }
+        if jp != j {
+            for i in 0..a.nrows() {
+                let t = a[(i, j)];
+                a[(i, j)] = a[(i, jp)];
+                a[(i, jp)] = t;
+            }
+        }
+        Ok(())
+    };
+    if incx > 0 {
+        for (n, j) in (k1..=k2).enumerate() {
+            swap(j, k1 + n * step)?;
+        }
+    } else {
+        for (n, j) in (k1..=k2).rev().enumerate() {
+            swap(j, (k2 - n) * step)?;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests_ma02gd {
+    use super::*;
+    use faer::Mat;
+
+    #[test]
+    fn interchanges() {
+        let a = Mat::from_fn(2, 3, |i, j| (10 * i + j) as f64);
+        // Forward: swap 0<->2, then 1<->2.
+        let mut b = a.clone();
+        ma02gd(b.as_mut(), 0, 1, &[2, 2], 1).unwrap();
+        let cols = [2, 0, 1];
+        assert_eq!(b, Mat::from_fn(2, 3, |i, j| a[(i, cols[j])]));
+        // Reverse undoes forward.
+        ma02gd(b.as_mut(), 0, 1, &[2, 2], -1).unwrap();
+        assert_eq!(b, a);
+        // Stride 2 reads ipiv[0] and ipiv[2].
+        let mut b = a.clone();
+        ma02gd(b.as_mut(), 0, 1, &[1, 9, 1], 2).unwrap();
+        assert_eq!(b, Mat::from_fn(2, 3, |i, j| a[(i, [1, 0, 2][j])]));
+        assert!(ma02gd(b.as_mut(), 0, 0, &[5], 1).is_err());
+    }
+}
