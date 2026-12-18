@@ -7,6 +7,7 @@ pub mod dlacn2;
 pub mod dlange;
 pub mod dlantr;
 pub mod dlartg;
+pub mod dlasr;
 pub mod dtrcon;
 pub mod dtrsm;
 pub mod level1;
