@@ -1,5 +1,6 @@
 //! MB02 routines.
 
+mod mb02cd;
 mod mb02cu;
 mod mb02cv;
 mod mb02cx;
@@ -20,6 +21,7 @@ mod mb02uv;
 mod mb02vd;
 mod mb02wd;
 mod mb02xd;
+pub use mb02cd::*;
 pub use mb02cu::*;
 pub use mb02cv::*;
 pub use mb02cx::*;
