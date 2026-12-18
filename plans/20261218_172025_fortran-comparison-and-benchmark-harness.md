@@ -34,3 +34,14 @@ Prerequisite: `gfortran` must be installed (`sudo apt install gfortran`).
 - [x] Add comparison tests `rlicot-ref/tests/compare.rs`
 - [x] Add criterion benchmarks `rlicot-ref/benches/rust_vs_fortran.rs`
 - [x] Add coverage registry test `rlicot-ref/tests/coverage.rs`
+
+## Follow-up: adapters for every ported routine
+
+Several routines define only a triangle or band of their output, so `Case`
+gains a `clean` step that zeroes unspecified entries before comparison.
+
+- [ ] Add `Case::clean` for outputs defined only on a triangle/pattern
+- [ ] Adapters for MA02BD, MA02CD, MA02DD (pack/unpack), MA02ED, MA02FD, MA02GD, MA02HD
+- [ ] Adapters for MB01SD, MB01QD, MB01PD
+- [ ] Adapters for MB01RW, MB01RX, MB01RY, MB01XY, MB01YD, MB01ZD
+- [ ] Adapters for MB01UD, MB01UW, MB01RU, MB01RD, MB01XD, MB01WD, MB01VD
