@@ -104,3 +104,27 @@ TITLE: Documentation
 STATEMENT: >>>
 Each public Rust function SHALL have rustdoc documentation derived from the SLICOT PURPOSE, ARGUMENTS, METHOD and FURTHER COMMENTS sections.
 <<<
+
+[REQUIREMENT]
+UID: SRS-VERIF-001
+STATUS: Draft
+TITLE: Fortran comparison harness
+STATEMENT: >>>
+A verification crate, separate from the RLICOT library, SHALL compare every ported routine against the Fortran SLICOT reference on seeded random and fixed inputs, including illegal-argument cases, within the tolerance of SRS-003.
+<<<
+
+[REQUIREMENT]
+UID: SRS-VERIF-002
+STATUS: Draft
+TITLE: Rust vs Fortran benchmarks
+STATEMENT: >>>
+The verification crate SHALL benchmark every ported routine against the Fortran SLICOT reference over a range of problem sizes.
+<<<
+
+[REQUIREMENT]
+UID: SRS-VERIF-003
+STATUS: Draft
+TITLE: Verification coverage check
+STATEMENT: >>>
+An automated test SHALL fail when a public routine of the RLICOT library has no comparison entry or no benchmark entry in the verification crate.
+<<<
