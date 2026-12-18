@@ -33,4 +33,4 @@ Prerequisite: `gfortran` must be installed (`sudo apt install gfortran`).
 - [x] Add `rlicot-ref/src/lib.rs` with the comparison toolkit (inputs, tolerance, registry)
 - [x] Add comparison tests `rlicot-ref/tests/compare.rs`
 - [x] Add criterion benchmarks `rlicot-ref/benches/rust_vs_fortran.rs`
-- [ ] Add coverage registry test `rlicot-ref/tests/coverage.rs`
+- [x] Add coverage registry test `rlicot-ref/tests/coverage.rs`
