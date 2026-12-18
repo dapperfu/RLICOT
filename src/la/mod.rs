@@ -11,6 +11,7 @@ pub mod dgetrs;
 pub mod dlacn2;
 pub mod dlange;
 pub mod dlantr;
+pub mod dlaqge;
 pub mod dlarf;
 pub mod dlarfg;
 pub mod dlartg;
