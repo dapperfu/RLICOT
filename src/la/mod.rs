@@ -6,6 +6,7 @@ pub mod aux;
 pub mod dlacn2;
 pub mod dlange;
 pub mod dlantr;
+pub mod dlarfg;
 pub mod dlartg;
 pub mod dlasr;
 pub mod dtrcon;
