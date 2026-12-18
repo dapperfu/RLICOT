@@ -7,5 +7,6 @@
 pub mod aux;
 pub mod error;
 pub mod m;
+pub mod types;
 
 pub use error::Error;

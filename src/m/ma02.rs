@@ -3,21 +3,7 @@
 
 use crate::error::{Error, Result};
 use faer::{MatMut, MatRef};
-
-/// Which part of a matrix a routine acts on (Fortran JOB/UPLO = 'U', 'L', other).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Part {
-    Upper,
-    Lower,
-    Full,
-}
-
-/// Triangle of a symmetric matrix (Fortran UPLO = 'U' or 'L').
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Uplo {
-    Upper,
-    Lower,
-}
+pub use crate::types::{Part, Side, Uplo};
 
 /// MA02AD: store the transpose of `a` (or of its upper/lower trapezoid) into `b` (SSS-MA02AD).
 pub fn ma02ad(job: Part, a: MatRef<'_, f64>, mut b: MatMut<'_, f64>) -> Result<()> {
@@ -57,14 +43,6 @@ mod tests_ma02ad {
         assert_eq!(b, Mat::from_fn(3, 2, |i, j| if j >= i { a[(j, i)] } else { 0.0 }));
         assert!(ma02ad(Part::Full, a.as_ref(), Mat::<f64>::zeros(2, 2).as_mut()).is_err());
     }
-}
-
-/// Side for row/column reversal (Fortran SIDE = 'L', 'R', 'B').
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Side {
-    Left,
-    Right,
-    Both,
 }
 
 /// MA02BD: reverse the row order (`Left`), column order (`Right`) or both of `a` (SSS-MA02BD).
