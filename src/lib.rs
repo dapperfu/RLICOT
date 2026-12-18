@@ -5,6 +5,7 @@
 //! Reference: plans/20261218_165926_crate-setup-aux-and-ma-routines.md
 
 pub mod aux;
+pub mod b;
 pub mod error;
 pub mod la;
 pub mod m;
