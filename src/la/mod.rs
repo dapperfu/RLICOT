@@ -8,6 +8,7 @@ pub mod dlange;
 pub mod dlantr;
 pub mod dlarfg;
 pub mod dlartg;
+pub mod dlarz;
 pub mod dlasr;
 pub mod dtrcon;
 pub mod dtrsm;
