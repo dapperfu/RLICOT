@@ -58,3 +58,54 @@ mod tests_ma02ad {
         assert!(ma02ad(Part::Full, a.as_ref(), Mat::<f64>::zeros(2, 2).as_mut()).is_err());
     }
 }
+
+/// Side for row/column reversal (Fortran SIDE = 'L', 'R', 'B').
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Side {
+    Left,
+    Right,
+    Both,
+}
+
+/// MA02BD: reverse the row order (`Left`), column order (`Right`) or both of `a` (SSS-MA02BD).
+pub fn ma02bd(side: Side, mut a: MatMut<'_, f64>) {
+    let (m, n) = (a.nrows(), a.ncols());
+    if side != Side::Right {
+        for j in 0..n {
+            for i in 0..m / 2 {
+                let t = a[(i, j)];
+                a[(i, j)] = a[(m - 1 - i, j)];
+                a[(m - 1 - i, j)] = t;
+            }
+        }
+    }
+    if side != Side::Left {
+        for i in 0..m {
+            for j in 0..n / 2 {
+                let t = a[(i, j)];
+                a[(i, j)] = a[(i, n - 1 - j)];
+                a[(i, n - 1 - j)] = t;
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests_ma02bd {
+    use super::*;
+    use faer::Mat;
+
+    #[test]
+    fn reverse() {
+        let a = Mat::from_fn(3, 4, |i, j| (10 * i + j) as f64);
+        let mut b = a.clone();
+        ma02bd(Side::Left, b.as_mut());
+        assert_eq!(b, Mat::from_fn(3, 4, |i, j| a[(2 - i, j)]));
+        let mut b = a.clone();
+        ma02bd(Side::Right, b.as_mut());
+        assert_eq!(b, Mat::from_fn(3, 4, |i, j| a[(i, 3 - j)]));
+        let mut b = a.clone();
+        ma02bd(Side::Both, b.as_mut());
+        assert_eq!(b, Mat::from_fn(3, 4, |i, j| a[(2 - i, 3 - j)]));
+    }
+}
