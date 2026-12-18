@@ -95,7 +95,7 @@ pub(super) fn fmt_i(v: usize, w: usize) -> String {
 }
 
 /// Fortran `D15.7` edit descriptor as written by gfortran (`0.1234567D+01`).
-pub(super) fn fmt_d15_7(x: f64) -> String {
+pub fn fmt_d15_7(x: f64) -> String {
     if x.is_nan() {
         return format!("{:>15}", "NaN");
     }
