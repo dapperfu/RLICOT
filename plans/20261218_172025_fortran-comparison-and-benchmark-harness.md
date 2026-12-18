@@ -26,7 +26,7 @@ Prerequisite: `gfortran` must be installed (`sudo apt install gfortran`).
 
 - [x] Save this plan to `plans/`
 - [x] Add SRS-VERIF requirements to `reqs/srs/rlicot_system.sdoc`
-- [ ] Write `tools/gen_ffi.py`
+- [x] Write `tools/gen_ffi.py`
 - [ ] Generate `rlicot-ref/src/ffi.rs`
 - [ ] Make the root `Cargo.toml` a workspace with `rlicot-ref` as a non-default member
 - [ ] Create `rlicot-ref` crate (`Cargo.toml`, `build.rs`)
