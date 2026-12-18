@@ -161,4 +161,41 @@ mod tests {
         dtrmv(Uplo::Lower, Trans::No, Diag::Unit, l.as_ref(), x.as_mut());
         assert_eq!(x, col![1.0, 3.0, 3.0 + 3.0 * 1.0 + 5.0 * 2.0]);
     }
+
+    /// Purpose: Check every DTRMV mode against a dense product, with contiguous and strided operands.
+    /// Rationale: The column-order rewrite has four loop shapes plus slice/strided paths; each needs coverage.
+    /// Reference: plans/20261218_184054_column-order-blas-level2.md
+    #[test]
+    fn trmv_all_modes_match_dense() {
+        use faer::Mat;
+        let n = 7;
+        let full = Mat::from_fn(n, n, |i, j| ((i * 5 + j * 3) % 7) as f64 - 3.0 + 0.25 * j as f64);
+        let x0 = Col::from_fn(n, |i| if i == 2 { 0.0 } else { i as f64 - 2.5 });
+        for uplo in [Uplo::Upper, Uplo::Lower] {
+            for trans in [Trans::No, Trans::Yes] {
+                for diag in [Diag::NonUnit, Diag::Unit] {
+                    let tri = Mat::from_fn(n, n, |i, j| {
+                        let inside = if uplo == Uplo::Upper { i <= j } else { i >= j };
+                        if i == j && diag == Diag::Unit { 1.0 } else if inside { full[(i, j)] } else { 0.0 }
+                    });
+                    let op = if trans == Trans::Yes { tri.transpose().to_owned() } else { tri.clone() };
+                    let want = &op * &x0;
+                    // Contiguous a and x.
+                    let mut x = x0.clone();
+                    dtrmv(uplo, trans, diag, full.as_ref(), x.as_mut());
+                    assert!((&x - &want).norm_max() < 1e-12, "{uplo:?} {trans:?} {diag:?}");
+                    // Strided a (transposed view of the transpose) and strided x (a matrix row).
+                    let at = full.transpose().to_owned();
+                    let mut xm = Mat::<f64>::zeros(2, n);
+                    for i in 0..n {
+                        xm[(1, i)] = x0[i];
+                    }
+                    dtrmv(uplo, trans, diag, at.transpose(), xm.as_mut().row_mut(1).transpose_mut());
+                    for i in 0..n {
+                        assert!((xm[(1, i)] - want[i]).abs() < 1e-12, "strided {uplo:?} {trans:?} {diag:?}");
+                    }
+                }
+            }
+        }
+    }
 }
