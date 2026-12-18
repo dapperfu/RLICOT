@@ -45,7 +45,7 @@ pub const ALL: &[Case] = &[
         tol_k: 8.0,
         bitwise: false,
         make: mb01td_make,
-        illegal: &[],
+        illegal: &[mb01td_bad_b],
         rust: mb01td_rust,
         fortran: mb01td_fortran,
         ..Case::DEFAULT
@@ -60,20 +60,20 @@ pub const ALL: &[Case] = &[
     Case { name: "ma02hd", make: ma02hd_make, rust: ma02hd_rust, fortran: ma02hd_fortran, bitwise: true, ..Case::DEFAULT },
     Case { name: "mb01sd", make: mb01sd_make, rust: mb01sd_rust, fortran: mb01sd_fortran, tol_k: 1.0, ..Case::DEFAULT },
     Case { name: "mb01qd", make: mb01qd_make, rust: mb01qd_rust, fortran: mb01qd_fortran, tol_k: 4.0, ..Case::DEFAULT },
-    Case { name: "mb01pd", make: mb01pd_make, rust: mb01pd_rust, fortran: mb01pd_fortran, tol_k: 4.0, ..Case::DEFAULT },
-    Case { name: "mb01rw", make: mb01rw_make, rust: mb01rw_rust, fortran: mb01rw_fortran, clean: mb01rw_clean, ..Case::DEFAULT },
-    Case { name: "mb01rx", make: mb01rx_make, rust: mb01rx_rust, fortran: mb01rx_fortran, clean: clean_r_triangle, ..Case::DEFAULT },
-    Case { name: "mb01ry", make: mb01ry_make, rust: mb01ry_rust, fortran: mb01ry_fortran, clean: clean_r_triangle, ..Case::DEFAULT },
+    Case { name: "mb01pd", illegal: &[mb01pd_bad_anrm as fn() -> Problem, mb01pd_bad_nrows], make: mb01pd_make, rust: mb01pd_rust, fortran: mb01pd_fortran, tol_k: 4.0, ..Case::DEFAULT },
+    Case { name: "mb01rw", illegal: &[mb01rw_bad_a as fn() -> Problem], make: mb01rw_make, rust: mb01rw_rust, fortran: mb01rw_fortran, clean: mb01rw_clean, ..Case::DEFAULT },
+    Case { name: "mb01rx", illegal: &[mb01rx_bad_a as fn() -> Problem], make: mb01rx_make, rust: mb01rx_rust, fortran: mb01rx_fortran, clean: clean_r_triangle, ..Case::DEFAULT },
+    Case { name: "mb01ry", illegal: &[mb01ry_bad_h as fn() -> Problem], make: mb01ry_make, rust: mb01ry_rust, fortran: mb01ry_fortran, clean: clean_r_triangle, ..Case::DEFAULT },
     Case { name: "mb01xy", make: mb01xy_make, rust: mb01xy_rust, fortran: mb01xy_fortran, ..Case::DEFAULT },
-    Case { name: "mb01yd", make: mb01yd_make, rust: mb01yd_rust, fortran: mb01yd_fortran, clean: mb01yd_clean, ..Case::DEFAULT },
-    Case { name: "mb01zd", make: mb01zd_make, rust: mb01zd_rust, fortran: mb01zd_fortran, ..Case::DEFAULT },
-    Case { name: "mb01ud", make: mb01ud_make, rust: mb01ud_rust, fortran: mb01ud_fortran, ..Case::DEFAULT },
-    Case { name: "mb01uw", make: mb01ud_make, rust: mb01uw_rust, fortran: mb01uw_fortran, clean: mb01uw_clean, ..Case::DEFAULT },
-    Case { name: "mb01ru", make: mb01ru_make, rust: mb01ru_rust, fortran: mb01ru_fortran, clean: mb01ru_clean, ..Case::DEFAULT },
-    Case { name: "mb01rd", make: mb01ru_make, rust: mb01rd_rust, fortran: mb01rd_fortran, clean: mb01ru_clean, ..Case::DEFAULT },
+    Case { name: "mb01yd", illegal: &[mb01yd_bad_l as fn() -> Problem], make: mb01yd_make, rust: mb01yd_rust, fortran: mb01yd_fortran, clean: mb01yd_clean, ..Case::DEFAULT },
+    Case { name: "mb01zd", illegal: &[mb01zd_bad_l as fn() -> Problem, mb01zd_bad_t], make: mb01zd_make, rust: mb01zd_rust, fortran: mb01zd_fortran, ..Case::DEFAULT },
+    Case { name: "mb01ud", illegal: &[mb01ud_bad_h as fn() -> Problem], make: mb01ud_make, rust: mb01ud_rust, fortran: mb01ud_fortran, ..Case::DEFAULT },
+    Case { name: "mb01uw", illegal: &[mb01ud_bad_h as fn() -> Problem], make: mb01ud_make, rust: mb01uw_rust, fortran: mb01uw_fortran, clean: mb01uw_clean, ..Case::DEFAULT },
+    Case { name: "mb01ru", illegal: &[mb01ru_bad_a as fn() -> Problem], make: mb01ru_make, rust: mb01ru_rust, fortran: mb01ru_fortran, clean: mb01ru_clean, ..Case::DEFAULT },
+    Case { name: "mb01rd", illegal: &[mb01ru_bad_a as fn() -> Problem], make: mb01ru_make, rust: mb01rd_rust, fortran: mb01rd_fortran, clean: mb01ru_clean, ..Case::DEFAULT },
     Case { name: "mb01xd", make: mb01xy_make, rust: mb01xd_rust, fortran: mb01xd_fortran, ..Case::DEFAULT },
-    Case { name: "mb01wd", make: mb01wd_make, rust: mb01wd_rust, fortran: mb01wd_fortran, clean: mb01wd_clean, tol_k: 16.0, ..Case::DEFAULT },
-    Case { name: "mb01vd", sizes: KRON_SIZES, make: mb01vd_make, rust: mb01vd_rust, fortran: mb01vd_fortran, ..Case::DEFAULT },
+    Case { name: "mb01wd", illegal: &[mb01wd_bad_a as fn() -> Problem], make: mb01wd_make, rust: mb01wd_rust, fortran: mb01wd_fortran, clean: mb01wd_clean, tol_k: 16.0, ..Case::DEFAULT },
+    Case { name: "mb01vd", illegal: &[mb01vd_bad_c as fn() -> Problem], sizes: KRON_SIZES, make: mb01vd_make, rust: mb01vd_rust, fortran: mb01vd_fortran, ..Case::DEFAULT },
 ];
 
 // ---- MA01AD: complex square root. scalars = [xr, xi, yr, yi] ----
@@ -937,4 +937,113 @@ fn mb01vd_fortran(p: &mut Problem) -> Status {
         p.ints[3] = nc;
     }
     Status::from_info(info)
+}
+
+// ---- Illegal-argument inputs ----
+// Each must be rejected by both sides: Rust with IllegalArgument, Fortran with INFO < 0.
+// Shape errors reach Fortran only as a too-small leading dimension, and faer pads
+// column strides to multiples of 8, so a short operand has 8 rows where 9 are needed.
+
+const BAD_N: usize = 9;
+const SHORT: usize = 8;
+
+fn ones(r: usize, c: usize) -> Mat<f64> {
+    Mat::from_fn(r, c, |_, _| 1.0)
+}
+
+/// Purpose: An MB01TD input whose B is too small for A.
+/// Rationale: Rust checks B's shape; Fortran sees LDB = 8 < N = 9 (INFO = -5).
+/// Reference: Req: SRS-VERIF-001, plans/20261218_172025_fortran-comparison-and-benchmark-harness.md
+fn mb01td_bad_b() -> Problem {
+    let mut a = ones(BAD_N, BAD_N);
+    keep_triangle(&mut a, true);
+    Problem { mats: vec![a, ones(SHORT, SHORT)], ..Default::default() }
+}
+
+/// Negative norm: Rust "ANRM", Fortran INFO = -7.
+fn mb01pd_bad_anrm() -> Problem {
+    Problem { mats: vec![ones(BAD_N, BAD_N)], scalars: vec![-1.0], ints: vec![0, 0] }
+}
+
+/// Block sizes summing to 8 instead of min(m, n) = 9: Rust "NROWS", Fortran INFO = -9.
+fn mb01pd_bad_nrows() -> Problem {
+    Problem { mats: vec![ones(BAD_N, BAD_N)], scalars: vec![1.0], ints: vec![0, 0, 4, 4] }
+}
+
+/// op(A) = A must be 9 x 5 but has 8 rows: Rust "A", Fortran LDA < M (INFO = -10).
+fn mb01ru_bad_a() -> Problem {
+    Problem {
+        mats: vec![ones(BAD_N, BAD_N), ones(SHORT, 5), ones(5, 5)],
+        scalars: vec![1.0, 1.0],
+        ints: vec![0, 0],
+    }
+}
+
+/// A must be max(m, n) = 9 square but is 8 x 8: Rust "A", Fortran LDA < MAX(M, N) (INFO = -6).
+fn mb01rw_bad_a() -> Problem {
+    Problem { mats: vec![ones(SHORT, SHORT), ones(BAD_N, 5)], ints: vec![0, 0, BAD_N as i32], ..Default::default() }
+}
+
+/// Left, no transpose: op(A) must be 9 x 5 but has 8 rows: Rust "A/B", Fortran LDA < M (INFO = -11).
+fn mb01rx_bad_a() -> Problem {
+    Problem {
+        mats: vec![ones(BAD_N, BAD_N), ones(SHORT, 5), ones(5, BAD_N)],
+        scalars: vec![1.0, 1.0],
+        ints: vec![0, 0, 0],
+    }
+}
+
+/// H must be 9 x 9 but is 8 x 8: Rust "H", Fortran LDH < M (INFO = -10).
+fn mb01ry_bad_h() -> Problem {
+    Problem {
+        mats: vec![ones(BAD_N, BAD_N), ones(SHORT, SHORT), ones(BAD_N, BAD_N)],
+        scalars: vec![1.0, 1.0],
+        ints: vec![0, 0, 0],
+    }
+}
+
+/// L far beyond the band limit: Rust "L", Fortran INFO = -5.
+fn mb01yd_bad_l() -> Problem {
+    Problem {
+        mats: vec![ones(BAD_N, BAD_N), ones(BAD_N, 5)],
+        scalars: vec![1.0, 1.0],
+        ints: vec![0, 0, 50],
+    }
+}
+
+/// L far beyond the band limit: Rust "L", Fortran INFO = -7.
+fn mb01zd_bad_l() -> Problem {
+    Problem { mats: vec![ones(BAD_N, BAD_N), ones(BAD_N, BAD_N)], scalars: vec![1.0], ints: vec![0, 0, 0, 0, 50] }
+}
+
+/// Left side: T must be 9 x 9 but is 8 x 8: Rust "T", Fortran LDT < M (INFO = -10).
+fn mb01zd_bad_t() -> Problem {
+    Problem { mats: vec![ones(BAD_N, BAD_N), ones(SHORT, SHORT)], scalars: vec![1.0], ints: vec![0, 0, 0, 0, 0] }
+}
+
+/// Left side: H must be 9 x 9 but is 8 x 8: Rust "H", Fortran LDH < M (INFO = -7). Shared by MB01UD and MB01UW.
+fn mb01ud_bad_h() -> Problem {
+    Problem {
+        mats: vec![ones(BAD_N, 5), ones(SHORT, SHORT), ones(BAD_N, 5)],
+        scalars: vec![1.0],
+        ints: vec![0, 0],
+    }
+}
+
+/// op(A), op(B) are 3 x 3, so C must have 9 rows but has 8: Rust "C", Fortran LDC < MC (INFO = -14).
+fn mb01vd_bad_c() -> Problem {
+    Problem {
+        mats: vec![ones(SHORT, BAD_N), ones(3, 3), ones(3, 3)],
+        scalars: vec![1.0, 1.0],
+        ints: vec![0, 0, -1, -1],
+    }
+}
+
+/// A must be 9 x 9 but is 8 x 8: Rust "A", Fortran LDA < N (INFO = -11).
+fn mb01wd_bad_a() -> Problem {
+    Problem {
+        mats: vec![ones(BAD_N, BAD_N), ones(SHORT, SHORT), ones(BAD_N, BAD_N)],
+        scalars: vec![1.0, 1.0],
+        ints: vec![0, 0, 0, 0],
+    }
 }

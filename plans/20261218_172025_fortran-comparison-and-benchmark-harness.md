@@ -55,4 +55,4 @@ dimension; faer pads column strides to multiples of 8, so these inputs use an
 (MA01AD, MA02*, MB01SD), whose Rust has no error path (MB01QD), or whose only
 Rust check is one Fortran cannot see (MB01XY/XD squareness) get none.
 
-- [ ] Illegal inputs for MB01TD, PD, RU, RD, RW, RX, RY, YD, ZD, UD, UW, VD, WD
+- [x] Illegal inputs for MB01TD, PD, RU, RD, RW, RX, RY, YD, ZD, UD, UW, VD, WD
