@@ -19,6 +19,7 @@ pub mod dgerfs;
 pub mod dgerq2;
 pub mod dgerqf;
 pub mod dgesv;
+pub mod dgesvd;
 pub mod dgetrf;
 pub mod dgetri;
 pub mod dgetrs;
