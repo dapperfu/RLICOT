@@ -1,0 +1,112 @@
+[DOCUMENT]
+TITLE: SLICOT Chapter D: Data Analysis - Rust Port
+
+[REQUIREMENT]
+UID: SSS-DE01OD
+STATUS: Draft
+TITLE: Port DE01OD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine DE01OD (slicot/src/DE01OD.f) that satisfies the following purpose::
+
+    To compute the convolution or deconvolution of two real signals
+    A and B.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-DE01PD
+STATUS: Draft
+TITLE: Port DE01PD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine DE01PD (slicot/src/DE01PD.f) that satisfies the following purpose::
+
+    To compute the convolution or deconvolution of two real signals
+    A and B using the Hartley transform.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-DF01MD
+STATUS: Draft
+TITLE: Port DF01MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine DF01MD (slicot/src/DF01MD.f) that satisfies the following purpose::
+
+    To compute the sine transform or cosine transform of a real
+    signal.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-DG01MD
+STATUS: Draft
+TITLE: Port DG01MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine DG01MD (slicot/src/DG01MD.f) that satisfies the following purpose::
+
+    To compute the discrete Fourier transform, or inverse transform,
+    of a complex signal.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-DG01ND
+STATUS: Draft
+TITLE: Port DG01ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine DG01ND (slicot/src/DG01ND.f) that satisfies the following purpose::
+
+    To compute the discrete Fourier transform, or inverse Fourier
+    transform, of a real signal.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-DG01NY
+STATUS: Draft
+TITLE: Port DG01NY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine DG01NY (slicot/src/DG01NY.f) that satisfies the following purpose::
+
+    See source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-DG01OD
+STATUS: Draft
+TITLE: Port DG01OD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine DG01OD (slicot/src/DG01OD.f) that satisfies the following purpose::
+
+    To compute the (scrambled) discrete Hartley transform of
+    a real signal.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-DK01MD
+STATUS: Draft
+TITLE: Port DK01MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine DK01MD (slicot/src/DK01MD.f) that satisfies the following purpose::
+
+    To apply an anti-aliasing window to a real signal.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
