@@ -14,6 +14,10 @@ fn main() {
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("../slicot/src");
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap());
     println!("cargo:rerun-if-changed={}", src.display());
+    println!("cargo:rerun-if-env-changed=RLICOT_REF_CHECK_ONLY");
+    if std::env::var_os("RLICOT_REF_CHECK_ONLY").is_some() {
+        return; // type-check only (`cargo check`); linking will fail without libslicot.a
+    }
     let fc = std::env::var("FC").unwrap_or_else(|_| "gfortran".into());
     if Command::new(&fc).arg("--version").output().is_err() {
         panic!("rlicot-ref needs a Fortran compiler: `{fc}` not found. Install gfortran or set FC.");
