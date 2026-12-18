@@ -367,3 +367,44 @@ mod tests_ma02gd {
         assert!(ma02gd(b.as_mut(), 0, 0, &[5], 1).is_err());
     }
 }
+
+/// MA02HD: true if `a` equals `diag * I` restricted to `job`: upper
+/// trapezoid (`Upper`), lower trapezoid (`Lower`) or whole matrix (`Full`).
+/// Entries outside the selected part are ignored (SSS-MA02HD).
+pub fn ma02hd(job: Part, diag: f64, a: MatRef<'_, f64>) -> bool {
+    let (m, n) = (a.nrows(), a.ncols());
+    for j in 0..n {
+        for i in 0..m {
+            let used = match job {
+                Part::Upper => i <= j,
+                Part::Lower => i >= j,
+                Part::Full => true,
+            };
+            let want = if i == j { diag } else { 0.0 };
+            if used && a[(i, j)] != want {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+#[cfg(test)]
+mod tests_ma02hd {
+    use super::*;
+    use faer::Mat;
+
+    #[test]
+    fn diagonal_check() {
+        let mut a = Mat::from_fn(3, 4, |i, j| if i == j { 2.0 } else { 0.0 });
+        assert!(ma02hd(Part::Full, 2.0, a.as_ref()));
+        assert!(!ma02hd(Part::Full, 1.0, a.as_ref()));
+        a[(2, 0)] = 7.0;
+        assert!(ma02hd(Part::Upper, 2.0, a.as_ref()));
+        assert!(!ma02hd(Part::Lower, 2.0, a.as_ref()));
+        a[(0, 3)] = 7.0;
+        assert!(!ma02hd(Part::Upper, 2.0, a.as_ref()));
+        a[(2, 0)] = 0.0;
+        assert!(ma02hd(Part::Lower, 2.0, a.as_ref()));
+    }
+}

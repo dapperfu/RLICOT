@@ -28,4 +28,4 @@ later plans.
 - [x] Error type
 - [x] Auxiliary: delctg, select
 - [x] MA01AD
-- [ ] MA02AD..MA02HD
+- [x] MA02AD..MA02HD
