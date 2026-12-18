@@ -197,7 +197,7 @@ mod tests {
         // Factored form gives the same Z through DORGQR.
         let (mut a2, mut b2, mut c2) = (a0.clone(), b0.clone(), c0.clone());
         let mut f = tb01zd(JobZ::Factored, a2.as_mut(), b2.as_mut(), c2.as_mut(), 0.0).unwrap();
-        dorgqr(f.z.as_mut(), &f.tau);
+        dorgqr(f.z.as_mut(), faer::ColRef::from_slice(&f.tau));
         assert!((&f.z - z).norm_max() < 1e-14);
     }
 
