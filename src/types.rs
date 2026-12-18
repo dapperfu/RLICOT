@@ -37,3 +37,10 @@ pub enum Diag {
     NonUnit,
     Unit,
 }
+
+/// System type (Fortran DICO = 'C' or 'D').
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Dico {
+    Continuous,
+    Discrete,
+}
