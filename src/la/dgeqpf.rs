@@ -11,7 +11,7 @@ use faer::{Col, MatMut};
 
 /// Applies the reflector stored in column `i` of `a` (rows `i..`, unit
 /// leading element implied) from the left to columns `cols` of `a`.
-fn apply(mut a: MatMut<'_, f64>, i: usize, tau: f64, c0: usize) {
+fn apply(a: MatMut<'_, f64>, i: usize, tau: f64, c0: usize) {
     let m = a.nrows();
     let n = a.ncols();
     if c0 >= n || tau == 0.0 {
