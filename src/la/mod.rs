@@ -3,14 +3,18 @@
 //! `row.transpose()` for a row). Reference: plans/20261218_171119_mb01-and-blas-helpers.md
 
 pub mod aux;
+pub mod dgebal;
 pub mod dgecon;
 pub mod dgeequ;
 pub mod dgehrd;
 pub mod dgelq2;
 pub mod dgelsy;
 pub mod dgeqpf;
+pub mod dgeqr2;
 pub mod dgeqrf;
+pub mod dger;
 pub mod dgerfs;
+pub mod dgerq2;
 pub mod dgerqf;
 pub mod dgetrf;
 pub mod dgetri;
@@ -32,7 +36,10 @@ pub mod dlasy2;
 pub mod dnrm2;
 pub mod dorghr;
 pub mod dorgqr;
+pub mod dorm2r;
+pub mod dorml2;
 pub mod dormqr;
+pub mod dormr2;
 pub mod dormrq;
 pub mod dormrz;
 pub mod dpotrf;
