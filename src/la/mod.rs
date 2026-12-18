@@ -48,6 +48,7 @@ pub mod dnrm2;
 pub mod dorghr;
 pub mod dorgqr;
 pub mod dorm2r;
+pub mod dormhr;
 pub mod dorml2;
 pub mod dormql;
 pub mod dormqr;
