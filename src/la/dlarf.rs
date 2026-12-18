@@ -2,30 +2,38 @@
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
 use crate::types::Side;
-use faer::linalg::matmul::matmul;
-use faer::{Accum, Col, ColRef, MatMut, Par};
+use faer::{ColRef, MatMut};
 
 /// DLARF: `C <- H * C` (`Side::Left`) or `C <- C * H` (`Side::Right`) with
 /// `H = I - tau * v * v^T`. `v` holds the full vector (its first entry is
 /// used as stored). `Side::Both` is treated as `Side::Left`.
 /// Purpose: Apply Householder reflectors produced by DLARFG.
+/// Rationale: Plain in-order sums, so a row-wise and a column-wise use on
+/// transposed data round identically, as the reference BLAS does.
 /// Reference: plans/20261218_173616_complete-slicot-port.md
 pub fn dlarf(side: Side, v: ColRef<'_, f64>, tau: f64, mut c: MatMut<'_, f64>) {
     if tau == 0.0 {
         return;
     }
+    let (m, n) = (c.nrows(), c.ncols());
     match side {
         Side::Right => {
-            assert_eq!(v.nrows(), c.ncols());
-            let mut w = Col::<f64>::zeros(c.nrows());
-            matmul(w.as_mut(), Accum::Replace, c.as_ref(), v, 1.0, Par::Seq);
-            matmul(c.as_mut(), Accum::Add, w.as_ref(), v.transpose(), -tau, Par::Seq);
+            assert_eq!(v.nrows(), n);
+            for i in 0..m {
+                let w: f64 = (0..n).map(|j| c[(i, j)] * v[j]).sum();
+                for j in 0..n {
+                    c[(i, j)] -= tau * w * v[j];
+                }
+            }
         }
         _ => {
-            assert_eq!(v.nrows(), c.nrows());
-            let mut w = Col::<f64>::zeros(c.ncols());
-            matmul(w.as_mut(), Accum::Replace, c.as_ref().transpose(), v, 1.0, Par::Seq);
-            matmul(c.as_mut(), Accum::Add, v, w.as_ref().transpose(), -tau, Par::Seq);
+            assert_eq!(v.nrows(), m);
+            for j in 0..n {
+                let w: f64 = (0..m).map(|i| c[(i, j)] * v[i]).sum();
+                for i in 0..m {
+                    c[(i, j)] -= tau * v[i] * w;
+                }
+            }
         }
     }
 }
