@@ -21,7 +21,7 @@ pub fn mb02vd(trans: Trans, mut a: MatMut<'_, f64>, mut b: MatMut<'_, f64>) -> R
     }
     let m = b.nrows();
     let (ipiv, info) = dgetrf(a.as_mut());
-    if info > 0 {
+    if let Some(info) = info {
         return Err(Error::Computation { info: info as i32, reason: "A is singular" });
     }
     if n == 0 || m == 0 {
