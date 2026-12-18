@@ -4,6 +4,7 @@
 //! (SRS-005, SRS-007); Fortran mode characters are enums (SRS-008).
 //! Reference: plans/20261218_165926_crate-setup-aux-and-ma-routines.md
 
+pub mod a;
 pub mod aux;
 pub mod error;
 pub mod la;
