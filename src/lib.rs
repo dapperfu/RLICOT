@@ -8,6 +8,7 @@ pub mod aux;
 pub mod error;
 pub mod la;
 pub mod m;
+pub mod n;
 pub mod types;
 
 pub use error::Error;
