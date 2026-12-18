@@ -83,5 +83,5 @@ Bottom-up by call graph, generated from the Fortran CALL statements
 - [ ] FB, FD, IB
 - [ ] NF
 - [ ] DE, DF, DG, DK, UD
-- [ ] BB, BD
+- [x] BB, BD
 - [ ] All TP reference tests from `slicot/examples`
