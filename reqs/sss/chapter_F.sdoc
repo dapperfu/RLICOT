@@ -1,0 +1,94 @@
+[DOCUMENT]
+TITLE: SLICOT Chapter F: Filtering - Rust Port
+
+[REQUIREMENT]
+UID: SSS-FB01QD
+STATUS: Draft
+TITLE: Port FB01QD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine FB01QD (slicot/src/FB01QD.f) that satisfies the following purpose::
+
+    To calculate a combined measurement and time update of one
+    iteration of the time-varying Kalman filter. This update is given
+    for the square root covariance filter, using dense matrices.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-FB01RD
+STATUS: Draft
+TITLE: Port FB01RD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine FB01RD (slicot/src/FB01RD.f) that satisfies the following purpose::
+
+    To calculate a combined measurement and time update of one
+    iteration of the time-invariant Kalman filter. This update is
+    given for the square root covariance filter, using the condensed
+    observer Hessenberg form.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-FB01SD
+STATUS: Draft
+TITLE: Port FB01SD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine FB01SD (slicot/src/FB01SD.f) that satisfies the following purpose::
+
+    To calculate a combined measurement and time update of one
+    iteration of the time-varying Kalman filter. This update is given
+    for the square root information filter, using dense matrices.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-FB01TD
+STATUS: Draft
+TITLE: Port FB01TD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine FB01TD (slicot/src/FB01TD.f) that satisfies the following purpose::
+
+    To calculate a combined measurement and time update of one
+    iteration of the time-invariant Kalman filter. This update is
+    given for the square root information filter, using the condensed
+    controller Hessenberg form.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-FB01VD
+STATUS: Draft
+TITLE: Port FB01VD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine FB01VD (slicot/src/FB01VD.f) that satisfies the following purpose::
+
+    To compute one recursion of the conventional Kalman filter
+    equations. This is one update of the Riccati difference equation
+    and the Kalman filter gain.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-FD01AD
+STATUS: Draft
+TITLE: Port FD01AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine FD01AD (slicot/src/FD01AD.f) that satisfies the following purpose::
+
+    To solve the least-squares filtering problem recursively in time.
+    Each subroutine call implements one time update of the solution.
+    The algorithm uses a fast QR-decomposition based approach.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
