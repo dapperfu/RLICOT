@@ -109,3 +109,60 @@ mod tests_ma02bd {
         assert_eq!(b, Mat::from_fn(3, 4, |i, j| a[(2 - i, 3 - j)]));
     }
 }
+
+/// MA02CD: pertranspose the central band of square `a`, i.e. swap
+/// `a[(p, q)]` with `a[(n-1-q, n-1-p)]` on the diagonal, the first `kl`
+/// subdiagonals and the first `ku` superdiagonals (SSS-MA02CD).
+pub fn ma02cd(kl: usize, ku: usize, mut a: MatMut<'_, f64>) -> Result<()> {
+    let n = a.ncols();
+    if a.nrows() != n {
+        return Err(Error::IllegalArgument("A"));
+    }
+    if n <= 1 {
+        return Ok(());
+    }
+    let mut swap = |p: usize, q: usize| {
+        let t = a[(p, q)];
+        a[(p, q)] = a[(n - 1 - q, n - 1 - p)];
+        a[(n - 1 - q, n - 1 - p)] = t;
+    };
+    for i in 1..=kl.min(n - 2) {
+        for k in 0..(n - i) / 2 {
+            swap(i + k, k);
+        }
+    }
+    for i in 1..=ku.min(n - 2) {
+        for k in 0..(n - i) / 2 {
+            swap(k, i + k);
+        }
+    }
+    for k in 0..n / 2 {
+        swap(k, k);
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests_ma02cd {
+    use super::*;
+    use faer::Mat;
+
+    #[test]
+    fn pertranspose() {
+        for n in 1..6 {
+            let a = Mat::from_fn(n, n, |i, j| (10 * i + j) as f64);
+            let mut b = a.clone();
+            ma02cd(n, n, b.as_mut()).unwrap();
+            assert_eq!(b, Mat::from_fn(n, n, |i, j| a[(n - 1 - j, n - 1 - i)]));
+        }
+        // Band only: kl = 1, ku = 0 leaves the superdiagonals untouched.
+        let n = 5;
+        let a = Mat::from_fn(n, n, |i, j| (10 * i + j) as f64);
+        let mut b = a.clone();
+        ma02cd(1, 0, b.as_mut()).unwrap();
+        let exp = Mat::from_fn(n, n, |i, j| {
+            if i == j || i == j + 1 { a[(n - 1 - j, n - 1 - i)] } else { a[(i, j)] }
+        });
+        assert_eq!(b, exp);
+    }
+}
