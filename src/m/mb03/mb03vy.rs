@@ -46,7 +46,7 @@ pub fn mb03vy(ilo: usize, ihi: usize, a: &mut [MatMut<'_, f64>], tau: MatRef<'_,
         dlaset(Part::Full, 0.0, 1.0, q.as_mut().submatrix_mut(0, 0, n, lo));
         dlaset(Part::Full, 0.0, 0.0, q.as_mut().submatrix_mut(0, lo, lo, nh));
         if nh > 1 {
-            dorgqr(nh - 1, q.as_mut().submatrix_mut(lo, lo, nh, nh), &t[lo..lo + nh - 1]);
+            dorgqr(q.as_mut().submatrix_mut(lo, lo, nh, nh), faer::ColRef::from_slice(&t[lo..lo + nh - 1]));
         }
         if ihi < n {
             dlaset(Part::Full, 0.0, 0.0, q.as_mut().submatrix_mut(ihi, lo, n - ihi, nh));
