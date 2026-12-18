@@ -3,6 +3,7 @@
 
 use crate::types::{Diag, Trans, Uplo};
 use faer::{ColMut, ColRef, MatRef};
+use std::borrow::Cow;
 
 /// DGEMV: `y = alpha * op(a) * x + beta * y`.
 pub fn dgemv(
@@ -34,33 +35,96 @@ pub fn dgemv(
     }
 }
 
+/// Column `j` of `a` as a slice: borrowed when unit-stride, copied otherwise.
+fn column(a: MatRef<'_, f64>, j: usize) -> Cow<'_, [f64]> {
+    match a.col(j).try_as_col_major() {
+        Some(c) => Cow::Borrowed(c.as_slice()),
+        None => Cow::Owned(a.col(j).iter().copied().collect()),
+    }
+}
+
+/// Run `f` on `x` as a contiguous slice, copying through a buffer when `x` is strided.
+fn with_slice(mut x: ColMut<'_, f64>, f: impl FnOnce(&mut [f64])) {
+    if let Some(s) = x.as_mut().try_as_col_major_mut() {
+        return f(s.as_slice_mut());
+    }
+    let mut buf: Vec<f64> = x.as_ref().iter().copied().collect();
+    f(&mut buf);
+    for (i, v) in buf.into_iter().enumerate() {
+        x[i] = v;
+    }
+}
+
 /// DTRMV: `x = op(a) * x` for triangular `a` (only the `uplo` triangle is read).
-pub fn dtrmv(uplo: Uplo, trans: Trans, diag: Diag, a: MatRef<'_, f64>, mut x: ColMut<'_, f64>) {
+///
+/// Purpose: Triangular matrix-vector product used by MB01TD.
+/// Rationale: Loops follow reference BLAS DTRMV: no-transpose as column AXPYs, transpose as
+/// column dot products, so `a` is read down contiguous columns of faer's column-major storage
+/// and the rounding order matches the Fortran reference.
+/// Assumptions: Like reference BLAS, a zero `x[j]` skips column `j` in the no-transpose case.
+/// Constraints: Row-order traversal was up to 10.8x slower at n = 1024 (strided access).
+/// Reference: plans/20261218_184054_column-order-blas-level2.md
+pub fn dtrmv(uplo: Uplo, trans: Trans, diag: Diag, a: MatRef<'_, f64>, x: ColMut<'_, f64>) {
     let n = a.nrows();
     assert_eq!(a.ncols(), n);
     assert_eq!(x.nrows(), n);
-    // Element (i, j) of op(a), restricted to its triangle.
-    let lower = (uplo == Uplo::Lower) != (trans == Trans::Yes);
-    let el = |i: usize, j: usize| if trans == Trans::Yes { a[(j, i)] } else { a[(i, j)] };
-    let d = |i: usize| if diag == Diag::Unit { 1.0 } else { el(i, i) };
-    if lower {
-        // x_i depends on x_0..=x_i: go bottom-up.
-        for i in (0..n).rev() {
-            let mut s = d(i) * x[i];
-            for j in 0..i {
-                s += el(i, j) * x[j];
+    let nounit = diag == Diag::NonUnit;
+    with_slice(x, |x| match (trans, uplo) {
+        (Trans::No, Uplo::Upper) => {
+            for j in 0..n {
+                let t = x[j];
+                if t != 0.0 {
+                    let c = column(a, j);
+                    for (xi, ai) in x[..j].iter_mut().zip(&c[..j]) {
+                        *xi += t * ai;
+                    }
+                    if nounit {
+                        x[j] *= c[j];
+                    }
+                }
             }
-            x[i] = s;
         }
-    } else {
-        for i in 0..n {
-            let mut s = d(i) * x[i];
-            for j in i + 1..n {
-                s += el(i, j) * x[j];
+        (Trans::No, Uplo::Lower) => {
+            for j in (0..n).rev() {
+                let t = x[j];
+                if t != 0.0 {
+                    let c = column(a, j);
+                    for (xi, ai) in x[j + 1..].iter_mut().zip(&c[j + 1..]).rev() {
+                        *xi += t * ai;
+                    }
+                    if nounit {
+                        x[j] *= c[j];
+                    }
+                }
             }
-            x[i] = s;
         }
-    }
+        (Trans::Yes, Uplo::Upper) => {
+            for j in (0..n).rev() {
+                let c = column(a, j);
+                let mut t = x[j];
+                if nounit {
+                    t *= c[j];
+                }
+                for (xi, ai) in x[..j].iter().zip(&c[..j]).rev() {
+                    t += ai * xi;
+                }
+                x[j] = t;
+            }
+        }
+        (Trans::Yes, Uplo::Lower) => {
+            for j in 0..n {
+                let c = column(a, j);
+                let mut t = x[j];
+                if nounit {
+                    t *= c[j];
+                }
+                for (xi, ai) in x[j + 1..].iter().zip(&c[j + 1..]) {
+                    t += ai * xi;
+                }
+                x[j] = t;
+            }
+        }
+    });
 }
 
 #[cfg(test)]
