@@ -3,7 +3,7 @@
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
 use crate::error::{Error, Result};
-use crate::la::dlaic1::{dlaic1, Extreme};
+use crate::la::dlaic1::{dlaic1, IcJob};
 use crate::la::dlarf::dlarf;
 use crate::la::dlarfg::dlarfg;
 use crate::types::Side;
@@ -99,8 +99,8 @@ pub fn mb03py(mut a: MatMut<'_, f64>, rcond: f64, svlmax: f64) -> Result<Mb03py>
             let gamma = a[(r, c)];
             let xn = Col::<f64>::from_fn(rank, |j| xmin[j]);
             let xx = Col::<f64>::from_fn(rank, |j| xmax[j]);
-            let (p1, a1, b1) = dlaic1(Extreme::Min, xn.as_ref(), smin, w.as_ref(), gamma);
-            let (p2, a2, b2) = dlaic1(Extreme::Max, xx.as_ref(), smax, w.as_ref(), gamma);
+            let (p1, a1, b1) = dlaic1(IcJob::Smallest, xn.as_ref(), smin, w.as_ref(), gamma);
+            let (p2, a2, b2) = dlaic1(IcJob::Largest, xx.as_ref(), smax, w.as_ref(), gamma);
             (sminpr, s1, c1) = (p1, a1, b1);
             (smaxpr, s2, c2) = (p2, a2, b2);
         }
