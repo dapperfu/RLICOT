@@ -1,0 +1,2865 @@
+[DOCUMENT]
+TITLE: SLICOT Chapter S: Synthesis Routines - Rust Port
+
+[REQUIREMENT]
+UID: SSS-SB01BD
+STATUS: Draft
+TITLE: Port SB01BD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB01BD (slicot/src/SB01BD.f) that satisfies the following purpose::
+
+    To determine the state feedback matrix F for a given system (A,B)
+    such that the closed-loop state matrix A+B*F has specified
+    eigenvalues.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB01BX
+STATUS: Draft
+TITLE: Port SB01BX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB01BX (slicot/src/SB01BX.f) that satisfies the following purpose::
+
+    To choose a real eigenvalue or a pair of complex conjugate
+    eigenvalues at "minimal" distance to a given real or complex
+    value.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB01BY
+STATUS: Draft
+TITLE: Port SB01BY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB01BY (slicot/src/SB01BY.f) that satisfies the following purpose::
+
+    To solve an N-by-N pole placement problem for the simple cases
+    N = 1 or N = 2: given the N-by-N matrix A and N-by-M matrix B,
+    construct an M-by-N matrix F such that A + B*F has prescribed
+    eigenvalues. These eigenvalues are specified by their sum S and
+    product P (if N = 2). The resulting F has minimum Frobenius norm.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB01DD
+STATUS: Draft
+TITLE: Port SB01DD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB01DD (slicot/src/SB01DD.f) that satisfies the following purpose::
+
+    To compute for a controllable matrix pair ( A, B ) a matrix G
+    such that the matrix A - B*G has the desired eigenstructure,
+    specified by desired eigenvalues and free eigenvector elements.
+
+    The pair ( A, B ) should be given in orthogonal canonical form
+    as returned by the SLICOT Library routine AB01ND.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB01FY
+STATUS: Draft
+TITLE: Port SB01FY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB01FY (slicot/src/SB01FY.f) that satisfies the following purpose::
+
+    To compute the inner denominator of a right-coprime factorization
+    of a system of order N, where N is either 1 or 2. Specifically,
+    given the N-by-N unstable system state matrix A and the N-by-M
+    system input matrix B, an M-by-N state-feedback matrix F and
+    an M-by-M matrix V are constructed, such that the system
+    (A + B*F, B*V, F, V) is inner.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB01MD
+STATUS: Draft
+TITLE: Port SB01MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB01MD (slicot/src/SB01MD.f) that satisfies the following purpose::
+
+    To determine the one-dimensional state feedback matrix G of the
+    linear time-invariant single-input system
+
+          dX/dt = A * X + B * U,
+
+    where A is an NCONT-by-NCONT matrix and B is an NCONT element
+    vector such that the closed-loop system
+
+          dX/dt = (A - B * G) * X
+
+    has desired poles. The system must be preliminarily reduced
+    to orthogonal canonical form using the SLICOT Library routine
+    AB01MD.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02CX
+STATUS: Draft
+TITLE: Port SB02CX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02CX (slicot/src/SB02CX.f) that satisfies the following purpose::
+
+    To select the purely imaginary eigenvalues in computing the
+    H-infinity norm of a system.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02MD
+STATUS: Draft
+TITLE: Port SB02MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02MD (slicot/src/SB02MD.f) that satisfies the following purpose::
+
+    To solve for X either the continuous-time algebraic Riccati
+    equation
+                             -1
+       Q + A'*X + X*A - X*B*R  B'*X = 0                            (1)
+
+    or the discrete-time algebraic Riccati equation
+                                       -1
+       X = A'*X*A - A'*X*B*(R + B'*X*B)  B'*X*A + Q                (2)
+
+    where A, B, Q and R are N-by-N, N-by-M, N-by-N and M-by-M matrices
+    respectively, with Q symmetric and R symmetric nonsingular; X is
+    an N-by-N symmetric matrix.
+                      -1
+    The matrix G = B*R  B' must be provided on input, instead of B and
+    R, that is, for instance, the continuous-time equation
+
+       Q + A'*X + X*A - X*G*X = 0                                  (3)
+
+    is solved, where G is an N-by-N symmetric matrix. SLICOT Library
+    routine SB02MT should be used to compute G, given B and R. SB02MT
+    also enables to solve Riccati equations corresponding to optimal
+    problems with coupling terms.
+
+    The routine also returns the computed values of the closed-loop
+    spectrum of the optimal system, i.e., the stable eigenvalues
+    lambda(1),...,lambda(N) of the corresponding Hamiltonian or
+    symplectic matrix associated to the optimal problem.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02MR
+STATUS: Draft
+TITLE: Port SB02MR
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02MR (slicot/src/SB02MR.f) that satisfies the following purpose::
+
+    To select the unstable eigenvalues for solving the continuous-time
+    algebraic Riccati equation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02MS
+STATUS: Draft
+TITLE: Port SB02MS
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02MS (slicot/src/SB02MS.f) that satisfies the following purpose::
+
+    To select the unstable eigenvalues for solving the discrete-time
+    algebraic Riccati equation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02MT
+STATUS: Draft
+TITLE: Port SB02MT
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02MT (slicot/src/SB02MT.f) that satisfies the following purpose::
+
+    To compute the following matrices
+
+               -1
+        G = B*R  *B',
+
+        -          -1
+        A = A - B*R  *L',
+
+        -          -1
+        Q = Q - L*R  *L',
+
+    where A, B, Q, R, L, and G are N-by-N, N-by-M, N-by-N, M-by-M,
+    N-by-M, and N-by-N matrices, respectively, with Q, R and G
+    symmetric matrices.
+
+    When R is well-conditioned with respect to inversion, standard
+    algorithms for solving linear-quadratic optimization problems will
+    then also solve optimization problems with coupling weighting
+    matrix L. Moreover, a gain in efficiency is possible using matrix
+    G in the deflating subspace algorithms (see SLICOT Library routine
+    SB02OD).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02MU
+STATUS: Draft
+TITLE: Port SB02MU
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02MU (slicot/src/SB02MU.f) that satisfies the following purpose::
+
+    To construct the 2n-by-2n Hamiltonian or symplectic matrix S
+    associated to the linear-quadratic optimization problem, used to
+    solve the continuous- or discrete-time algebraic Riccati equation,
+    respectively.
+
+    For a continuous-time problem, S is defined by
+
+            (  A  -G )
+        S = (        ),                                       (1)
+            ( -Q  -A')
+
+    and for a discrete-time problem by
+
+                -1       -1
+            (  A        A  *G     )
+        S = (   -1           -1   ),                          (2)
+            ( QA     A' + Q*A  *G )
+
+    or
+
+                      -T         -T
+            (  A + G*A  *Q   -G*A   )
+        S = (      -T            -T ),                        (3)
+            (    -A  *Q         A   )
+
+    where A, G, and Q are N-by-N matrices, with G and Q symmetric.
+    Matrix A must be nonsingular in the discrete-time case.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02MV
+STATUS: Draft
+TITLE: Port SB02MV
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02MV (slicot/src/SB02MV.f) that satisfies the following purpose::
+
+    To select the stable eigenvalues for solving the continuous-time
+    algebraic Riccati equation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02MW
+STATUS: Draft
+TITLE: Port SB02MW
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02MW (slicot/src/SB02MW.f) that satisfies the following purpose::
+
+    To select the stable eigenvalues for solving the discrete-time
+    algebraic Riccati equation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02ND
+STATUS: Draft
+TITLE: Port SB02ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02ND (slicot/src/SB02ND.f) that satisfies the following purpose::
+
+    To compute the optimal feedback matrix F for the problem of
+    optimal control given by
+
+                       -1
+         F = (R + B'XB)  (B'XA + L')                           (1)
+
+    in the discrete-time case and
+
+              -1
+         F = R  (B'X + L')                                     (2)
+
+    in the continuous-time case, where A, B and L are N-by-N, N-by-M
+    and N-by-M matrices respectively; R and X are M-by-M and N-by-N
+    symmetric matrices respectively.
+
+    Optionally, matrix R may be specified in a factored form, and L
+    may be zero.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02OD
+STATUS: Draft
+TITLE: Port SB02OD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02OD (slicot/src/SB02OD.f) that satisfies the following purpose::
+
+    To solve for X either the continuous-time algebraic Riccati
+    equation
+                             -1
+       Q + A'X + XA - (L+XB)R  (L+XB)' = 0                       (1)
+
+    or the discrete-time algebraic Riccati equation
+                                    -1
+       X = A'XA - (L+A'XB)(R + B'XB)  (L+A'XB)' + Q              (2)
+
+    where A, B, Q, R, and L are N-by-N, N-by-M, N-by-N, M-by-M and
+    N-by-M matrices, respectively, such that Q = C'C, R = D'D and
+    L = C'D; X is an N-by-N symmetric matrix.
+    The routine also returns the computed values of the closed-loop
+    spectrum of the system, i.e., the stable eigenvalues lambda(1),
+    ..., lambda(N) of the corresponding Hamiltonian or symplectic
+    pencil, in the continuous-time case or discrete-time case,
+    respectively.
+                             -1
+    Optionally, matrix G = BR  B' may be given instead of B and R.
+    Other options include the case with Q and/or R given in a
+    factored form, Q = C'C, R = D'D, and with L a zero matrix.
+
+    The routine uses the method of deflating subspaces, based on
+    reordering the eigenvalues in a generalized Schur matrix pair.
+    A standard eigenproblem is solved in the continuous-time case
+    if G is given.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02OU
+STATUS: Draft
+TITLE: Port SB02OU
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02OU (slicot/src/SB02OU.f) that satisfies the following purpose::
+
+    To select the unstable generalized eigenvalues for solving the
+    continuous-time algebraic Riccati equation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02OV
+STATUS: Draft
+TITLE: Port SB02OV
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02OV (slicot/src/SB02OV.f) that satisfies the following purpose::
+
+    To select the unstable generalized eigenvalues for solving the
+    discrete-time algebraic Riccati equation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02OW
+STATUS: Draft
+TITLE: Port SB02OW
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02OW (slicot/src/SB02OW.f) that satisfies the following purpose::
+
+    To select the stable generalized eigenvalues for solving the
+    continuous-time algebraic Riccati equation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02OX
+STATUS: Draft
+TITLE: Port SB02OX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02OX (slicot/src/SB02OX.f) that satisfies the following purpose::
+
+    To select the stable generalized eigenvalues for solving the
+    discrete-time algebraic Riccati equation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02OY
+STATUS: Draft
+TITLE: Port SB02OY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02OY (slicot/src/SB02OY.f) that satisfies the following purpose::
+
+    To construct the extended matrix pairs for the computation of the
+    solution of the algebraic matrix Riccati equations arising in the
+    problems of optimal control, both discrete and continuous-time,
+    and of spectral factorization, both discrete and continuous-time.
+    These matrix pairs, of dimension 2N + M, are given by
+
+          discrete-time                   continuous-time
+
+    |A   0   B|     |E   0   0|    |A   0   B|     |E   0   0|
+    |Q  -E'  L| - z |0  -A'  0|,   |Q   A'  L| - s |0  -E'  0|.   (1)
+    |L'  0   R|     |0  -B'  0|    |L'  B'  R|     |0   0   0|
+
+    After construction, these pencils are compressed to a form
+    (see [1])
+
+       lambda x A  - B ,
+                 f    f
+
+    where A  and B  are 2N-by-2N matrices.
+           f      f
+                             -1
+    Optionally, matrix G = BR  B' may be given instead of B and R;
+    then, for L = 0, 2N-by-2N matrix pairs are directly constructed as
+
+        discrete-time            continuous-time
+
+    |A   0 |     |E   G |    |A  -G |     |E   0 |
+    |      | - z |      |,   |      | - s |      |.               (2)
+    |Q  -E'|     |0  -A'|    |Q   A'|     |0  -E'|
+
+    Similar pairs are obtained for non-zero L, if SLICOT Library
+    routine SB02MT is called before SB02OY.
+    Other options include the case with E identity matrix, L a zero
+    matrix, or Q and/or R given in a factored form, Q = C'C, R = D'D.
+    For spectral factorization problems, there are minor differences
+    (e.g., B is replaced by C').
+    The second matrix in (2) is not constructed in the continuous-time
+    case if E is specified as being an identity matrix.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02PD
+STATUS: Draft
+TITLE: Port SB02PD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02PD (slicot/src/SB02PD.f) that satisfies the following purpose::
+
+    To solve the real continuous-time matrix algebraic Riccati
+    equation
+
+       op(A)'*X + X*op(A) + Q - X*G*X = 0,
+
+    where op(A) = A or A' = A**T and G, Q are symmetric (G = G**T,
+    Q = Q**T). The matrices A, G and Q are N-by-N and the solution X
+    is an N-by-N symmetric matrix.
+
+    An error bound on the solution and a condition estimate are also
+    optionally provided.
+
+    It is assumed that the matrices A, G and Q are such that the
+    corresponding Hamiltonian matrix has N eigenvalues with negative
+    real parts.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02QD
+STATUS: Draft
+TITLE: Port SB02QD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02QD (slicot/src/SB02QD.f) that satisfies the following purpose::
+
+    To estimate the conditioning and compute an error bound on the
+    solution of the real continuous-time matrix algebraic Riccati
+    equation
+
+        op(A)'*X + X*op(A) + Q - X*G*X = 0,                        (1)
+
+    where op(A) = A or A' (A**T) and Q, G are symmetric (Q = Q**T,
+    G = G**T). The matrices A, Q and G are N-by-N and the solution X
+    is N-by-N.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02RD
+STATUS: Draft
+TITLE: Port SB02RD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02RD (slicot/src/SB02RD.f) that satisfies the following purpose::
+
+    To solve for X either the continuous-time algebraic Riccati
+    equation
+                                         -1
+       Q + op(A)'*X + X*op(A) - X*op(B)*R  op(B)'*X = 0,           (1)
+
+    or the discrete-time algebraic Riccati equation
+                                                               -1
+       X = op(A)'*X*op(A) - op(A)'*X*op(B)*(R + op(B)'*X*op(B))  *
+                            op(B)'*X*op(A) + Q,                    (2)
+
+    where op(M) = M or M' (M**T), A, op(B), Q, and R are N-by-N,
+    N-by-M, N-by-N, and M-by-M matrices respectively, with Q symmetric
+    and R symmetric nonsingular; X is an N-by-N symmetric matrix.
+                          -1
+    The matrix G = op(B)*R  *op(B)' must be provided on input, instead
+    of B and R, that is, the continuous-time equation
+
+       Q + op(A)'*X + X*op(A) - X*G*X = 0,                         (3)
+
+    or the discrete-time equation
+                               -1
+       Q + op(A)'*X*(I_n + G*X)  *op(A) - X = 0,                   (4)
+
+    are solved, where G is an N-by-N symmetric matrix. SLICOT Library
+    routine SB02MT should be used to compute G, given B and R. SB02MT
+    also enables to solve Riccati equations corresponding to optimal
+    problems with coupling terms.
+
+    The routine also returns the computed values of the closed-loop
+    spectrum of the optimal system, i.e., the stable eigenvalues
+    lambda(1),...,lambda(N) of the corresponding Hamiltonian or
+    symplectic matrix associated to the optimal problem. It is assumed
+    that the matrices A, G, and Q are such that the associated
+    Hamiltonian or symplectic matrix has N stable eigenvalues, i.e.,
+    with negative real parts, in the continuous-time case, and with
+    moduli less than one, in the discrete-time case.
+
+    Optionally, estimates of the conditioning and error bound on the
+    solution of the Riccati equation (3) or (4) are returned.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02RU
+STATUS: Draft
+TITLE: Port SB02RU
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02RU (slicot/src/SB02RU.f) that satisfies the following purpose::
+
+    To construct the 2n-by-2n Hamiltonian or symplectic matrix S
+    associated to the linear-quadratic optimization problem, used to
+    solve the continuous- or discrete-time algebraic Riccati equation,
+    respectively.
+
+    For a continuous-time problem, S is defined by
+
+            ( op(A)   -G    )
+        S = (               ),                                     (1)
+            (  -Q   -op(A)' )
+
+    and for a discrete-time problem by
+
+                    -1              -1
+            (  op(A)           op(A)  *G       )
+        S = (        -1                   -1   ),                  (2)
+            ( Q*op(A)     op(A)' + Q*op(A)  *G )
+
+    or
+                             -T             -T
+            ( op(A) + G*op(A)  *Q   -G*op(A)   )
+        S = (           -T                 -T  ),                  (3)
+            (     -op(A)  *Q          op(A)    )
+
+    where op(A) = A or A' (A**T), A, G, and Q are n-by-n matrices,
+    with G and Q symmetric. Matrix A must be nonsingular in the
+    discrete-time case.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB02SD
+STATUS: Draft
+TITLE: Port SB02SD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB02SD (slicot/src/SB02SD.f) that satisfies the following purpose::
+
+    To estimate the conditioning and compute an error bound on the
+    solution of the real discrete-time matrix algebraic Riccati
+    equation (see FURTHER COMMENTS)
+                                -1
+        X = op(A)'*X*(I_n + G*X)  *op(A) + Q,                      (1)
+
+    where op(A) = A or A' (A**T) and Q, G are symmetric (Q = Q**T,
+    G = G**T). The matrices A, Q and G are N-by-N and the solution X
+    is N-by-N.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03MD
+STATUS: Draft
+TITLE: Port SB03MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03MD (slicot/src/SB03MD.f) that satisfies the following purpose::
+
+    To solve for X either the real continuous-time Lyapunov equation
+
+       op(A)'*X + X*op(A) = scale*C                             (1)
+
+    or the real discrete-time Lyapunov equation
+
+       op(A)'*X*op(A) - X = scale*C                             (2)
+
+    and/or estimate an associated condition number, called separation,
+    where op(A) = A or A' (A**T) and C is symmetric (C = C').
+    (A' denotes the transpose of the matrix A.) A is N-by-N, the right
+    hand side C and the solution X are N-by-N, and scale is an output
+    scale factor, set less than or equal to 1 to avoid overflow in X.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03MU
+STATUS: Draft
+TITLE: Port SB03MU
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03MU (slicot/src/SB03MU.f) that satisfies the following purpose::
+
+    To solve for the N1-by-N2 matrix X, 1 <= N1,N2 <= 2, in
+
+           ISGN*op(TL)*X*op(TR) - X = SCALE*B,
+
+    where TL is N1-by-N1, TR is N2-by-N2, B is N1-by-N2, and ISGN = 1
+    or -1.  op(T) = T or T', where T' denotes the transpose of T.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03MV
+STATUS: Draft
+TITLE: Port SB03MV
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03MV (slicot/src/SB03MV.f) that satisfies the following purpose::
+
+    To solve for the 2-by-2 symmetric matrix X in
+
+           op(T)'*X*op(T) - X = SCALE*B,
+
+    where T is 2-by-2, B is symmetric 2-by-2, and op(T) = T or T',
+    where T' denotes the transpose of T.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03MW
+STATUS: Draft
+TITLE: Port SB03MW
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03MW (slicot/src/SB03MW.f) that satisfies the following purpose::
+
+    To solve for the 2-by-2 symmetric matrix X in
+
+           op(T)'*X + X*op(T) = SCALE*B,
+
+    where T is 2-by-2, B is symmetric 2-by-2, and op(T) = T or T',
+    where T' denotes the transpose of T.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03MX
+STATUS: Draft
+TITLE: Port SB03MX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03MX (slicot/src/SB03MX.f) that satisfies the following purpose::
+
+    To solve the real discrete Lyapunov matrix equation
+
+           op(A)'*X*op(A) - X = scale*C
+
+    where op(A) = A or A' (A**T), A is upper quasi-triangular and C is
+    symmetric (C = C'). (A' denotes the transpose of the matrix A.)
+    A is N-by-N, the right hand side C and the solution X are N-by-N,
+    and scale is an output scale factor, set less than or equal to 1
+    to avoid overflow in X. The solution matrix X is overwritten
+    onto C.
+
+    A must be in Schur canonical form (as returned by LAPACK routines
+    DGEES or DHSEQR), that is, block upper triangular with 1-by-1 and
+    2-by-2 diagonal blocks; each 2-by-2 diagonal block has its
+    diagonal elements equal and its off-diagonal elements of opposite
+    sign.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03MY
+STATUS: Draft
+TITLE: Port SB03MY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03MY (slicot/src/SB03MY.f) that satisfies the following purpose::
+
+    To solve the real Lyapunov matrix equation
+
+           op(A)'*X + X*op(A) = scale*C
+
+    where op(A) = A or A' (A**T), A is upper quasi-triangular and C is
+    symmetric (C = C'). (A' denotes the transpose of the matrix A.)
+    A is N-by-N, the right hand side C and the solution X are N-by-N,
+    and scale is an output scale factor, set less than or equal to 1
+    to avoid overflow in X. The solution matrix X is overwritten
+    onto C.
+
+    A must be in Schur canonical form (as returned by LAPACK routines
+    DGEES or DHSEQR), that is, block upper triangular with 1-by-1 and
+    2-by-2 diagonal blocks; each 2-by-2 diagonal block has its
+    diagonal elements equal and its off-diagonal elements of opposite
+    sign.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03OD
+STATUS: Draft
+TITLE: Port SB03OD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03OD (slicot/src/SB03OD.f) that satisfies the following purpose::
+
+    To solve for X = op(U)'*op(U) either the stable non-negative
+    definite continuous-time Lyapunov equation
+                                  2
+       op(A)'*X + X*op(A) = -scale *op(B)'*op(B)                   (1)
+
+    or the convergent non-negative definite discrete-time Lyapunov
+    equation
+                                  2
+       op(A)'*X*op(A) - X = -scale *op(B)'*op(B)                   (2)
+
+    where op(K) = K or K' (i.e., the transpose of the matrix K), A is
+    an N-by-N matrix, op(B) is an M-by-N matrix, U is an upper
+    triangular matrix containing the Cholesky factor of the solution
+    matrix X, X = op(U)'*op(U), and scale is an output scale factor,
+    set less than or equal to 1 to avoid overflow in X. If matrix B
+    has full rank then the solution matrix X will be positive-definite
+    and hence the Cholesky factor U will be nonsingular, but if B is
+    rank deficient then X may be only positive semi-definite and U
+    will be singular.
+
+    In the case of equation (1) the matrix A must be stable (that
+    is, all the eigenvalues of A must have negative real parts),
+    and for equation (2) the matrix A must be convergent (that is,
+    all the eigenvalues of A must lie inside the unit circle).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03OR
+STATUS: Draft
+TITLE: Port SB03OR
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03OR (slicot/src/SB03OR.f) that satisfies the following purpose::
+
+    To compute the solution of the Sylvester equations
+
+       op(S)'*X + X*op(A) = scale*C, if DISCR = .FALSE.  or
+
+       op(S)'*X*op(A) - X = scale*C, if DISCR = .TRUE.
+
+    where op(K) = K or K' (i.e., the transpose of the matrix K), S is
+    an N-by-N block upper triangular matrix with one-by-one and
+    two-by-two blocks on the diagonal, A is an M-by-M matrix (M = 1 or
+    M = 2), X and C are each N-by-M matrices, and scale is an output
+    scale factor, set less than or equal to 1 to avoid overflow in X.
+    The solution X is overwritten on C.
+
+    SB03OR  is a service routine for the Lyapunov solver  SB03OT.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03OT
+STATUS: Draft
+TITLE: Port SB03OT
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03OT (slicot/src/SB03OT.f) that satisfies the following purpose::
+
+    To solve for X = op(U)'*op(U) either the stable non-negative
+    definite continuous-time Lyapunov equation
+                                  2
+       op(S)'*X + X*op(S) = -scale *op(R)'*op(R)                   (1)
+
+    or the convergent non-negative definite discrete-time Lyapunov
+    equation
+                                  2
+       op(S)'*X*op(S) - X = -scale *op(R)'*op(R)                   (2)
+
+    where op(K) = K or K' (i.e., the transpose of the matrix K), S is
+    an N-by-N block upper triangular matrix with one-by-one or
+    two-by-two blocks on the diagonal, R is an N-by-N upper triangular
+    matrix, and scale is an output scale factor, set less than or
+    equal to 1 to avoid overflow in X.
+
+    In the case of equation (1) the matrix S must be stable (that
+    is, all the eigenvalues of S must have negative real parts),
+    and for equation (2) the matrix S must be convergent (that is,
+    all the eigenvalues of S must lie inside the unit circle).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03OU
+STATUS: Draft
+TITLE: Port SB03OU
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03OU (slicot/src/SB03OU.f) that satisfies the following purpose::
+
+    To solve for X = op(U)'*op(U) either the stable non-negative
+    definite continuous-time Lyapunov equation
+                                  2
+       op(A)'*X + X*op(A) = -scale *op(B)'*op(B)                   (1)
+
+    or the convergent non-negative definite discrete-time Lyapunov
+    equation
+                                  2
+       op(A)'*X*op(A) - X = -scale *op(B)'*op(B)                   (2)
+
+    where op(K) = K or K' (i.e., the transpose of the matrix K), A is
+    an N-by-N matrix in real Schur form, op(B) is an M-by-N matrix,
+    U is an upper triangular matrix containing the Cholesky factor of
+    the solution matrix X, X = op(U)'*op(U), and scale is an output
+    scale factor, set less than or equal to 1 to avoid overflow in X.
+    If matrix B has full rank then the solution matrix X will be
+    positive-definite and hence the Cholesky factor U will be
+    nonsingular, but if B is rank deficient then X may only be
+    positive semi-definite and U will be singular.
+
+    In the case of equation (1) the matrix A must be stable (that
+    is, all the eigenvalues of A must have negative real parts),
+    and for equation (2) the matrix A must be convergent (that is,
+    all the eigenvalues of A must lie inside the unit circle).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03OV
+STATUS: Draft
+TITLE: Port SB03OV
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03OV (slicot/src/SB03OV.f) that satisfies the following purpose::
+
+    To construct a complex plane rotation such that, for a complex
+    number  a  and a real number  b,
+
+       ( conjg( c )  s )*( a ) = ( d ),
+       (       -s    c ) ( b )   ( 0 )
+
+    where  d  is always real and is overwritten on  a,  so that on
+    return the imaginary part of  a  is zero.  b  is unaltered.
+
+    This routine has A and C declared as REAL, because it is intended
+    for use within a real Lyapunov solver and the REAL declarations
+    mean that a standard Fortran DOUBLE PRECISION version may be
+    readily constructed.  However A and C could safely be declared
+    COMPLEX in the calling program, although some systems may give a
+    type mismatch warning.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03OY
+STATUS: Draft
+TITLE: Port SB03OY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03OY (slicot/src/SB03OY.f) that satisfies the following purpose::
+
+    To solve for the Cholesky factor  U  of  X,
+
+       op(U)'*op(U) = X,
+
+    where  U  is a two-by-two upper triangular matrix, either the
+    continuous-time two-by-two Lyapunov equation
+                                        2
+        op(S)'*X + X*op(S) = -ISGN*scale *op(R)'*op(R),
+
+    when DISCR = .FALSE., or the discrete-time two-by-two Lyapunov
+    equation
+                                        2
+        op(S)'*X*op(S) - X = -ISGN*scale *op(R)'*op(R),
+
+    when DISCR = .TRUE., where op(K) = K or K' (i.e., the transpose of
+    the matrix K),  S  is a two-by-two matrix with complex conjugate
+    eigenvalues,  R  is a two-by-two upper triangular matrix,
+    ISGN = -1 or 1,  and  scale  is an output scale factor, set less
+    than or equal to 1 to avoid overflow in  X.  The routine also
+    computes two matrices, B and A, so that
+                                  2
+       B*U = U*S  and  A*U = scale *R,  if  LTRANS = .FALSE.,  or
+                                  2
+       U*B = S*U  and  U*A = scale *R,  if  LTRANS = .TRUE.,
+    which are used by the general Lyapunov solver.
+    In the continuous-time case  ISGN*S  must be stable, so that its
+    eigenvalues must have strictly negative real parts.
+    In the discrete-time case  S  must be convergent if ISGN = 1, that
+    is, its eigenvalues must have moduli less than unity, or  S  must
+    be completely divergent if ISGN = -1, that is, its eigenvalues
+    must have moduli greater than unity.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03PD
+STATUS: Draft
+TITLE: Port SB03PD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03PD (slicot/src/SB03PD.f) that satisfies the following purpose::
+
+    To solve the real discrete Lyapunov matrix equation
+
+           op(A)'*X*op(A) - X = scale*C
+
+    and/or estimate the quantity, called separation,
+
+        sepd(op(A),op(A)') = min norm(op(A)'*X*op(A) - X)/norm(X)
+
+    where op(A) = A or A' (A**T) and C is symmetric (C = C').
+    (A' denotes the transpose of the matrix A.) A is N-by-N, the right
+    hand side C and the solution X are N-by-N, and scale is an output
+    scale factor, set less than or equal to 1 to avoid overflow in X.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03QD
+STATUS: Draft
+TITLE: Port SB03QD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03QD (slicot/src/SB03QD.f) that satisfies the following purpose::
+
+    To estimate the conditioning and compute an error bound on the
+    solution of the real continuous-time Lyapunov matrix equation
+
+        op(A)'*X + X*op(A) = scale*C
+
+    where op(A) = A or A' (A**T) and C is symmetric (C = C**T). The
+    matrix A is N-by-N, the right hand side C and the solution X are
+    N-by-N symmetric matrices, and scale is a given scale factor.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03QX
+STATUS: Draft
+TITLE: Port SB03QX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03QX (slicot/src/SB03QX.f) that satisfies the following purpose::
+
+    To estimate a forward error bound for the solution X of a real
+    continuous-time Lyapunov matrix equation,
+
+           op(A)'*X + X*op(A) = C,
+
+    where op(A) = A or A' (A**T) and C is symmetric (C = C**T). The
+    matrix A, the right hand side C, and the solution X are N-by-N.
+    An absolute residual matrix, which takes into account the rounding
+    errors in forming it, is given in the array R.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03QY
+STATUS: Draft
+TITLE: Port SB03QY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03QY (slicot/src/SB03QY.f) that satisfies the following purpose::
+
+    To estimate the separation between the matrices op(A) and -op(A)',
+
+    sep(op(A),-op(A)') = min norm(op(A)'*X + X*op(A))/norm(X)
+                       = 1 / norm(inv(Omega))
+
+    and/or the 1-norm of Theta, where op(A) = A or A' (A**T), and
+    Omega and Theta are linear operators associated to the real
+    continuous-time Lyapunov matrix equation
+
+           op(A)'*X + X*op(A) = C,
+
+    defined by
+
+    Omega(W) = op(A)'*W + W*op(A),
+    Theta(W) = inv(Omega(op(W)'*X + X*op(W))).
+
+    The 1-norm condition estimators are used.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03RD
+STATUS: Draft
+TITLE: Port SB03RD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03RD (slicot/src/SB03RD.f) that satisfies the following purpose::
+
+    To solve the real Lyapunov matrix equation
+
+           op(A)'*X + X*op(A) = scale*C
+
+    and/or estimate the separation between the matrices op(A) and
+    -op(A)', where op(A) = A or A' (A**T) and C is symmetric (C = C').
+    (A' denotes the transpose of the matrix A.) A is N-by-N, the right
+    hand side C and the solution X are N-by-N, and scale is an output
+    scale factor, set less than or equal to 1 to avoid overflow in X.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03SD
+STATUS: Draft
+TITLE: Port SB03SD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03SD (slicot/src/SB03SD.f) that satisfies the following purpose::
+
+    To estimate the conditioning and compute an error bound on the
+    solution of the real discrete-time Lyapunov matrix equation
+
+        op(A)'*X*op(A) - X = scale*C
+
+    where op(A) = A or A' (A**T) and C is symmetric (C = C**T). The
+    matrix A is N-by-N, the right hand side C and the solution X are
+    N-by-N symmetric matrices, and scale is a given scale factor.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03SX
+STATUS: Draft
+TITLE: Port SB03SX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03SX (slicot/src/SB03SX.f) that satisfies the following purpose::
+
+    To estimate a forward error bound for the solution X of a real
+    discrete-time Lyapunov matrix equation,
+
+           op(A)'*X*op(A) - X = C,
+
+    where op(A) = A or A' (A**T) and C is symmetric (C = C**T). The
+    matrix A, the right hand side C, and the solution X are N-by-N.
+    An absolute residual matrix, which takes into account the rounding
+    errors in forming it, is given in the array R.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03SY
+STATUS: Draft
+TITLE: Port SB03SY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03SY (slicot/src/SB03SY.f) that satisfies the following purpose::
+
+    To estimate the "separation" between the matrices op(A) and
+    op(A)',
+
+    sepd(op(A),op(A)') = min norm(op(A)'*X*op(A) - X)/norm(X)
+                       = 1 / norm(inv(Omega))
+
+    and/or the 1-norm of Theta, where op(A) = A or A' (A**T), and
+    Omega and Theta are linear operators associated to the real
+    discrete-time Lyapunov matrix equation
+
+           op(A)'*X*op(A) - X = C,
+
+    defined by
+
+    Omega(W) = op(A)'*W*op(A) - W,
+    Theta(W) = inv(Omega(op(W)'*X*op(A) + op(A)'*X*op(W))).
+
+    The 1-norm condition estimators are used.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03TD
+STATUS: Draft
+TITLE: Port SB03TD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03TD (slicot/src/SB03TD.f) that satisfies the following purpose::
+
+    To solve the real continuous-time Lyapunov matrix equation
+
+           op(A)'*X + X*op(A) = scale*C,
+
+    estimate the conditioning, and compute an error bound on the
+    solution X, where op(A) = A or A' (A**T), the matrix A is N-by-N,
+    the right hand side C and the solution X are N-by-N symmetric
+    matrices (C = C', X = X'), and scale is an output scale factor,
+    set less than or equal to 1 to avoid overflow in X.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB03UD
+STATUS: Draft
+TITLE: Port SB03UD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB03UD (slicot/src/SB03UD.f) that satisfies the following purpose::
+
+    To solve the real discrete-time Lyapunov matrix equation
+
+           op(A)'*X*op(A) - X = scale*C,
+
+    estimate the conditioning, and compute an error bound on the
+    solution X, where op(A) = A or A' (A**T), the matrix A is N-by-N,
+    the right hand side C and the solution X are N-by-N symmetric
+    matrices (C = C', X = X'), and scale is an output scale factor,
+    set less than or equal to 1 to avoid overflow in X.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04MD
+STATUS: Draft
+TITLE: Port SB04MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04MD (slicot/src/SB04MD.f) that satisfies the following purpose::
+
+    To solve for X the continuous-time Sylvester equation
+
+       AX + XB = C
+
+    where A, B, C and X are general N-by-N, M-by-M, N-by-M and
+    N-by-M matrices respectively.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04MR
+STATUS: Draft
+TITLE: Port SB04MR
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04MR (slicot/src/SB04MR.f) that satisfies the following purpose::
+
+    To solve a linear algebraic system of order M whose coefficient
+    matrix has zeros below the second subdiagonal. The matrix is
+    stored compactly, row-wise.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04MU
+STATUS: Draft
+TITLE: Port SB04MU
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04MU (slicot/src/SB04MU.f) that satisfies the following purpose::
+
+    To construct and solve a linear algebraic system of order 2*M
+    whose coefficient matrix has zeros below the second subdiagonal.
+    Such systems appear when solving continuous-time Sylvester
+    equations using the Hessenberg-Schur method.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04MW
+STATUS: Draft
+TITLE: Port SB04MW
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04MW (slicot/src/SB04MW.f) that satisfies the following purpose::
+
+    To solve a linear algebraic system of order M whose coefficient
+    matrix is in upper Hessenberg form, stored compactly, row-wise.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04MY
+STATUS: Draft
+TITLE: Port SB04MY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04MY (slicot/src/SB04MY.f) that satisfies the following purpose::
+
+    To construct and solve a linear algebraic system of order M whose
+    coefficient matrix is in upper Hessenberg form. Such systems
+    appear when solving Sylvester equations using the Hessenberg-Schur
+    method.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04ND
+STATUS: Draft
+TITLE: Port SB04ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04ND (slicot/src/SB04ND.f) that satisfies the following purpose::
+
+    To solve for X the continuous-time Sylvester equation
+
+       AX + XB = C,
+
+    with at least one of the matrices A or B in Schur form and the
+    other in Hessenberg or Schur form (both either upper or lower);
+    A, B, C and X are N-by-N, M-by-M, N-by-M, and N-by-M matrices,
+    respectively.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04NV
+STATUS: Draft
+TITLE: Port SB04NV
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04NV (slicot/src/SB04NV.f) that satisfies the following purpose::
+
+    To construct the right-hand sides D for a system of equations in
+    Hessenberg form solved via SB04NX (case with 2 right-hand sides).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04NW
+STATUS: Draft
+TITLE: Port SB04NW
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04NW (slicot/src/SB04NW.f) that satisfies the following purpose::
+
+    To construct the right-hand side D for a system of equations in
+    Hessenberg form solved via SB04NY (case with 1 right-hand side).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04NX
+STATUS: Draft
+TITLE: Port SB04NX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04NX (slicot/src/SB04NX.f) that satisfies the following purpose::
+
+    To solve a system of equations in Hessenberg form with two
+    consecutive offdiagonals and two right-hand sides.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04NY
+STATUS: Draft
+TITLE: Port SB04NY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04NY (slicot/src/SB04NY.f) that satisfies the following purpose::
+
+    To solve a system of equations in Hessenberg form with one
+    offdiagonal and one right-hand side.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04OD
+STATUS: Draft
+TITLE: Port SB04OD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04OD (slicot/src/SB04OD.f) that satisfies the following purpose::
+
+    To solve for R and L one of the generalized Sylvester equations
+
+       A * R - L * B = scale * C )
+                                 )                                 (1)
+       D * R - L * E = scale * F )
+
+    or
+
+       A' * R + D' * L = scale * C    )
+                                      )                            (2)
+       R * B' + L * E' = scale * (-F) )
+
+    where A and D are M-by-M matrices, B and E are N-by-N matrices and
+    C, F, R and L are M-by-N matrices.
+
+    The solution (R, L) overwrites (C, F). 0 <= SCALE <= 1 is an
+    output scaling factor chosen to avoid overflow.
+
+    The routine also optionally computes a Dif estimate, which
+    measures the separation of the spectrum of the matrix pair (A,D)
+    from the spectrum of the matrix pair (B,E), Dif[(A,D),(B,E)].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04PD
+STATUS: Draft
+TITLE: Port SB04PD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04PD (slicot/src/SB04PD.f) that satisfies the following purpose::
+
+    To solve for X either the real continuous-time Sylvester equation
+
+       op(A)*X + ISGN*X*op(B) = scale*C,                           (1)
+
+    or the real discrete-time Sylvester equation
+
+       op(A)*X*op(B) + ISGN*X = scale*C,                           (2)
+
+    where op(M) = M or M**T, and ISGN = 1 or -1. A is M-by-M and
+    B is N-by-N; the right hand side C and the solution X are M-by-N;
+    and scale is an output scale factor, set less than or equal to 1
+    to avoid overflow in X. The solution matrix X is overwritten
+    onto C.
+
+    If A and/or B are not (upper) quasi-triangular, that is, block
+    upper triangular with 1-by-1 and 2-by-2 diagonal blocks, they are
+    reduced to Schur canonical form, that is, quasi-triangular with
+    each 2-by-2 diagonal block having its diagonal elements equal and
+    its off-diagonal elements of opposite sign.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04PX
+STATUS: Draft
+TITLE: Port SB04PX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04PX (slicot/src/SB04PX.f) that satisfies the following purpose::
+
+    To solve for the N1-by-N2 matrix X, 1 <= N1,N2 <= 2, in
+
+           op(TL)*X*op(TR) + ISGN*X = SCALE*B,
+
+    where TL is N1-by-N1, TR is N2-by-N2, B is N1-by-N2, and ISGN = 1
+    or -1.  op(T) = T or T', where T' denotes the transpose of T.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04PY
+STATUS: Draft
+TITLE: Port SB04PY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04PY (slicot/src/SB04PY.f) that satisfies the following purpose::
+
+    To solve for X the discrete-time Sylvester equation
+
+       op(A)*X*op(B) + ISGN*X = scale*C,
+
+    where op(A) = A or A**T, A and B are both upper quasi-triangular,
+    and ISGN = 1 or -1. A is M-by-M and B is N-by-N; the right hand
+    side C and the solution X are M-by-N; and scale is an output scale
+    factor, set less than or equal to 1 to avoid overflow in X. The
+    solution matrix X is overwritten onto C.
+
+    A and B must be in Schur canonical form (as returned by LAPACK
+    Library routine DHSEQR), that is, block upper triangular with
+    1-by-1 and 2-by-2 diagonal blocks; each 2-by-2 diagonal block has
+    its diagonal elements equal and its off-diagonal elements of
+    opposite sign.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04QD
+STATUS: Draft
+TITLE: Port SB04QD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04QD (slicot/src/SB04QD.f) that satisfies the following purpose::
+
+    To solve for X the discrete-time Sylvester equation
+
+       X + AXB = C,
+
+    where A, B, C and X are general N-by-N, M-by-M, N-by-M and
+    N-by-M matrices respectively. A Hessenberg-Schur method, which
+    reduces A to upper Hessenberg form, H = U'AU, and B' to real
+    Schur form, S = Z'B'Z (with U, Z orthogonal matrices), is used.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04QR
+STATUS: Draft
+TITLE: Port SB04QR
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04QR (slicot/src/SB04QR.f) that satisfies the following purpose::
+
+    To solve a linear algebraic system of order M whose coefficient
+    matrix has zeros below the third subdiagonal and zero elements on
+    the third subdiagonal with even column indices. The matrix is
+    stored compactly, row-wise.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04QU
+STATUS: Draft
+TITLE: Port SB04QU
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04QU (slicot/src/SB04QU.f) that satisfies the following purpose::
+
+    To construct and solve a linear algebraic system of order 2*M
+    whose coefficient matrix has zeros below the third subdiagonal,
+    and zero elements on the third subdiagonal with even column
+    indices. Such systems appear when solving discrete-time Sylvester
+    equations using the Hessenberg-Schur method.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04QY
+STATUS: Draft
+TITLE: Port SB04QY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04QY (slicot/src/SB04QY.f) that satisfies the following purpose::
+
+    To construct and solve a linear algebraic system of order M whose
+    coefficient matrix is in upper Hessenberg form. Such systems
+    appear when solving discrete-time Sylvester equations using the
+    Hessenberg-Schur method.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04RD
+STATUS: Draft
+TITLE: Port SB04RD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04RD (slicot/src/SB04RD.f) that satisfies the following purpose::
+
+    To solve for X the discrete-time Sylvester equation
+
+       X + AXB = C,
+
+    with at least one of the matrices A or B in Schur form and the
+    other in Hessenberg or Schur form (both either upper or lower);
+    A, B, C and X are N-by-N, M-by-M, N-by-M, and N-by-M matrices,
+    respectively.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04RV
+STATUS: Draft
+TITLE: Port SB04RV
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04RV (slicot/src/SB04RV.f) that satisfies the following purpose::
+
+    To construct the right-hand sides D for a system of equations in
+    quasi-Hessenberg form solved via SB04RX (case with 2 right-hand
+    sides).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04RW
+STATUS: Draft
+TITLE: Port SB04RW
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04RW (slicot/src/SB04RW.f) that satisfies the following purpose::
+
+    To construct the right-hand side D for a system of equations in
+    Hessenberg form solved via SB04RY (case with 1 right-hand side).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04RX
+STATUS: Draft
+TITLE: Port SB04RX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04RX (slicot/src/SB04RX.f) that satisfies the following purpose::
+
+    To solve a system of equations in quasi-Hessenberg form
+    (Hessenberg form plus two consecutive offdiagonals) with two
+    right-hand sides.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB04RY
+STATUS: Draft
+TITLE: Port SB04RY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB04RY (slicot/src/SB04RY.f) that satisfies the following purpose::
+
+    To solve a system of equations in Hessenberg form with one
+    right-hand side.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB06ND
+STATUS: Draft
+TITLE: Port SB06ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB06ND (slicot/src/SB06ND.f) that satisfies the following purpose::
+
+    To construct the minimum norm feedback matrix F to perform
+    "deadbeat control" on a (A,B)-pair of a state-space model (which
+    must be preliminarily reduced to upper "staircase" form using
+    SLICOT Library routine AB01OD) such that the matrix R = A + BFU'
+    is nilpotent.
+    (The transformation matrix U reduces R to upper Schur form with
+    zero blocks on its diagonal (of dimension KSTAIR(i)) and
+    therefore contains bases for the i-th controllable subspaces,
+    where i = 1,...,KMAX).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB08CD
+STATUS: Draft
+TITLE: Port SB08CD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB08CD (slicot/src/SB08CD.f) that satisfies the following purpose::
+
+    To construct, for a given system G = (A,B,C,D), an output
+    injection matrix H, an orthogonal transformation matrix Z, and a
+    gain matrix V, such that the systems
+
+         Q = (Z'*(A+H*C)*Z, Z'*(B+H*D), V*C*Z, V*D)
+    and
+         R = (Z'*(A+H*C)*Z, Z'*H, V*C*Z, V)
+
+    provide a stable left coprime factorization of G in the form
+                  -1
+             G = R  * Q,
+
+    where G, Q and R are the corresponding transfer-function matrices
+    and the denominator R is co-inner, that is, R(s)*R'(-s) = I in
+    the continuous-time case, or R(z)*R'(1/z) = I in the discrete-time
+    case. The Z matrix is not explicitly computed.
+
+    Note: G must have no observable poles on the imaginary axis
+    for a continuous-time system, or on the unit circle for a
+    discrete-time system. If the given state-space representation
+    is not detectable, the undetectable part of the original
+    system is automatically deflated and the order of the systems
+    Q and R is accordingly reduced.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB08DD
+STATUS: Draft
+TITLE: Port SB08DD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB08DD (slicot/src/SB08DD.f) that satisfies the following purpose::
+
+    To construct, for a given system G = (A,B,C,D), a feedback matrix
+    F, an orthogonal transformation matrix Z, and a gain matrix V,
+    such that the systems
+
+         Q = (Z'*(A+B*F)*Z, Z'*B*V, (C+D*F)*Z, D*V)
+    and
+         R = (Z'*(A+B*F)*Z, Z'*B*V, F*Z, V)
+
+    provide a stable right coprime factorization of G in the form
+                      -1
+             G = Q * R  ,
+
+    where G, Q and R are the corresponding transfer-function matrices
+    and the denominator R is inner, that is, R'(-s)*R(s) = I in the
+    continuous-time case, or R'(1/z)*R(z) = I in the discrete-time
+    case. The Z matrix is not explicitly computed.
+
+    Note: G must have no controllable poles on the imaginary axis
+    for a continuous-time system, or on the unit circle for a
+    discrete-time system. If the given state-space representation
+    is not stabilizable, the unstabilizable part of the original
+    system is automatically deflated and the order of the systems
+    Q and R is accordingly reduced.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB08ED
+STATUS: Draft
+TITLE: Port SB08ED
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB08ED (slicot/src/SB08ED.f) that satisfies the following purpose::
+
+    To construct, for a given system G = (A,B,C,D), an output
+    injection matrix H and an orthogonal transformation matrix Z, such
+    that the systems
+
+         Q = (Z'*(A+H*C)*Z, Z'*(B+H*D), C*Z, D)
+    and
+         R = (Z'*(A+H*C)*Z, Z'*H, C*Z, I)
+
+    provide a stable left coprime factorization of G in the form
+                  -1
+             G = R  * Q,
+
+    where G, Q and R are the corresponding transfer-function matrices.
+    The resulting state dynamics matrix of the systems Q and R has
+    eigenvalues lying inside an ALPHA-stability domain.
+    The Z matrix is not explicitly computed.
+
+    Note: If the given state-space representation is not detectable,
+    the undetectable part of the original system is automatically
+    deflated and the order of the systems Q and R is accordingly
+    reduced.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB08FD
+STATUS: Draft
+TITLE: Port SB08FD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB08FD (slicot/src/SB08FD.f) that satisfies the following purpose::
+
+    To construct, for a given system G = (A,B,C,D), a feedback
+    matrix F and an orthogonal transformation matrix Z, such that
+    the systems
+
+         Q = (Z'*(A+B*F)*Z, Z'*B, (C+D*F)*Z, D)
+    and
+         R = (Z'*(A+B*F)*Z, Z'*B, F*Z, I)
+
+    provide a stable right coprime factorization of G in the form
+                      -1
+             G = Q * R  ,
+
+    where G, Q and R are the corresponding transfer-function matrices.
+    The resulting state dynamics matrix of the systems Q and R has
+    eigenvalues lying inside an ALPHA-stability domain.
+    The Z matrix is not explicitly computed.
+
+    Note: If the given state-space representation is not stabilizable,
+    the unstabilizable part of the original system is automatically
+    deflated and the order of the systems Q and R is accordingly
+    reduced.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB08GD
+STATUS: Draft
+TITLE: Port SB08GD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB08GD (slicot/src/SB08GD.f) that satisfies the following purpose::
+
+    To construct the state-space representation for the system
+    G = (A,B,C,D) from the factors Q = (AQR,BQ,CQR,DQ) and
+    R = (AQR,BR,CQR,DR) of its left coprime factorization
+                  -1
+             G = R  * Q,
+
+    where G, Q and R are the corresponding transfer-function matrices.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB08HD
+STATUS: Draft
+TITLE: Port SB08HD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB08HD (slicot/src/SB08HD.f) that satisfies the following purpose::
+
+    To construct the state-space representation for the system
+    G = (A,B,C,D) from the factors Q = (AQR,BQR,CQ,DQ) and
+    R = (AQR,BQR,CR,DR) of its right coprime factorization
+                      -1
+             G = Q * R  ,
+
+    where G, Q and R are the corresponding transfer-function matrices.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB08MD
+STATUS: Draft
+TITLE: Port SB08MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB08MD (slicot/src/SB08MD.f) that satisfies the following purpose::
+
+    To compute a real polynomial E(s) such that
+
+       (a)  E(-s) * E(s) = A(-s) * A(s) and
+       (b)  E(s) is stable - that is, all the zeros of E(s) have
+            non-positive real parts,
+
+    which corresponds to computing the spectral factorization of the
+    real polynomial A(s) arising from continuous optimality problems.
+
+    The input polynomial may be supplied either in the form
+
+       A(s) = a(0) + a(1) * s + ... + a(DA) * s**DA
+
+    or as
+
+       B(s) = A(-s) * A(s)
+            = b(0) + b(1) * s**2  + ... + b(DA) * s**(2*DA)        (1)
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB08MY
+STATUS: Draft
+TITLE: Port SB08MY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB08MY (slicot/src/SB08MY.f) that satisfies the following purpose::
+
+    To compute the coefficients of B(s) = A(s) * A(-s) and a norm
+    for the accuracy of the computed coefficients.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB08ND
+STATUS: Draft
+TITLE: Port SB08ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB08ND (slicot/src/SB08ND.f) that satisfies the following purpose::
+
+    To compute a real polynomial E(z) such that
+
+       (a)  E(1/z) * E(z) = A(1/z) * A(z) and
+       (b)  E(z) is stable - that is, E(z) has no zeros with modulus
+            greater than 1,
+
+    which corresponds to computing the spectral factorization of the
+    real polynomial A(z) arising from discrete optimality problems.
+
+    The input polynomial may be supplied either in the form
+
+    A(z) = a(0) + a(1) * z + ... + a(DA) * z**DA
+
+    or as
+
+    B(z) = A(1/z) * A(z)
+         = b(0) + b(1) * (z + 1/z) + ... + b(DA) * (z**DA + 1/z**DA)
+                                                                   (1)
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB08NY
+STATUS: Draft
+TITLE: Port SB08NY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB08NY (slicot/src/SB08NY.f) that satisfies the following purpose::
+
+    To compute the coefficients of B(z) = A(1/z) * A(z) and a norm for
+    the accuracy of the computed coefficients.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB09MD
+STATUS: Draft
+TITLE: Port SB09MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB09MD (slicot/src/SB09MD.f) that satisfies the following purpose::
+
+    To compare two multivariable sequences M1(k) and M2(k) for
+    k = 1,2,...,N, and evaluate their closeness. Each of the
+    parameters M1(k) and M2(k) is an NC by NB matrix.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10AD
+STATUS: Draft
+TITLE: Port SB10AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10AD (slicot/src/SB10AD.f) that satisfies the following purpose::
+
+    To compute the matrices of an H-infinity optimal n-state
+    controller
+
+             | AK | BK |
+         K = |----|----|,
+             | CK | DK |
+
+    using modified Glover's and Doyle's 1988 formulas, for the system
+
+             | A  | B1  B2  |   | A | B |
+         P = |----|---------| = |---|---|
+             | C1 | D11 D12 |   | C | D |
+             | C2 | D21 D22 |
+
+    and for the estimated minimal possible value of gamma with respect
+    to GTOL, where B2 has as column size the number of control inputs
+    (NCON) and C2 has as row size the number of measurements (NMEAS)
+    being provided to the controller, and then to compute the matrices
+    of the closed-loop system
+
+             | AC | BC |
+         G = |----|----|,
+             | CC | DC |
+
+    if the stabilizing controller exists.
+
+    It is assumed that
+
+    (A1) (A,B2) is stabilizable and (C2,A) is detectable,
+
+    (A2) D12 is full column rank and D21 is full row rank,
+
+    (A3) | A-j*omega*I  B2  | has full column rank for all omega,
+         |    C1        D12 |
+
+    (A4) | A-j*omega*I  B1  |  has full row rank for all omega.
+         |    C2        D21 |
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10DD
+STATUS: Draft
+TITLE: Port SB10DD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10DD (slicot/src/SB10DD.f) that satisfies the following purpose::
+
+    To compute the matrices of an H-infinity (sub)optimal n-state
+    controller
+
+                          | AK | BK |
+                      K = |----|----|,
+                          | CK | DK |
+
+    for the discrete-time system
+
+                  | A  | B1  B2  |   | A | B |
+              P = |----|---------| = |---|---|
+                  | C1 | D11 D12 |   | C | D |
+                  | C2 | D21 D22 |
+
+    and for a given value of gamma, where B2 has as column size the
+    number of control inputs (NCON) and C2 has as row size the number
+    of measurements (NMEAS) being provided to the controller.
+
+    It is assumed that
+
+    (A1) (A,B2) is stabilizable and (C2,A) is detectable,
+
+    (A2) D12 is full column rank and D21 is full row rank,
+
+              j*Theta
+    (A3) | A-e       *I  B2  | has full column rank for all
+         |    C1         D12 |
+
+         0 <= Theta < 2*Pi ,
+
+              j*Theta
+    (A4) | A-e       *I  B1  |  has full row rank for all
+         |    C2         D21 |
+
+         0 <= Theta < 2*Pi .
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10ED
+STATUS: Draft
+TITLE: Port SB10ED
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10ED (slicot/src/SB10ED.f) that satisfies the following purpose::
+
+    To compute the matrices of the H2 optimal n-state controller
+
+                          | AK | BK |
+                      K = |----|----|
+                          | CK | DK |
+
+    for the discrete-time system
+
+                  | A  | B1  B2  |   | A | B |
+              P = |----|---------| = |---|---| ,
+                  | C1 |  0  D12 |   | C | D |
+                  | C2 | D21 D22 |
+
+    where B2 has as column size the number of control inputs (NCON)
+    and C2 has as row size the number of measurements (NMEAS) being
+    provided to the controller.
+
+    It is assumed that
+
+    (A1) (A,B2) is stabilizable and (C2,A) is detectable,
+
+    (A2) D12 is full column rank and D21 is full row rank,
+
+              j*Theta
+    (A3) | A-e       *I  B2  | has full column rank for all
+         |    C1         D12 |
+
+         0 <= Theta < 2*Pi ,
+
+
+              j*Theta
+    (A4) | A-e       *I  B1  |  has full row rank for all
+         |    C2         D21 |
+
+         0 <= Theta < 2*Pi .
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10FD
+STATUS: Draft
+TITLE: Port SB10FD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10FD (slicot/src/SB10FD.f) that satisfies the following purpose::
+
+    To compute the matrices of an H-infinity (sub)optimal n-state
+    controller
+
+             | AK | BK |
+         K = |----|----|,
+             | CK | DK |
+
+    using modified Glover's and Doyle's 1988 formulas, for the system
+
+                  | A  | B1  B2  |   | A | B |
+              P = |----|---------| = |---|---|
+                  | C1 | D11 D12 |   | C | D |
+                  | C2 | D21 D22 |
+
+    and for a given value of gamma, where B2 has as column size the
+    number of control inputs (NCON) and C2 has as row size the number
+    of measurements (NMEAS) being provided to the controller.
+
+    It is assumed that
+
+    (A1) (A,B2) is stabilizable and (C2,A) is detectable,
+
+    (A2) D12 is full column rank and D21 is full row rank,
+
+    (A3) | A-j*omega*I  B2  | has full column rank for all omega,
+         |    C1        D12 |
+
+    (A4) | A-j*omega*I  B1  |  has full row rank for all omega.
+         |    C2        D21 |
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10HD
+STATUS: Draft
+TITLE: Port SB10HD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10HD (slicot/src/SB10HD.f) that satisfies the following purpose::
+
+    To compute the matrices of the H2 optimal n-state controller
+
+             | AK | BK |
+         K = |----|----|
+             | CK | DK |
+
+    for the system
+
+                  | A  | B1  B2  |   | A | B |
+              P = |----|---------| = |---|---| ,
+                  | C1 |  0  D12 |   | C | D |
+                  | C2 | D21 D22 |
+
+    where B2 has as column size the number of control inputs (NCON)
+    and C2 has as row size the number of measurements (NMEAS) being
+    provided to the controller.
+
+    It is assumed that
+
+    (A1) (A,B2) is stabilizable and (C2,A) is detectable,
+
+    (A2) The block D11 of D is zero,
+
+    (A3) D12 is full column rank and D21 is full row rank.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10ID
+STATUS: Draft
+TITLE: Port SB10ID
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10ID (slicot/src/SB10ID.f) that satisfies the following purpose::
+
+    To compute the matrices of the positive feedback controller
+
+             | Ak | Bk |
+         K = |----|----|
+             | Ck | Dk |
+
+    for the shaped plant
+
+             | A | B |
+         G = |---|---|
+             | C | D |
+
+    in the McFarlane/Glover Loop Shaping Design Procedure.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10JD
+STATUS: Draft
+TITLE: Port SB10JD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10JD (slicot/src/SB10JD.f) that satisfies the following purpose::
+
+    To convert the descriptor state-space system
+
+    E*dx/dt = A*x + B*u
+          y = C*x + D*u
+
+    into regular state-space form
+
+     dx/dt = Ad*x + Bd*u
+         y = Cd*x + Dd*u .
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10KD
+STATUS: Draft
+TITLE: Port SB10KD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10KD (slicot/src/SB10KD.f) that satisfies the following purpose::
+
+    To compute the matrices of the positive feedback controller
+
+             | Ak | Bk |
+         K = |----|----|
+             | Ck | Dk |
+
+    for the shaped plant
+
+             | A | B |
+         G = |---|---|
+             | C | 0 |
+
+    in the Discrete-Time Loop Shaping Design Procedure.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10LD
+STATUS: Draft
+TITLE: Port SB10LD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10LD (slicot/src/SB10LD.f) that satisfies the following purpose::
+
+    To compute the matrices of the closed-loop system
+
+             | AC | BC |
+         G = |----|----|,
+             | CC | DC |
+
+    from the matrices of the open-loop system
+
+              | A | B |
+          P = |---|---|
+              | C | D |
+
+    and the matrices of the controller
+
+             | AK | BK |
+         K = |----|----|.
+             | CK | DK |
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10MD
+STATUS: Draft
+TITLE: Port SB10MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10MD (slicot/src/SB10MD.f) that satisfies the following purpose::
+
+    To perform the D-step in the D-K iteration. It handles
+    continuous-time case.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10PD
+STATUS: Draft
+TITLE: Port SB10PD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10PD (slicot/src/SB10PD.f) that satisfies the following purpose::
+
+    To reduce the matrices D12 and D21 of the linear time-invariant
+    system
+
+                  | A  | B1  B2  |   | A | B |
+              P = |----|---------| = |---|---|
+                  | C1 | D11 D12 |   | C | D |
+                  | C2 | D21 D22 |
+
+    to unit diagonal form, to transform the matrices B, C, and D11 to
+    satisfy the formulas in the computation of an H2 and H-infinity
+    (sub)optimal controllers and to check the rank conditions.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10QD
+STATUS: Draft
+TITLE: Port SB10QD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10QD (slicot/src/SB10QD.f) that satisfies the following purpose::
+
+    To compute the state feedback and the output injection
+    matrices for an H-infinity (sub)optimal n-state controller,
+    using Glover's and Doyle's 1988 formulas, for the system
+
+                  | A  | B1  B2  |   | A | B |
+              P = |----|---------| = |---|---|
+                  | C1 | D11 D12 |   | C | D |
+                  | C2 | D21 D22 |
+
+    and for a given value of gamma, where B2 has as column size the
+    number of control inputs (NCON) and C2 has as row size the number
+    of measurements (NMEAS) being provided to the controller.
+
+    It is assumed that
+
+    (A1) (A,B2) is stabilizable and (C2,A) is detectable,
+
+    (A2) D12 is full column rank with D12 = | 0 | and D21 is
+                                            | I |
+         full row rank with D21 = | 0 I | as obtained by the
+         subroutine SB10PD,
+
+    (A3) | A-j*omega*I  B2  | has full column rank for all omega,
+         |    C1        D12 |
+
+
+    (A4) | A-j*omega*I  B1  |  has full row rank for all omega.
+         |    C2        D21 |
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10RD
+STATUS: Draft
+TITLE: Port SB10RD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10RD (slicot/src/SB10RD.f) that satisfies the following purpose::
+
+    To compute the matrices of an H-infinity (sub)optimal controller
+
+             | AK | BK |
+         K = |----|----|,
+             | CK | DK |
+
+    from the state feedback matrix F and output injection matrix H as
+    determined by the SLICOT Library routine SB10QD.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10SD
+STATUS: Draft
+TITLE: Port SB10SD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10SD (slicot/src/SB10SD.f) that satisfies the following purpose::
+
+    To compute the matrices of the H2 optimal controller
+
+             | AK | BK |
+         K = |----|----|,
+             | CK | DK |
+
+    for the normalized discrete-time system
+
+                  | A  | B1  B2  |   | A | B |
+              P = |----|---------| = |---|---|
+                  | C1 | D11 D12 |   | C | D |
+                  | C2 | D21  0  |
+
+    where B2 has as column size the number of control inputs (NCON)
+    and C2 has as row size the number of measurements (NMEAS) being
+    provided to the controller.
+
+    It is assumed that
+
+    (A1) (A,B2) is stabilizable and (C2,A) is detectable,
+
+    (A2) D12 is full column rank with D12 = | 0 | and D21 is
+                                            | I |
+         full row rank with D21 = | 0 I | as obtained by the
+         SLICOT Library routine SB10PD,
+
+              j*Theta
+    (A3) | A-e       *I  B2  | has full column rank for all
+         |    C1         D12 |
+
+         0 <= Theta < 2*Pi ,
+
+
+              j*Theta
+    (A4) | A-e       *I  B1  | has full row rank for all
+         |    C2         D21 |
+
+         0 <= Theta < 2*Pi .
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10TD
+STATUS: Draft
+TITLE: Port SB10TD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10TD (slicot/src/SB10TD.f) that satisfies the following purpose::
+
+    To compute the matrices of the H2 optimal discrete-time controller
+
+             | AK | BK |
+         K = |----|----|,
+             | CK | DK |
+
+    from the matrices of the controller for the normalized system,
+    as determined by the SLICOT Library routine SB10SD.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10UD
+STATUS: Draft
+TITLE: Port SB10UD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10UD (slicot/src/SB10UD.f) that satisfies the following purpose::
+
+    To reduce the matrices D12 and D21 of the linear time-invariant
+    system
+
+                  | A  | B1  B2  |   | A | B |
+              P = |----|---------| = |---|---|
+                  | C1 |  0  D12 |   | C | D |
+                  | C2 | D21 D22 |
+
+    to unit diagonal form, and to transform the matrices B and C to
+    satisfy the formulas in the computation of the H2 optimal
+    controller.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10VD
+STATUS: Draft
+TITLE: Port SB10VD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10VD (slicot/src/SB10VD.f) that satisfies the following purpose::
+
+    To compute the state feedback and the output injection
+    matrices for an H2 optimal n-state controller for the system
+
+                  | A  | B1  B2  |   | A | B |
+              P = |----|---------| = |---|---|
+                  | C1 |  0  D12 |   | C | D |
+                  | C2 | D21 D22 |
+
+    where B2 has as column size the number of control inputs (NCON)
+    and C2 has as row size the number of measurements (NMEAS) being
+    provided to the controller.
+
+    It is assumed that
+
+    (A1) (A,B2) is stabilizable and (C2,A) is detectable,
+
+    (A2) D12 is full column rank with D12 = | 0 | and D21 is
+                                            | I |
+         full row rank with D21 = | 0 I | as obtained by the
+         SLICOT Library routine SB10UD. Matrix D is not used
+         explicitly.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10WD
+STATUS: Draft
+TITLE: Port SB10WD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10WD (slicot/src/SB10WD.f) that satisfies the following purpose::
+
+    To compute the matrices of the H2 optimal controller
+
+             | AK | BK |
+         K = |----|----|,
+             | CK | DK |
+
+    from the state feedback matrix F and output injection matrix H as
+    determined by the SLICOT Library routine SB10VD.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10YD
+STATUS: Draft
+TITLE: Port SB10YD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10YD (slicot/src/SB10YD.f) that satisfies the following purpose::
+
+    To fit a supplied frequency response data with a stable, minimum
+    phase SISO (single-input single-output) system represented by its
+    matrices A, B, C, D. It handles both discrete- and continuous-time
+    cases.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10ZD
+STATUS: Draft
+TITLE: Port SB10ZD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10ZD (slicot/src/SB10ZD.f) that satisfies the following purpose::
+
+    To compute the matrices of the positive feedback controller
+
+             | Ak | Bk |
+         K = |----|----|
+             | Ck | Dk |
+
+    for the shaped plant
+
+             | A | B |
+         G = |---|---|
+             | C | D |
+
+    in the Discrete-Time Loop Shaping Design Procedure.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB10ZP
+STATUS: Draft
+TITLE: Port SB10ZP
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB10ZP (slicot/src/SB10ZP.f) that satisfies the following purpose::
+
+    To transform a SISO (single-input single-output) system [A,B;C,D]
+    by mirroring its unstable poles and zeros in the boundary of the
+    stability domain, thus preserving the frequency response of the
+    system, but making it stable and minimum phase. Specifically, for
+    a continuous-time system, the positive real parts of its poles
+    and zeros are exchanged with their negatives. Discrete-time
+    systems are first converted to continuous-time systems using a
+    bilinear transformation, and finally converted back.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB16AD
+STATUS: Draft
+TITLE: Port SB16AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB16AD (slicot/src/SB16AD.f) that satisfies the following purpose::
+
+    To compute a reduced order controller (Acr,Bcr,Ccr,Dcr) for an
+    original state-space controller representation (Ac,Bc,Cc,Dc) by
+    using the frequency-weighted square-root or balancing-free
+    square-root Balance & Truncate (B&T) or Singular Perturbation
+    Approximation (SPA) model reduction methods. The algorithm tries
+    to minimize the norm of the frequency-weighted error
+
+          ||V*(K-Kr)*W||
+
+    where K and Kr are the transfer-function matrices of the original
+    and reduced order controllers, respectively. V and W are special
+    frequency-weighting transfer-function matrices constructed
+    to enforce closed-loop stability and/or closed-loop performance.
+    If G is the transfer-function matrix of the open-loop system, then
+    the following weightings V and W can be used:
+                     -1
+     (a)   V = (I-G*K) *G, W = I - to enforce closed-loop stability;
+                             -1
+     (b)   V = I,  W = (I-G*K) *G - to enforce closed-loop stability;
+                     -1              -1
+     (c)   V = (I-G*K) *G, W = (I-G*K)  - to enforce closed-loop
+           stability and performance.
+
+    G has the state space representation (A,B,C,D).
+    If K is unstable, only the ALPHA-stable part of K is reduced.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB16AY
+STATUS: Draft
+TITLE: Port SB16AY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB16AY (slicot/src/SB16AY.f) that satisfies the following purpose::
+
+    To compute for given state-space representations (A,B,C,D) and
+    (Ac,Bc,Cc,Dc) of the transfer-function matrices of the
+    open-loop system G and feedback controller K, respectively,
+    the Cholesky factors of the frequency-weighted
+    controllability and observability Grammians corresponding
+    to a frequency-weighted model reduction problem.
+    The controller must stabilize the closed-loop system.
+    The state matrix Ac must be in a block-diagonal real Schur form
+    Ac = diag(Ac1,Ac2), where Ac1 contains the unstable eigenvalues
+    of Ac and Ac2 contains the stable eigenvalues of Ac.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB16BD
+STATUS: Draft
+TITLE: Port SB16BD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB16BD (slicot/src/SB16BD.f) that satisfies the following purpose::
+
+    To compute, for a given open-loop model (A,B,C,D), and for
+    given state feedback gain F and full observer gain G,
+    such that A+B*F and A+G*C are stable, a reduced order
+    controller model (Ac,Bc,Cc,Dc) using a coprime factorization
+    based controller reduction approach. For reduction,
+    either the square-root or the balancing-free square-root
+    versions of the Balance & Truncate (B&T) or Singular Perturbation
+    Approximation (SPA) model reduction methods are used in
+    conjunction with stable coprime factorization techniques.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB16CD
+STATUS: Draft
+TITLE: Port SB16CD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB16CD (slicot/src/SB16CD.f) that satisfies the following purpose::
+
+    To compute, for a given open-loop model (A,B,C,D), and for
+    given state feedback gain F and full observer gain G,
+    such that A+B*F and A+G*C are stable, a reduced order
+    controller model (Ac,Bc,Cc) using a coprime factorization
+    based controller reduction approach. For reduction of
+    coprime factors, a stability enforcing frequency-weighted
+    model reduction is performed using either the square-root or
+    the balancing-free square-root versions of the Balance & Truncate
+    (B&T) model reduction method.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SB16CY
+STATUS: Draft
+TITLE: Port SB16CY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SB16CY (slicot/src/SB16CY.f) that satisfies the following purpose::
+
+    To compute, for a given open-loop model (A,B,C,0), and for
+    given state feedback gain F and full observer gain G,
+    such that A+B*F and A+G*C are stable, the Cholesky factors
+    Su and Ru of a controllability Grammian P = Su*Su' and of
+    an observability Grammian Q = Ru'*Ru corresponding to a
+    frequency-weighted model reduction of the left or right coprime
+    factors of the state-feedback controller.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SG02AD
+STATUS: Draft
+TITLE: Port SG02AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SG02AD (slicot/src/SG02AD.f) that satisfies the following purpose::
+
+    To solve for X either the continuous-time algebraic Riccati
+    equation
+                                  -1
+       Q + A'XE + E'XA - (L+E'XB)R  (L+E'XB)' = 0 ,              (1)
+
+    or the discrete-time algebraic Riccati equation
+                                       -1
+       E'XE = A'XA - (L+A'XB)(R + B'XB)  (L+A'XB)' + Q ,         (2)
+
+    where A, E, B, Q, R, and L are N-by-N, N-by-N, N-by-M, N-by-N,
+    M-by-M and N-by-M matrices, respectively, such that Q = C'C,
+    R = D'D and L = C'D; X is an N-by-N symmetric matrix.
+    The routine also returns the computed values of the closed-loop
+    spectrum of the system, i.e., the stable eigenvalues
+    lambda(1),...,lambda(N) of the pencil (A - BF,E), where F is
+    the optimal gain matrix,
+            -1
+       F = R  (L+E'XB)' ,        for (1),
+
+    and
+                   -1
+       F = (R+B'XB)  (L+A'XB)' , for (2).
+                             -1
+    Optionally, matrix G = BR  B' may be given instead of B and R.
+    Other options include the case with Q and/or R given in a
+    factored form, Q = C'C, R = D'D, and with L a zero matrix.
+
+    The routine uses the method of deflating subspaces, based on
+    reordering the eigenvalues in a generalized Schur matrix pair.
+
+    It is assumed that E is nonsingular, but this condition is not
+    checked. Note that the definition (1) of the continuous-time
+    algebraic Riccati equation, and the formula for the corresponding
+    optimal gain matrix, require R to be nonsingular, but the
+    associated linear quadratic optimal problem could have a unique
+    solution even when matrix R is singular, under mild assumptions
+    (see METHOD). The routine SG02AD works accordingly in this case.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SG03AD
+STATUS: Draft
+TITLE: Port SG03AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SG03AD (slicot/src/SG03AD.f) that satisfies the following purpose::
+
+    To solve for X either the generalized continuous-time Lyapunov
+    equation
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SG03AX
+STATUS: Draft
+TITLE: Port SG03AX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SG03AX (slicot/src/SG03AX.f) that satisfies the following purpose::
+
+    To solve for X either the reduced generalized discrete-time
+    Lyapunov equation
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SG03AY
+STATUS: Draft
+TITLE: Port SG03AY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SG03AY (slicot/src/SG03AY.f) that satisfies the following purpose::
+
+    To solve for X either the reduced generalized continuous-time
+    Lyapunov equation
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SG03BD
+STATUS: Draft
+TITLE: Port SG03BD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SG03BD (slicot/src/SG03BD.f) that satisfies the following purpose::
+
+    To compute the Cholesky factor U of the matrix X,
+
+                T
+       X = op(U)  * op(U),
+
+    which is the solution of either the generalized
+    c-stable continuous-time Lyapunov equation
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SG03BU
+STATUS: Draft
+TITLE: Port SG03BU
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SG03BU (slicot/src/SG03BU.f) that satisfies the following purpose::
+
+    To compute the Cholesky factor U of the matrix X, X = U**T * U or
+    X = U * U**T, which is the solution of the generalized d-stable
+    discrete-time Lyapunov equation
+
+        T            T                  2    T
+       A  * X * A - E  * X * E = - SCALE  * B  * B,                (1)
+
+    or the transposed equation
+
+                T            T          2        T
+       A * X * A  - E * X * E  = - SCALE  * B * B ,                (2)
+
+    respectively, where A, E, B, and U are real N-by-N matrices. The
+    Cholesky factor U of the solution is computed without first
+    finding X. The pencil A - lambda * E must be in generalized Schur
+    form ( A upper quasitriangular, E upper triangular ). Moreover, it
+    must be d-stable, i.e. the moduli of its eigenvalues must be less
+    than one. B must be an upper triangular matrix with non-negative
+    entries on its main diagonal.
+
+    The resulting matrix U is upper triangular. The entries on its
+    main diagonal are non-negative. SCALE is an output scale factor
+    set to avoid overflow in U.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SG03BV
+STATUS: Draft
+TITLE: Port SG03BV
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SG03BV (slicot/src/SG03BV.f) that satisfies the following purpose::
+
+    To compute the Cholesky factor U of the matrix X, X = U**T * U or
+    X = U * U**T, which is the solution of the generalized c-stable
+    continuous-time Lyapunov equation
+
+        T            T                  2    T
+       A  * X * E + E  * X * A = - SCALE  * B  * B,                (1)
+
+    or the transposed equation
+
+                T            T          2        T
+       A * X * E  + E * X * A  = - SCALE  * B * B ,                (2)
+
+    respectively, where A, E, B, and U are real N-by-N matrices. The
+    Cholesky factor U of the solution is computed without first
+    finding X. The pencil A - lambda * E must be in generalized Schur
+    form ( A upper quasitriangular, E upper triangular ). Moreover, it
+    must be c-stable, i.e. its eigenvalues must have negative real
+    parts. B must be an upper triangular matrix with non-negative
+    entries on its main diagonal.
+
+    The resulting matrix U is upper triangular. The entries on its
+    main diagonal are non-negative. SCALE is an output scale factor
+    set to avoid overflow in U.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SG03BW
+STATUS: Draft
+TITLE: Port SG03BW
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SG03BW (slicot/src/SG03BW.f) that satisfies the following purpose::
+
+    To solve for X the generalized Sylvester equation
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SG03BX
+STATUS: Draft
+TITLE: Port SG03BX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SG03BX (slicot/src/SG03BX.f) that satisfies the following purpose::
+
+    To solve for X = op(U)**T * op(U) either the generalized c-stable
+    continuous-time Lyapunov equation
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-SG03BY
+STATUS: Draft
+TITLE: Port SG03BY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine SG03BY (slicot/src/SG03BY.f) that satisfies the following purpose::
+
+    To compute the parameters for the complex Givens rotation
+
+       (  CR-CI*I   SR-SI*I )   ( XR+XI*I )   ( Z )
+       (                    ) * (         ) = (   ),
+       ( -SR-SI*I   CR+CI*I )   ( YR+YI*I )   ( 0 )
+
+    where CR, CI, SR, SI, XR, XI, YR, YI are real numbers and I is the
+    imaginary unit, I = SQRT(-1). Z is a non-negative real number.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
