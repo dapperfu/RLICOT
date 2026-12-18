@@ -117,7 +117,10 @@ pub fn tb01zd(
     }
 
     // Z2: Hessenberg reduction of the modified A, applied to C.
-    dgehrd(a.as_mut(), &mut out.tau[itau..]);
+    let t = dgehrd(0, n, a.as_mut());
+    for (i, &v) in t.iter().enumerate() {
+        out.tau[itau + i] = v;
+    }
     dormhr(Side::Right, Trans::No, a.as_ref(), &out.tau[itau..], c.as_mut());
 
     if jobz != JobZ::None {
@@ -131,7 +134,7 @@ pub fn tb01zd(
             }
         }
         if jobz == JobZ::Identity {
-            dorgqr(z.as_mut(), &out.tau);
+            dorgqr(z.as_mut(), faer::ColRef::from_slice(&out.tau));
         }
     }
 
