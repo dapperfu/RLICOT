@@ -40,12 +40,12 @@ mod tests {
 
     #[test]
     fn estimates() {
-        // A = [4 3; 6 3], inv = [-0.5 0.5; 1 -2/3]: norms 7 and 5/3.
+        // A = [4 3; 6 3], inv = [-0.5 0.5; 1 -2/3]: norms 7 and 3/2.
         let a = mat![[4.0, 3.0], [6.0, 3.0]];
         let mut lu = a.clone();
         dgetrf(lu.as_mut());
         let r = dgecon(lu.as_ref(), 7.0);
-        assert!((r - 3.0 / 35.0).abs() < 1e-15);
+        assert!((r - 2.0 / 21.0).abs() < 1e-15);
         assert_eq!(dgecon(lu.as_ref(), 0.0), 0.0);
     }
 }
