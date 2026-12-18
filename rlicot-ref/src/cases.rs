@@ -9,6 +9,7 @@ use rlicot::types::{Diag, Dico, Side, Trans, Uplo};
 use faer::Mat;
 use rand::Rng;
 use rand::rngs::SmallRng;
+use rlicot::aux;
 use rlicot::m::{ma01, ma02, mb01};
 
 /// Purpose: The single registry every harness iterates.
@@ -67,6 +68,8 @@ pub const ALL: &[Case] = &[
     Case { name: "mb01xy", make: mb01xy_make, rust: mb01xy_rust, fortran: mb01xy_fortran, ..Case::DEFAULT },
     Case { name: "mb01yd", illegal: &[mb01yd_bad_l as fn() -> Problem], make: mb01yd_make, rust: mb01yd_rust, fortran: mb01yd_fortran, clean: mb01yd_clean, ..Case::DEFAULT },
     Case { name: "mb01zd", illegal: &[mb01zd_bad_l as fn() -> Problem, mb01zd_bad_t], make: mb01zd_make, rust: mb01zd_rust, fortran: mb01zd_fortran, ..Case::DEFAULT },
+    Case { name: "delctg", sizes: SCALAR_SIZES, make: callback_make, rust: delctg_rust, fortran: delctg_fortran, bitwise: true, ..Case::DEFAULT },
+    Case { name: "select", sizes: SCALAR_SIZES, make: callback_make, rust: select_rust, fortran: select_fortran, bitwise: true, ..Case::DEFAULT },
     Case { name: "mb01ud", illegal: &[mb01ud_bad_h as fn() -> Problem], make: mb01ud_make, rust: mb01ud_rust, fortran: mb01ud_fortran, ..Case::DEFAULT },
     Case { name: "mb01uw", illegal: &[mb01ud_bad_h as fn() -> Problem], make: mb01ud_make, rust: mb01uw_rust, fortran: mb01uw_fortran, clean: mb01uw_clean, ..Case::DEFAULT },
     Case { name: "mb01ru", illegal: &[mb01ru_bad_a as fn() -> Problem], make: mb01ru_make, rust: mb01ru_rust, fortran: mb01ru_fortran, clean: mb01ru_clean, ..Case::DEFAULT },
@@ -1058,4 +1061,33 @@ fn mb01wd_bad_a() -> Problem {
         scalars: vec![1.0, 1.0],
         ints: vec![0, 0, 0, 0],
     }
+}
+
+// ---- DELCTG / SELECT: default eigenvalue-selection callbacks. scalars = [p1, p2, p3]; ints = [result] ----
+
+fn callback_make(_: usize, rng: &mut SmallRng) -> Problem {
+    let scalars = (0..3).map(|_| rng.random_range(-10.0..10.0)).collect();
+    Problem { scalars, ints: vec![-1], ..Default::default() }
+}
+
+fn delctg_rust(p: &mut Problem) -> Status {
+    p.ints[0] = aux::delctg(p.scalars[0], p.scalars[1], p.scalars[2]) as i32;
+    Status::Ok
+}
+
+fn delctg_fortran(p: &mut Problem) -> Status {
+    let [mut a, mut b, mut c] = p.scalars[..] else { unreachable!() };
+    p.ints[0] = (unsafe { ffi::delctg_(&mut a, &mut b, &mut c) } != 0) as i32;
+    Status::Ok
+}
+
+fn select_rust(p: &mut Problem) -> Status {
+    p.ints[0] = aux::select(p.scalars[0], p.scalars[1]) as i32;
+    Status::Ok
+}
+
+fn select_fortran(p: &mut Problem) -> Status {
+    let [mut a, mut b, _] = p.scalars[..] else { unreachable!() };
+    p.ints[0] = (unsafe { ffi::select_(&mut a, &mut b) } != 0) as i32;
+    Status::Ok
 }
