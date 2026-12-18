@@ -1,0 +1,5 @@
+//! BLAS/LAPACK subset used by SLICOT, on faer views (SRS-007).
+//! Names follow the reference routines; vectors are faer columns (pass
+//! `row.transpose()` for a row). Reference: plans/20261218_171119_mb01-and-blas-helpers.md
+
+pub mod level1;

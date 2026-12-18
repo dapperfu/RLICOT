@@ -6,6 +6,7 @@
 
 pub mod aux;
 pub mod error;
+pub mod la;
 pub mod m;
 pub mod types;
 
