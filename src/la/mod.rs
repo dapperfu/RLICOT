@@ -4,6 +4,7 @@
 
 pub mod aux;
 pub mod dlarfg;
+pub mod dlatzm;
 pub mod level1;
 pub mod level2;
 pub mod level3;
