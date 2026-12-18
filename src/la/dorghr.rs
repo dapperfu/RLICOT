@@ -34,7 +34,7 @@ pub fn dorghr(ilo: usize, ihi: usize, mut a: MatMut<'_, f64>, tau: &[f64]) {
         a[(j, j)] = 1.0;
     }
     if nh > 0 {
-        dorgqr(nh, a.submatrix_mut(lo + 1, lo + 1, nh, nh), &tau[lo..lo + nh]);
+        dorgqr(a.submatrix_mut(lo + 1, lo + 1, nh, nh), faer::ColRef::from_slice(&tau[lo..lo + nh]));
     }
 }
 
