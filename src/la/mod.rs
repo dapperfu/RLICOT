@@ -4,6 +4,7 @@
 
 pub mod aux;
 pub mod dlansy;
+pub mod dlarfg;
 pub mod dlartg;
 pub mod dpotrf;
 pub mod dtrcon;
