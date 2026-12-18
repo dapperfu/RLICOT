@@ -10,6 +10,7 @@ pub mod dlarfg;
 pub mod dlartg;
 pub mod dlarz;
 pub mod dlasr;
+pub mod dormrz;
 pub mod dtrcon;
 pub mod dtrsm;
 pub mod dtzrzf;
