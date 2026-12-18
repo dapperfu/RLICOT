@@ -6,6 +6,7 @@ pub mod aux;
 pub mod dgecon;
 pub mod dgesvd;
 pub mod dgetrf;
+pub mod dgetri;
 pub mod dgetrs;
 pub mod dlacn2;
 pub mod dpotrf;
