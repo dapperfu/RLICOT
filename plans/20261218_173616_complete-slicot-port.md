@@ -69,7 +69,7 @@ Bottom-up by call graph, generated from the Fortran CALL statements
 ## TODO
 
 - [x] Save this plan to `plans/`
-- [ ] Call-graph generator listing routines in dependency order
+- [x] Call-graph generator listing routines in dependency order
 - [ ] `la` layer additions (as needed by each routine below)
 - [ ] MB02
 - [ ] MB03
