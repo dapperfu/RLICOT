@@ -4,6 +4,7 @@
 
 pub mod aux;
 pub mod dgesvd;
+pub mod dgetrf;
 pub mod dlange;
 pub mod level1;
 pub mod level2;
