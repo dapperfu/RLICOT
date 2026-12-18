@@ -9,5 +9,6 @@ pub mod error;
 pub mod la;
 pub mod m;
 pub mod types;
+pub mod u;
 
 pub use error::Error;
