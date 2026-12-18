@@ -4,7 +4,7 @@
 
 use crate::error::{Error, Result};
 use crate::la::aux::{dlacpy, dlaset, EPS};
-use crate::la::dlaic1::{dlaic1, Extreme};
+use crate::la::dlaic1::{dlaic1, IcJob};
 use crate::la::dlarf::dlarf;
 use crate::la::dlarfg::dlarfg;
 use crate::la::dlartg::dlartg;
@@ -239,8 +239,8 @@ pub fn tg01hx(
                 } else {
                     let w = b.as_ref().col(j).subrows(nr, rank);
                     let gamma = b[(irow, j)];
-                    (sminpr, s1, c1) = dlaic1(Extreme::Smallest, xmin.as_ref().subrows(0, rank), smin, w, gamma);
-                    (smaxpr, s2, c2) = dlaic1(Extreme::Largest, xmax.as_ref().subrows(0, rank), smax, w, gamma);
+                    (sminpr, s1, c1) = dlaic1(IcJob::Smallest, xmin.as_ref().subrows(0, rank), smin, w, gamma);
+                    (smaxpr, s2, c2) = dlaic1(IcJob::Largest, xmax.as_ref().subrows(0, rank), smax, w, gamma);
                 }
                 if svlmax * rcond <= smaxpr && svlmax * rcond <= sminpr && smaxpr * rcond <= sminpr {
                     if irow == n1 - 1 {
