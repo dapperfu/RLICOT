@@ -6,6 +6,7 @@ pub mod aux;
 pub mod dgelq2;
 pub mod dgeqr2;
 pub mod dger;
+pub mod dgerq2;
 pub mod dlarf;
 pub mod dlarfg;
 pub mod dnrm2;
