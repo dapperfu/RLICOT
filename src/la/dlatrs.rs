@@ -2,7 +2,7 @@
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
 use crate::la::aux::{PRECISION, SAFE_MIN};
-use crate::la::dlacn2::idamax;
+use crate::la::idamax::idamax;
 use crate::types::{Diag, Trans, Uplo};
 use faer::MatRef;
 
@@ -24,12 +24,12 @@ pub fn dlatrs(uplo: Uplo, trans: Trans, diag: Diag, a: MatRef<'_, f64>, x: &mut 
     let bignum = 1.0 / smlnum;
     let offdiag = |j: usize| -> std::ops::Range<usize> { if upper { 0..j } else { j + 1..n } };
     let mut cnorm: Vec<f64> = (0..n).map(|j| offdiag(j).map(|i| a[(i, j)].abs()).sum()).collect();
-    let tmax = cnorm[idamax(&cnorm)];
+    let tmax = cnorm[idamax(faer::ColRef::from_slice(&cnorm))];
     let tscal = if tmax <= bignum { 1.0 } else { 1.0 / (smlnum * tmax) };
     if tscal != 1.0 {
         cnorm.iter_mut().for_each(|c| *c *= tscal);
     }
-    let mut xmax = x[idamax(x)].abs();
+    let mut xmax = x[idamax(faer::ColRef::from_slice(x))].abs();
     let mut xbnd = xmax;
     let fwd = if notran { !upper } else { upper };
     let order: Vec<usize> = if fwd { (0..n).collect() } else { (0..n).rev().collect() };
@@ -175,7 +175,7 @@ pub fn dlatrs(uplo: Uplo, trans: Trans, diag: Diag, a: MatRef<'_, f64>, x: &mut 
                     x[i] += c * a[(i, j)];
                 }
                 let sub = &x[r.start..r.end];
-                xmax = sub[idamax(sub)].abs();
+                xmax = sub[idamax(faer::ColRef::from_slice(sub))].abs();
             }
         }
     } else {
