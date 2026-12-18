@@ -5,6 +5,7 @@
 pub mod aux;
 pub mod dgerqf;
 pub mod dgetrf;
+pub mod dgetrs;
 pub mod dlacn2;
 pub mod dlange;
 pub mod dlantr;
