@@ -60,6 +60,7 @@ pub fn dgecon(lu: MatRef<'_, f64>, anorm: f64) -> f64 {
 mod tests {
     use super::*;
     use crate::la::dgetrf::dgetrf;
+    use faer::linalg::solvers::DenseSolveCore;
     use faer::mat;
 
     #[test]
