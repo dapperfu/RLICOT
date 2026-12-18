@@ -6,6 +6,7 @@ pub mod aux;
 pub mod dgehrd;
 pub mod dlarf;
 pub mod dlarfg;
+pub mod dormhr;
 pub mod dtrsm;
 pub mod level1;
 pub mod level2;
