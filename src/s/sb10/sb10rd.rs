@@ -3,7 +3,8 @@
 
 use crate::error::{Error, Result};
 use crate::la::aux::EPS;
-use crate::la::dgecon::{dgecon, dlange_one};
+use crate::la::dgecon::dgecon;
+use crate::la::dlange::{dlange, Norm};
 use crate::la::dgetrf::dgetrf;
 use crate::la::dgetri::dgetri;
 use crate::la::dgetrs::dgetrs;
@@ -31,9 +32,9 @@ const SINGULAR_P: Error = Error::Computation { info: 2, reason: "Im2 + Tu*D11HAT
 /// and the RCOND estimate is of the same quantity.
 fn sym_solve(g: Mat<f64>, mut r: Mat<f64>) -> Result<Mat<f64>> {
     let mut lu = g;
-    let anorm = dlange_one(lu.as_ref());
+    let anorm = dlange(Norm::One, lu.as_ref());
     let (ipiv, info) = dgetrf(lu.as_mut());
-    if info > 0 || dgecon(lu.as_ref(), anorm) < EPS {
+    if info.is_some() || dgecon(Norm::One, lu.as_ref(), anorm) < EPS {
         return Err(NOT_ADMISSIBLE);
     }
     dgetrs(Trans::No, lu.as_ref(), &ipiv, r.as_mut());
@@ -120,7 +121,7 @@ pub fn sb10rd(
     } else if nd2 > 0 {
         dgemm(Trans::No, Trans::Yes, -1.0 / g2, d1121, d1121, 1.0, d12.as_mut());
     }
-    if dpotrf(Uplo::Upper, d21.as_mut()) > 0 || dpotrf(Uplo::Lower, d12.as_mut()) > 0 {
+    if dpotrf(Uplo::Upper, d21.as_mut()).is_err() || dpotrf(Uplo::Lower, d12.as_mut()).is_err() {
         return Err(NOT_ADMISSIBLE);
     }
     let d21 = triangle(Uplo::Upper, Diag::NonUnit, d21.as_ref());
@@ -128,9 +129,9 @@ pub fn sb10rd(
     // Z = In - Y*X/gamma^2 and its LU factorization.
     let mut z = Mat::<f64>::identity(n, n);
     dgemm(Trans::No, Trans::No, -1.0 / g2, y, x, 1.0, z.as_mut());
-    let anorm = dlange_one(z.as_ref());
+    let anorm = dlange(Norm::One, z.as_ref());
     let (zpiv, info) = dgetrf(z.as_mut());
-    if info > 0 || dgecon(z.as_ref(), anorm) < EPS {
+    if info.is_some() || dgecon(Norm::One, z.as_ref(), anorm) < EPS {
         return Err(NOT_ADMISSIBLE);
     }
     // ((C2 + F12)*inv(Z))' and (F2*inv(Z))'.
@@ -160,9 +161,9 @@ pub fn sb10rd(
     let d22 = d.submatrix(np1, m1, np2, m2);
     let mut p = Mat::<f64>::identity(m2, m2);
     dgemm(Trans::No, Trans::No, 1.0, dk.as_ref(), d22, 1.0, p.as_mut());
-    let anorm = dlange_one(p.as_ref());
+    let anorm = dlange(Norm::One, p.as_ref());
     let (ppiv, info) = dgetrf(p.as_mut());
-    if info > 0 || dgecon(p.as_ref(), anorm) < EPS {
+    if info.is_some() || dgecon(Norm::One, p.as_ref(), anorm) < EPS {
         return Err(SINGULAR_P);
     }
     out.ck.copy_from(chat.as_ref().subrows(0, m2));
@@ -171,7 +172,7 @@ pub fn sb10rd(
     let mut q = Mat::<f64>::identity(np2, np2);
     dgemm(Trans::No, Trans::No, 1.0, d22, dk.as_ref(), 1.0, q.as_mut());
     let (qpiv, info) = dgetrf(q.as_mut());
-    if info > 0 {
+    if info.is_some() {
         return Err(SINGULAR_P);
     }
     // [A1 A2], A1 = inv(Q)*D22, A2 = (inv(Ty) - inv(Q)*inv(Ty) - A1*Tu*D11HAT)*D21HAT.
