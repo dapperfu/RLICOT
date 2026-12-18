@@ -166,3 +166,69 @@ mod tests_ma02cd {
         assert_eq!(b, exp);
     }
 }
+
+/// MA02DD (JOB = 'P'): pack the `uplo` triangle of square `a` column-wise into `ap` (SSS-MA02DD).
+pub fn ma02dd_pack(uplo: Uplo, a: MatRef<'_, f64>, ap: &mut [f64]) -> Result<()> {
+    let n = a.ncols();
+    if a.nrows() != n {
+        return Err(Error::IllegalArgument("A"));
+    }
+    if ap.len() < n * (n + 1) / 2 {
+        return Err(Error::IllegalArgument("AP"));
+    }
+    let mut ij = 0;
+    for j in 0..n {
+        let rows = match uplo {
+            Uplo::Upper => 0..j + 1,
+            Uplo::Lower => j..n,
+        };
+        for i in rows {
+            ap[ij] = a[(i, j)];
+            ij += 1;
+        }
+    }
+    Ok(())
+}
+
+/// MA02DD (JOB = 'U'): unpack `ap` column-wise into the `uplo` triangle of square `a` (SSS-MA02DD).
+pub fn ma02dd_unpack(uplo: Uplo, ap: &[f64], mut a: MatMut<'_, f64>) -> Result<()> {
+    let n = a.ncols();
+    if a.nrows() != n {
+        return Err(Error::IllegalArgument("A"));
+    }
+    if ap.len() < n * (n + 1) / 2 {
+        return Err(Error::IllegalArgument("AP"));
+    }
+    let mut ij = 0;
+    for j in 0..n {
+        let rows = match uplo {
+            Uplo::Upper => 0..j + 1,
+            Uplo::Lower => j..n,
+        };
+        for i in rows {
+            a[(i, j)] = ap[ij];
+            ij += 1;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests_ma02dd {
+    use super::*;
+    use faer::Mat;
+
+    #[test]
+    fn pack_unpack() {
+        let a = Mat::from_fn(3, 3, |i, j| (10 * i + j) as f64);
+        let mut ap = [0.0; 6];
+        ma02dd_pack(Uplo::Upper, a.as_ref(), &mut ap).unwrap();
+        assert_eq!(ap, [0.0, 1.0, 11.0, 2.0, 12.0, 22.0]);
+        ma02dd_pack(Uplo::Lower, a.as_ref(), &mut ap).unwrap();
+        assert_eq!(ap, [0.0, 10.0, 20.0, 11.0, 21.0, 22.0]);
+        let mut b = Mat::<f64>::zeros(3, 3);
+        ma02dd_unpack(Uplo::Lower, &ap, b.as_mut()).unwrap();
+        assert_eq!(b, Mat::from_fn(3, 3, |i, j| if i >= j { a[(i, j)] } else { 0.0 }));
+        assert!(ma02dd_pack(Uplo::Lower, a.as_ref(), &mut [0.0; 5]).is_err());
+    }
+}
