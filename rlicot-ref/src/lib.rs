@@ -158,3 +158,11 @@ pub fn compare(case: &Case, n: usize, rust: &Problem, fortran: &Problem) -> Resu
     }
     Ok(())
 }
+
+/// Purpose: Replace the reference LAPACK XERBLA, which prints and STOPs the process on INFO < 0.
+/// Rationale: The illegal-argument comparison needs the Fortran routine to return its INFO to the caller.
+/// Assumptions: A symbol defined in the test executable takes precedence over liblapack's for both static and dynamic references.
+/// Constraints: Must keep the gfortran ABI: name by pointer, INFO by pointer, hidden name length.
+/// Reference: Req: SRS-VERIF-001, plans/20261218_172025_fortran-comparison-and-benchmark-harness.md
+#[unsafe(no_mangle)]
+pub extern "C" fn xerbla_(_srname: *const u8, _info: *const i32, _srname_len: usize) {}
