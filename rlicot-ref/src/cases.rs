@@ -58,6 +58,9 @@ pub const ALL: &[Case] = &[
     Case { name: "ma02fd", sizes: SCALAR_SIZES, make: ma02fd_make, rust: ma02fd_rust, fortran: ma02fd_fortran, tol_k: 8.0, ..Case::DEFAULT },
     Case { name: "ma02gd", make: ma02gd_make, rust: ma02gd_rust, fortran: ma02gd_fortran, bitwise: true, ..Case::DEFAULT },
     Case { name: "ma02hd", make: ma02hd_make, rust: ma02hd_rust, fortran: ma02hd_fortran, bitwise: true, ..Case::DEFAULT },
+    Case { name: "mb01sd", make: mb01sd_make, rust: mb01sd_rust, fortran: mb01sd_fortran, tol_k: 1.0, ..Case::DEFAULT },
+    Case { name: "mb01qd", make: mb01qd_make, rust: mb01qd_rust, fortran: mb01qd_fortran, tol_k: 4.0, ..Case::DEFAULT },
+    Case { name: "mb01pd", make: mb01pd_make, rust: mb01pd_rust, fortran: mb01pd_fortran, tol_k: 4.0, ..Case::DEFAULT },
     // <new cases>
 ];
 
@@ -344,4 +347,131 @@ fn ma02hd_fortran(p: &mut Problem) -> Status {
     let r = unsafe { ffi::ma02hd_(&job, &mut m, &mut n, &mut diag, a.as_ptr_mut(), &mut lda, 1) };
     p.ints[1] = (r != 0) as i32;
     Status::Ok
+}
+
+// ---- MB01SD: row/column scaling. mats = [A (m x n), R (m x 1), C (n x 1)]; ints = [job] ----
+
+const SCALE_JOB: [(mb01::ScaleJob, u8); 4] = [
+    (mb01::ScaleJob::Columns, b'C'),
+    (mb01::ScaleJob::Rows, b'R'),
+    (mb01::ScaleJob::Both, b'B'),
+    (mb01::ScaleJob::None, b'N'),
+];
+
+fn mb01sd_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let m = n + 3;
+    Problem {
+        mats: vec![random_mat(rng, m, n), random_mat(rng, m, 1), random_mat(rng, n, 1)],
+        ints: vec![rng.random_range(0..4)],
+        ..Default::default()
+    }
+}
+
+fn mb01sd_rust(p: &mut Problem) -> Status {
+    let job = pick(&SCALE_JOB, p.ints[0]).0;
+    let [a, r, c] = &mut p.mats[..] else { unreachable!() };
+    Status::from_result(&mb01::mb01sd(job, a.as_mut(), r.col_as_slice(0), c.col_as_slice(0)))
+}
+
+fn mb01sd_fortran(p: &mut Problem) -> Status {
+    let job = pick(&SCALE_JOB, p.ints[0]).1;
+    let [a, r, c] = &mut p.mats[..] else { unreachable!() };
+    let (mut m, mut n, mut lda) = (dim(a.nrows()), dim(a.ncols()), ld(a));
+    unsafe { ffi::mb01sd_(&job, &mut m, &mut n, a.as_ptr_mut(), &mut lda, r.as_ptr_mut(), c.as_ptr_mut(), 1) };
+    Status::Ok
+}
+
+// ---- MB01QD / MB01PD shared: matrix type and diagonal block sizes ----
+// ints = [type, mode, nrows...]; scalars = [cfrom, cto] (QD) or [anrm] (PD).
+
+const MAT_TYPE: [(mb01::MatType, u8); 4] = [
+    (mb01::MatType::General, b'G'),
+    (mb01::MatType::Lower, b'L'),
+    (mb01::MatType::Upper, b'U'),
+    (mb01::MatType::Hessenberg, b'H'),
+];
+
+/// Random partition of `total` into block sizes, or empty (not blocked) half the time.
+fn random_blocks(rng: &mut SmallRng, total: usize) -> Vec<i32> {
+    let mut out = Vec::new();
+    if rng.random_bool(0.5) {
+        let mut left = total;
+        while left > 0 {
+            let b = rng.random_range(1..=left.min(3));
+            out.push(b as i32);
+            left -= b;
+        }
+    }
+    out
+}
+
+/// A power of ten in 1e-300..1e300, so the over/underflow-safe paths are exercised.
+fn extreme(rng: &mut SmallRng) -> f64 {
+    10f64.powi(rng.random_range(-300..=300)) * rng.random_range(0.5..2.0)
+}
+
+fn mb01q_make(n: usize, rng: &mut SmallRng, scalars: Vec<f64>) -> Problem {
+    let m = n + n / 3;
+    let mut ints = vec![rng.random_range(0..4), rng.random_range(0..2)];
+    ints.extend(random_blocks(rng, m.min(n)));
+    Problem { mats: vec![random_mat(rng, m, n)], scalars, ints }
+}
+
+fn blocks_of(p: &Problem) -> Vec<usize> {
+    p.ints[2..].iter().map(|&b| b as usize).collect()
+}
+
+fn mb01qd_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let s = vec![extreme(rng), extreme(rng)];
+    mb01q_make(n, rng, s)
+}
+
+fn mb01qd_rust(p: &mut Problem) -> Status {
+    let ty = pick(&MAT_TYPE, p.ints[0]).0;
+    let nrows = blocks_of(p);
+    mb01::mb01qd(ty, p.scalars[0], p.scalars[1], &nrows, p.mats[0].as_mut());
+    Status::Ok
+}
+
+fn mb01qd_fortran(p: &mut Problem) -> Status {
+    let ty = pick(&MAT_TYPE, p.ints[0]).1;
+    let mut nrows: Vec<i32> = p.ints[2..].to_vec();
+    let (mut cfrom, mut cto) = (p.scalars[0], p.scalars[1]);
+    let a = &mut p.mats[0];
+    let (mut m, mut n, mut lda, mut nbl, mut info) = (dim(a.nrows()), dim(a.ncols()), ld(a), dim(nrows.len()), 0);
+    let (mut kl, mut ku) = (0, 0);
+    unsafe {
+        ffi::mb01qd_(&ty, &mut m, &mut n, &mut kl, &mut ku, &mut cfrom, &mut cto, &mut nbl,
+            nrows.as_mut_ptr(), a.as_ptr_mut(), &mut lda, &mut info, 1);
+    }
+    Status::from_info(info)
+}
+
+const SCALE_DIR: [(mb01::ScaleDir, u8); 2] = [(mb01::ScaleDir::Scale, b'S'), (mb01::ScaleDir::Undo, b'U')];
+
+fn mb01pd_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let s = vec![extreme(rng)];
+    mb01q_make(n, rng, s)
+}
+
+fn mb01pd_rust(p: &mut Problem) -> Status {
+    let ty = pick(&MAT_TYPE, p.ints[0]).0;
+    let dir = pick(&SCALE_DIR, p.ints[1]).0;
+    let nrows = blocks_of(p);
+    Status::from_result(&mb01::mb01pd(dir, ty, p.scalars[0], &nrows, p.mats[0].as_mut()))
+}
+
+fn mb01pd_fortran(p: &mut Problem) -> Status {
+    let ty = pick(&MAT_TYPE, p.ints[0]).1;
+    let dir = pick(&SCALE_DIR, p.ints[1]).1;
+    let mut nrows: Vec<i32> = p.ints[2..].to_vec();
+    let mut anrm = p.scalars[0];
+    let a = &mut p.mats[0];
+    let (mut m, mut n, mut lda, mut nbl, mut info) = (dim(a.nrows()), dim(a.ncols()), ld(a), dim(nrows.len()), 0);
+    let (mut kl, mut ku) = (0, 0);
+    unsafe {
+        ffi::mb01pd_(&dir, &ty, &mut m, &mut n, &mut kl, &mut ku, &mut anrm, &mut nbl,
+            nrows.as_mut_ptr(), a.as_ptr_mut(), &mut lda, &mut info, 1, 1);
+    }
+    Status::from_info(info)
 }

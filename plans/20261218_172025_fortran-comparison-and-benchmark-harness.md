@@ -42,6 +42,6 @@ gains a `clean` step that zeroes unspecified entries before comparison.
 
 - [x] Add `Case::clean` for outputs defined only on a triangle/pattern
 - [x] Adapters for MA02BD, MA02CD, MA02DD (pack/unpack), MA02ED, MA02FD, MA02GD, MA02HD
-- [ ] Adapters for MB01SD, MB01QD, MB01PD
+- [x] Adapters for MB01SD, MB01QD, MB01PD
 - [ ] Adapters for MB01RW, MB01RX, MB01RY, MB01XY, MB01YD, MB01ZD
 - [ ] Adapters for MB01UD, MB01UW, MB01RU, MB01RD, MB01XD, MB01WD, MB01VD
