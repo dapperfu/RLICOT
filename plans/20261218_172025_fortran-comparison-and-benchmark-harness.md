@@ -1,0 +1,36 @@
+# Fortran comparison and benchmark harness
+
+Scaffolding to check every ported RLICOT routine against the Fortran SLICOT
+reference (SRS-003) and to benchmark the two against each other. The Fortran
+side lives in a separate workspace crate, `rlicot-ref`, so the `rlicot`
+library itself never links Fortran (SRS-002).
+
+## Decisions (answers to the planning questions: all defaults)
+
+1. gfortran compiles all of `slicot/src/*.f` into `libslicot.a` (in `rlicot-ref/build.rs`).
+2. `rlicot-ref` is not a default workspace member; plain `cargo build`/`cargo test` never needs gfortran.
+3. The Fortran side links the system reference `libblas`/`liblapack`.
+4. `tools/gen_ffi.py` parses every `.f` header and generates `rlicot-ref/src/ffi.rs`; adapters are hand-written.
+5. Comparison uses seeded random inputs and fixed cases.
+6. Tolerance is a norm-based bound per routine (`k * n * eps * scale`); bitwise is opt-in.
+7. Random inputs come from `rand` with fixed seeds.
+8. Benchmarks use `criterion`, one group per routine, Rust vs Fortran, n = 8, 64, 256, 1024.
+9. Illegal-argument paths are compared (Rust `Err` vs Fortran `INFO < 0`).
+10. A registry test fails when a ported routine has no comparison/benchmark entry.
+11. Requirements `SRS-VERIF-001..003` are added before implementation.
+12. Layout: workspace crate `rlicot-ref/` with `tests/` and `benches/`.
+
+Prerequisite: `gfortran` must be installed (`sudo apt install gfortran`).
+
+## TODO
+
+- [x] Save this plan to `plans/`
+- [ ] Add SRS-VERIF requirements to `reqs/srs/rlicot_system.sdoc`
+- [ ] Write `tools/gen_ffi.py`
+- [ ] Generate `rlicot-ref/src/ffi.rs`
+- [ ] Make the root `Cargo.toml` a workspace with `rlicot-ref` as a non-default member
+- [ ] Create `rlicot-ref` crate (`Cargo.toml`, `build.rs`)
+- [ ] Add `rlicot-ref/src/lib.rs` with the comparison toolkit (inputs, tolerance, registry)
+- [ ] Add comparison tests `rlicot-ref/tests/compare.rs`
+- [ ] Add criterion benchmarks `rlicot-ref/benches/rust_vs_fortran.rs`
+- [ ] Add coverage registry test `rlicot-ref/tests/coverage.rs`
