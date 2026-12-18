@@ -5,7 +5,7 @@
 //! routine of `rlicot` is listed here.
 
 use crate::{BENCH_SIZES, Case, Problem, SCALAR_SIZES, Status, dim, ffi, keep_triangle, ld, pick, random_mat};
-use rlicot::types::{Diag, Side, Trans, Uplo};
+use rlicot::types::{Diag, Dico, Side, Trans, Uplo};
 use faer::Mat;
 use rand::Rng;
 use rand::rngs::SmallRng;
@@ -67,7 +67,13 @@ pub const ALL: &[Case] = &[
     Case { name: "mb01xy", make: mb01xy_make, rust: mb01xy_rust, fortran: mb01xy_fortran, ..Case::DEFAULT },
     Case { name: "mb01yd", make: mb01yd_make, rust: mb01yd_rust, fortran: mb01yd_fortran, clean: mb01yd_clean, ..Case::DEFAULT },
     Case { name: "mb01zd", make: mb01zd_make, rust: mb01zd_rust, fortran: mb01zd_fortran, ..Case::DEFAULT },
-    // <new cases>
+    Case { name: "mb01ud", make: mb01ud_make, rust: mb01ud_rust, fortran: mb01ud_fortran, ..Case::DEFAULT },
+    Case { name: "mb01uw", make: mb01ud_make, rust: mb01uw_rust, fortran: mb01uw_fortran, clean: mb01uw_clean, ..Case::DEFAULT },
+    Case { name: "mb01ru", make: mb01ru_make, rust: mb01ru_rust, fortran: mb01ru_fortran, clean: mb01ru_clean, ..Case::DEFAULT },
+    Case { name: "mb01rd", make: mb01ru_make, rust: mb01rd_rust, fortran: mb01rd_fortran, clean: mb01ru_clean, ..Case::DEFAULT },
+    Case { name: "mb01xd", make: mb01xy_make, rust: mb01xd_rust, fortran: mb01xd_fortran, ..Case::DEFAULT },
+    Case { name: "mb01wd", make: mb01wd_make, rust: mb01wd_rust, fortran: mb01wd_fortran, clean: mb01wd_clean, tol_k: 16.0, ..Case::DEFAULT },
+    Case { name: "mb01vd", sizes: KRON_SIZES, make: mb01vd_make, rust: mb01vd_rust, fortran: mb01vd_fortran, ..Case::DEFAULT },
 ];
 
 // ---- MA01AD: complex square root. scalars = [xr, xi, yr, yi] ----
@@ -712,6 +718,223 @@ fn mb01zd_fortran(p: &mut Problem) -> Status {
     unsafe {
         ffi::mb01zd_(&side, &uplo, &trans, &diag, &mut m, &mut n, &mut l, &mut alpha, t.as_ptr_mut(), &mut ldt,
             h.as_ptr_mut(), &mut ldh, &mut info, 1, 1, 1, 1);
+    }
+    Status::from_info(info)
+}
+
+// ---- MB01UD / MB01UW: alpha op(H) A or alpha A op(H), H Hessenberg.
+// mats = [A (m x n), H, B (m x n, UD output)]; ints = [side, trans] ----
+
+fn mb01ud_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let ints = modes(rng, &[2, 2]);
+    let (m, cols) = (n, n / 2 + 1);
+    let hn = if ints[0] == 0 { m } else { cols };
+    let mats = vec![random_mat(rng, m, cols), random_mat(rng, hn, hn), random_mat(rng, m, cols)];
+    Problem { mats, scalars: vec![coef(rng)], ints }
+}
+
+fn mb01ud_rust(p: &mut Problem) -> Status {
+    let (side, trans, alpha) = (pick(&SIDE2, p.ints[0]).0, pick(&TRANS, p.ints[1]).0, p.scalars[0]);
+    let [a, h, b] = mats_of(p) else { unreachable!() };
+    Status::from_result(&mb01::mb01ud(side, trans, alpha, h.as_ref(), a.as_ref(), b.as_mut()))
+}
+
+fn mb01ud_fortran(p: &mut Problem) -> Status {
+    let (side, trans, mut alpha) = (pick(&SIDE2, p.ints[0]).1, pick(&TRANS, p.ints[1]).1, p.scalars[0]);
+    let [a, h, b] = mats_of(p) else { unreachable!() };
+    let (mut m, mut n, mut ldh, mut lda, mut ldb, mut info) = (dim(a.nrows()), dim(a.ncols()), ld(h), ld(a), ld(b), 0);
+    unsafe {
+        ffi::mb01ud_(&side, &trans, &mut m, &mut n, &mut alpha, h.as_ptr_mut(), &mut ldh, a.as_ptr_mut(), &mut lda,
+            b.as_ptr_mut(), &mut ldb, &mut info, 1, 1);
+    }
+    Status::from_info(info)
+}
+
+fn mb01uw_rust(p: &mut Problem) -> Status {
+    let (side, trans, alpha) = (pick(&SIDE2, p.ints[0]).0, pick(&TRANS, p.ints[1]).0, p.scalars[0]);
+    let [a, h, _] = mats_of(p) else { unreachable!() };
+    Status::from_result(&mb01::mb01uw(side, trans, alpha, h.as_ref(), a.as_mut()))
+}
+
+fn mb01uw_fortran(p: &mut Problem) -> Status {
+    let (side, trans, mut alpha) = (pick(&SIDE2, p.ints[0]).1, pick(&TRANS, p.ints[1]).1, p.scalars[0]);
+    let [a, h, _] = mats_of(p) else { unreachable!() };
+    let (mut m, mut n, mut ldh, mut lda, mut info) = (dim(a.nrows()), dim(a.ncols()), ld(h), ld(a), 0);
+    let mut dwork = vec![0.0; (a.nrows() * a.ncols()).max(1)];
+    let mut ldwork = dim(dwork.len());
+    unsafe {
+        ffi::mb01uw_(&side, &trans, &mut m, &mut n, &mut alpha, h.as_ptr_mut(), &mut ldh, a.as_ptr_mut(), &mut lda,
+            dwork.as_mut_ptr(), &mut ldwork, &mut info, 1, 1);
+    }
+    Status::from_info(info)
+}
+
+/// MB01UW's output is A; the third matrix belongs to MB01UD.
+fn mb01uw_clean(p: &mut Problem) {
+    p.mats.truncate(1);
+}
+
+// ---- MB01RU / MB01RD: alpha R + beta op(A) X op(A)^T on the uplo triangle.
+// mats = [R (m x m), A, X (n x n)]; ints = [uplo, trans] ----
+
+fn mb01ru_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let ints = modes(rng, &[2, 2]);
+    let (m, k) = (n, n / 2 + 1);
+    let a = if ints[1] == 0 { random_mat(rng, m, k) } else { random_mat(rng, k, m) };
+    let mats = vec![random_mat(rng, m, m), a, random_mat(rng, k, k)];
+    Problem { mats, scalars: vec![coef(rng), coef(rng)], ints }
+}
+
+fn mb01ru_rust(p: &mut Problem) -> Status {
+    let (uplo, trans) = (pick(&UPLO, p.ints[0]).0, pick(&TRANS, p.ints[1]).0);
+    let (alpha, beta) = (p.scalars[0], p.scalars[1]);
+    let [r, a, x] = mats_of(p) else { unreachable!() };
+    Status::from_result(&mb01::mb01ru(uplo, trans, alpha, beta, r.as_mut(), a.as_ref(), x.as_ref()))
+}
+
+fn mb01rd_rust(p: &mut Problem) -> Status {
+    let (uplo, trans) = (pick(&UPLO, p.ints[0]).0, pick(&TRANS, p.ints[1]).0);
+    let (alpha, beta) = (p.scalars[0], p.scalars[1]);
+    let [r, a, x] = mats_of(p) else { unreachable!() };
+    Status::from_result(&mb01::mb01rd(uplo, trans, alpha, beta, r.as_mut(), a.as_ref(), x.as_ref()))
+}
+
+type Mb01RuFn = unsafe extern "C" fn(
+    *const u8, *const u8, *mut i32, *mut i32, *mut f64, *mut f64, *mut f64, *mut i32, *mut f64, *mut i32,
+    *mut f64, *mut i32, *mut f64, *mut i32, *mut i32, usize, usize,
+);
+
+fn mb01ru_call(p: &mut Problem, f: Mb01RuFn) -> Status {
+    let (uplo, trans) = (pick(&UPLO, p.ints[0]).1, pick(&TRANS, p.ints[1]).1);
+    let (mut alpha, mut beta) = (p.scalars[0], p.scalars[1]);
+    let [r, a, x] = mats_of(p) else { unreachable!() };
+    let (mut m, mut n) = (dim(r.nrows()), dim(x.nrows()));
+    let (mut ldr, mut lda, mut ldx, mut info) = (ld(r), ld(a), ld(x), 0);
+    let mut dwork = vec![0.0; (r.nrows() * x.nrows()).max(1)];
+    let mut ldwork = dim(dwork.len());
+    unsafe {
+        f(&uplo, &trans, &mut m, &mut n, &mut alpha, &mut beta, r.as_ptr_mut(), &mut ldr, a.as_ptr_mut(), &mut lda,
+            x.as_ptr_mut(), &mut ldx, dwork.as_mut_ptr(), &mut ldwork, &mut info, 1, 1);
+    }
+    Status::from_info(info)
+}
+
+fn mb01ru_fortran(p: &mut Problem) -> Status {
+    mb01ru_call(p, ffi::mb01ru_)
+}
+
+fn mb01rd_fortran(p: &mut Problem) -> Status {
+    mb01ru_call(p, ffi::mb01rd_)
+}
+
+/// Only R's uplo triangle is the output; Fortran MB01RD also halves X's diagonal, which the Rust port does not.
+fn mb01ru_clean(p: &mut Problem) {
+    p.mats.truncate(1);
+    keep_triangle(&mut p.mats[0], p.ints[0] == 0);
+}
+
+// ---- MB01XD: blocked MB01XY ----
+
+fn mb01xd_rust(p: &mut Problem) -> Status {
+    let uplo = pick(&UPLO, p.ints[0]).0;
+    Status::from_result(&mb01::mb01xd(uplo, p.mats[0].as_mut()))
+}
+
+fn mb01xd_fortran(p: &mut Problem) -> Status {
+    mb01x_fortran(p, ffi::mb01xd_)
+}
+
+// ---- MB01WD: Lyapunov/Stein residual-type update. mats = [R, A, T] (n x n); ints = [dico, uplo, trans, hess] ----
+
+const DICO: [(Dico, u8); 2] = [(Dico::Continuous, b'C'), (Dico::Discrete, b'D')];
+
+fn mb01wd_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let ints = modes(rng, &[2, 2, 2, 2]);
+    let upper = ints[1] == 0;
+    let mut a = random_mat(rng, n, n);
+    if ints[3] == 1 {
+        // Hessenberg: zero beyond the first sub- (Upper) or superdiagonal (Lower).
+        if upper { crate::keep_band(&mut a, 1, n) } else { crate::keep_band(&mut a, n, 1) }
+    }
+    let mut t = random_mat(rng, n, n);
+    keep_triangle(&mut t, upper);
+    Problem { mats: vec![random_mat(rng, n, n), a, t], scalars: vec![coef(rng), coef(rng)], ints }
+}
+
+fn mb01wd_rust(p: &mut Problem) -> Status {
+    let (dico, uplo, trans) = (pick(&DICO, p.ints[0]).0, pick(&UPLO, p.ints[1]).0, pick(&TRANS, p.ints[2]).0);
+    let hess = p.ints[3] == 1;
+    let (alpha, beta) = (p.scalars[0], p.scalars[1]);
+    let [r, a, t] = mats_of(p) else { unreachable!() };
+    Status::from_result(&mb01::mb01wd(dico, uplo, trans, hess, alpha, beta, r.as_mut(), a.as_mut(), t.as_ref()))
+}
+
+fn mb01wd_fortran(p: &mut Problem) -> Status {
+    let (dico, uplo, trans) = (pick(&DICO, p.ints[0]).1, pick(&UPLO, p.ints[1]).1, pick(&TRANS, p.ints[2]).1);
+    let hess = if p.ints[3] == 1 { b'H' } else { b'F' };
+    let (mut alpha, mut beta) = (p.scalars[0], p.scalars[1]);
+    let [r, a, t] = mats_of(p) else { unreachable!() };
+    let (mut n, mut ldr, mut lda, mut ldt, mut info) = (dim(r.nrows()), ld(r), ld(a), ld(t), 0);
+    unsafe {
+        ffi::mb01wd_(&dico, &uplo, &trans, &hess, &mut n, &mut alpha, &mut beta, r.as_ptr_mut(), &mut ldr,
+            a.as_ptr_mut(), &mut lda, t.as_ptr_mut(), &mut ldt, &mut info, 1, 1, 1, 1);
+    }
+    Status::from_info(info)
+}
+
+/// R is defined on its uplo triangle; A's exit value is unspecified when alpha = 0.
+fn mb01wd_clean(p: &mut Problem) {
+    keep_triangle(&mut p.mats[0], p.ints[1] == 0);
+    if p.scalars[0] == 0.0 {
+        p.mats.truncate(1);
+    } else {
+        p.mats.truncate(2);
+    }
+}
+
+// ---- MB01VD: Kronecker product alpha op(A) (x) op(B) + beta C.
+// mats = [C, A, B]; ints = [trana, tranb, mc, nc (outputs)] ----
+
+/// op(A), op(B) are about d x d, so C is about d^2 x d^2.
+const KRON_SIZES: &[usize] = &[2, 4, 8, 16];
+
+fn mb01vd_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let mut ints = modes(rng, &[2, 2]);
+    let d = n.min(12);
+    let (ma, na, mb, nb) = (d, d / 2 + 1, d / 2 + 1, d);
+    let a = if ints[0] == 0 { random_mat(rng, ma, na) } else { random_mat(rng, na, ma) };
+    let b = if ints[1] == 0 { random_mat(rng, mb, nb) } else { random_mat(rng, nb, mb) };
+    ints.extend([-1, -1]);
+    Problem { mats: vec![random_mat(rng, ma * mb, na * nb), a, b], scalars: vec![coef(rng), coef(rng)], ints }
+}
+
+fn mb01vd_rust(p: &mut Problem) -> Status {
+    let (ta, tb) = (pick(&TRANS, p.ints[0]).0, pick(&TRANS, p.ints[1]).0);
+    let (alpha, beta) = (p.scalars[0], p.scalars[1]);
+    let [c, a, b] = mats_of(p) else { unreachable!() };
+    let r = mb01::mb01vd(ta, tb, alpha, beta, a.as_ref(), b.as_ref(), c.as_mut());
+    if let Ok((mc, nc)) = r {
+        p.ints[2] = mc as i32;
+        p.ints[3] = nc as i32;
+    }
+    Status::from_result(&r)
+}
+
+fn mb01vd_fortran(p: &mut Problem) -> Status {
+    let (ta, tb) = (pick(&TRANS, p.ints[0]).1, pick(&TRANS, p.ints[1]).1);
+    let (mut alpha, mut beta) = (p.scalars[0], p.scalars[1]);
+    let [c, a, b] = mats_of(p) else { unreachable!() };
+    let (mut ma, mut na) = if ta == b'N' { (dim(a.nrows()), dim(a.ncols())) } else { (dim(a.ncols()), dim(a.nrows())) };
+    let (mut mb, mut nb) = if tb == b'N' { (dim(b.nrows()), dim(b.ncols())) } else { (dim(b.ncols()), dim(b.nrows())) };
+    let (mut lda, mut ldb, mut ldc) = (ld(a), ld(b), ld(c));
+    let (mut mc, mut nc, mut info) = (0, 0, 0);
+    unsafe {
+        ffi::mb01vd_(&ta, &tb, &mut ma, &mut na, &mut mb, &mut nb, &mut alpha, &mut beta, a.as_ptr_mut(), &mut lda,
+            b.as_ptr_mut(), &mut ldb, c.as_ptr_mut(), &mut ldc, &mut mc, &mut nc, &mut info, 1, 1);
+    }
+    if info == 0 {
+        p.ints[2] = mc;
+        p.ints[3] = nc;
     }
     Status::from_info(info)
 }
