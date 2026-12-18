@@ -15,7 +15,8 @@ fn every_routine_has_a_case() {
         .expect("slicot/src")
         .filter_map(|e| {
             let p = e.ok()?.path();
-            (p.extension()? == "f").then(|| p.file_stem()?.to_str()?.to_lowercase())
+            (p.extension()? == "f").then_some(())?;
+            Some(p.file_stem()?.to_str()?.to_lowercase())
         })
         .collect();
 
