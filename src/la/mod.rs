@@ -6,6 +6,7 @@ pub mod aux;
 pub mod dgebal;
 pub mod dgecon;
 pub mod dgeequ;
+pub mod dgees;
 pub mod dgehrd;
 pub mod dgelq2;
 pub mod dgelsy;
