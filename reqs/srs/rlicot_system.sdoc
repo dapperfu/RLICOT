@@ -1,0 +1,106 @@
+[DOCUMENT]
+TITLE: RLICOT System Requirements
+
+[REQUIREMENT]
+UID: SRS-001
+STATUS: Draft
+TITLE: Complete port of SLICOT
+STATEMENT: >>>
+The RLICOT library SHALL provide a Rust implementation of every routine in the SLICOT library source tree (slicot/src), totalling 419 routines.
+<<<
+
+[REQUIREMENT]
+UID: SRS-002
+STATUS: Draft
+TITLE: Pure Rust implementation
+STATEMENT: >>>
+The port SHALL be implemented in Rust and SHALL NOT link to or call the original Fortran SLICOT code at runtime.
+<<<
+
+[REQUIREMENT]
+UID: SRS-003
+STATUS: Draft
+TITLE: Numerical equivalence
+STATEMENT: >>>
+Each ported routine SHALL produce results numerically equivalent to the Fortran reference within a documented tolerance derived from machine precision and problem conditioning.
+<<<
+
+[REQUIREMENT]
+UID: SRS-004
+STATUS: Draft
+TITLE: Error reporting
+STATEMENT: >>>
+Each ported routine SHALL report the conditions signalled by the Fortran INFO argument (illegal argument values and computational failures) through a Rust Result type with a typed error, and SHALL report warnings (e.g. IWARN) without losing computed results.
+<<<
+
+[REQUIREMENT]
+UID: SRS-005
+STATUS: Draft
+TITLE: Safe public API
+STATEMENT: >>>
+The public API SHALL be safe Rust: no unsafe in public signatures, matrices passed as typed views with dimensions checked at runtime instead of separate leading-dimension arguments.
+<<<
+
+[REQUIREMENT]
+UID: SRS-006
+STATUS: Draft
+TITLE: Workspace management
+STATEMENT: >>>
+Ported routines SHALL allocate internal workspace themselves; callers SHALL NOT be required to supply DWORK/IWORK/LDWORK arguments. An optional workspace-reuse API MAY be provided.
+<<<
+
+[REQUIREMENT]
+UID: SRS-007
+STATUS: Draft
+TITLE: Linear algebra backend
+STATEMENT: >>>
+BLAS and LAPACK functionality required by SLICOT SHALL be provided through a documented Rust backend, selectable without changing the public API.
+<<<
+
+[REQUIREMENT]
+UID: SRS-008
+STATUS: Draft
+TITLE: Mode parameters as enums
+STATEMENT: >>>
+Fortran CHARACTER mode parameters (e.g. JOBZ, UPLO, DICO) SHALL be mapped to Rust enums.
+<<<
+
+[REQUIREMENT]
+UID: SRS-009
+STATUS: Draft
+TITLE: Module organisation
+STATEMENT: >>>
+Routines SHALL be organised into Rust modules by SLICOT chapter (A, B, D, F, I, M, N, S, T, U).
+<<<
+
+[REQUIREMENT]
+UID: SRS-010
+STATUS: Draft
+TITLE: Reference tests
+STATEMENT: >>>
+Every routine that has an example program and data in slicot/examples SHALL have an automated test reproducing that example and comparing against the .res reference output.
+<<<
+
+[REQUIREMENT]
+UID: SRS-011
+STATUS: Draft
+TITLE: Traceability
+STATEMENT: >>>
+Each Rust function SHALL carry a source comment referencing the requirement UID it implements and the original SLICOT routine name.
+<<<
+
+[REQUIREMENT]
+UID: SRS-012
+STATUS: Draft
+TITLE: Licence
+STATEMENT: >>>
+The port SHALL be distributed under a licence compatible with SLICOT's GPL (version 2 or later).
+<<<
+
+[REQUIREMENT]
+UID: SRS-013
+STATUS: Draft
+TITLE: Documentation
+STATEMENT: >>>
+Each public Rust function SHALL have rustdoc documentation derived from the SLICOT PURPOSE, ARGUMENTS, METHOD and FURTHER COMMENTS sections.
+<<<
