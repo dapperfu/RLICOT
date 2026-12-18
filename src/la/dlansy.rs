@@ -4,14 +4,8 @@
 use crate::types::Uplo;
 use faer::MatRef;
 
-/// Norm selector of DLANSY (`'M'`, `'1'`/`'O'`, `'I'`, `'F'`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Norm {
-    Max,
-    One,
-    Inf,
-    Frobenius,
-}
+/// Norm selector of DLANSY (`'M'`, `'1'`/`'O'`, `'I'`, `'F'`), shared with DLANGE.
+pub use crate::la::dlange::Norm;
 
 /// DLANSY: norm of the symmetric matrix whose `uplo` triangle is in `a`.
 /// The other triangle is not referenced. One and infinity norms coincide.
