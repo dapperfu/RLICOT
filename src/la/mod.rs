@@ -3,6 +3,7 @@
 //! `row.transpose()` for a row). Reference: plans/20261218_171119_mb01-and-blas-helpers.md
 
 pub mod aux;
+pub mod dlacn2;
 pub mod dlange;
 pub mod dlantr;
 pub mod dtrsm;
