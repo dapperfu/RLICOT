@@ -3,7 +3,7 @@
 
 use crate::error::{Error, Result};
 
-/// MC01WD: `P(x) = (x**2 + u1*x + u2) * Q(x) + q(1)*(x + u1) + q(2)`
+/// MC01WD: `P(x) = (x**2 + u2*x + u1) * Q(x) + q(2)*(x + u2) + q(1)`
 /// for `P(x)` given in increasing powers (SSS-MC01WD).
 ///
 /// Returns `q` of length DP+1: `q[0]`, `q[1]` are the remainder
