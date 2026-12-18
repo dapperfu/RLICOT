@@ -3,7 +3,8 @@
 
 use crate::error::{Error, Result};
 use crate::la::aux::EPS;
-use crate::la::dgecon::{dgecon, dlange_one};
+use crate::la::dgecon::dgecon;
+use crate::la::dlange::{dlange, Norm};
 use crate::la::dgetrf::dgetrf;
 use crate::la::dgetrs::dgetrs;
 use crate::la::level3::dgemm;
@@ -72,13 +73,13 @@ pub fn sb10td(
 
     let mut p = Mat::<f64>::identity(m2, m2);
     dgemm(Trans::No, Trans::No, 1.0, dk.as_ref(), d22, 1.0, p.as_mut());
-    let anorm = dlange_one(p.as_ref());
+    let anorm = dlange(Norm::One, p.as_ref());
     let (ipiv, info) = dgetrf(p.as_mut());
     let singular = Error::Computation { info: 1, reason: "Im2 + DKHAT*D22 is singular or ill-conditioned" };
-    if info > 0 {
+    if info.is_some() {
         return Err(singular);
     }
-    let rcond = dgecon(p.as_ref(), anorm);
+    let rcond = dgecon(Norm::One, p.as_ref(), anorm);
     if rcond < toll {
         return Err(singular);
     }
