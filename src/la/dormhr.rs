@@ -39,8 +39,8 @@ mod tests {
     fn q_is_orthogonal_and_reduces() {
         let a0 = mat![[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 10.0]];
         let mut a = a0.clone();
-        let mut tau = [0.0; 2];
-        dgehrd(a.as_mut(), &mut tau);
+        let t = dgehrd(0, 3, a.as_mut());
+        let tau = [t[0], t[1]];
         let mut q = Mat::<f64>::identity(3, 3);
         dormhr(Side::Right, Trans::No, a.as_ref(), &tau, q.as_mut());
         let mut qt = Mat::<f64>::identity(3, 3);
