@@ -30,7 +30,7 @@ Prerequisite: `gfortran` must be installed (`sudo apt install gfortran`).
 - [x] Generate `rlicot-ref/src/ffi.rs`
 - [x] Make the root `Cargo.toml` a workspace with `rlicot-ref` as a non-default member
 - [x] Create `rlicot-ref` crate (`Cargo.toml`, `build.rs`)
-- [ ] Add `rlicot-ref/src/lib.rs` with the comparison toolkit (inputs, tolerance, registry)
+- [x] Add `rlicot-ref/src/lib.rs` with the comparison toolkit (inputs, tolerance, registry)
 - [ ] Add comparison tests `rlicot-ref/tests/compare.rs`
 - [ ] Add criterion benchmarks `rlicot-ref/benches/rust_vs_fortran.rs`
 - [ ] Add coverage registry test `rlicot-ref/tests/coverage.rs`
