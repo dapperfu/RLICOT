@@ -67,6 +67,47 @@ pub struct Case {
     pub illegal: &'static [fn() -> Problem],
     pub rust: fn(&mut Problem) -> Status,
     pub fortran: fn(&mut Problem) -> Status,
+    /// Zero the output entries the routine leaves unspecified, before comparison only.
+    pub clean: fn(&mut Problem),
+}
+
+impl Case {
+    /// Base for `..Case::DEFAULT` in the registry.
+    pub const DEFAULT: Case = Case {
+        name: "",
+        sizes: BENCH_SIZES,
+        tol_k: 8.0,
+        bitwise: false,
+        make: |_, _| Problem::default(),
+        illegal: &[],
+        rust: |_| Status::Ok,
+        fortran: |_| Status::Ok,
+        clean: |_| {},
+    };
+}
+
+/// Purpose: Mask outputs that are defined only on a band, e.g. one triangle of a symmetric result.
+/// Rationale: Routines may leave arbitrary values outside the documented output part; comparing them would report false mismatches.
+/// Reference: Req: SRS-VERIF-001, plans/20261218_172025_fortran-comparison-and-benchmark-harness.md
+pub fn keep_band(a: &mut Mat<f64>, below: usize, above: usize) {
+    for j in 0..a.ncols() {
+        for i in 0..a.nrows() {
+            if i > j + below || j > i + above {
+                a[(i, j)] = 0.0;
+            }
+        }
+    }
+}
+
+/// Keep the upper (`upper`) or lower triangle, diagonal included.
+pub fn keep_triangle(a: &mut Mat<f64>, upper: bool) {
+    let big = a.nrows().max(a.ncols());
+    if upper { keep_band(a, 0, big) } else { keep_band(a, big, 0) }
+}
+
+/// Fortran mode character from a choice index stored in `Problem::ints`.
+pub fn pick<T: Copy>(table: &[(T, u8)], i: i32) -> (T, u8) {
+    table[i as usize]
 }
 
 pub const BENCH_SIZES: &[usize] = &[8, 64, 256, 1024];

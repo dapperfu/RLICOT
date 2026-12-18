@@ -40,7 +40,7 @@ Prerequisite: `gfortran` must be installed (`sudo apt install gfortran`).
 Several routines define only a triangle or band of their output, so `Case`
 gains a `clean` step that zeroes unspecified entries before comparison.
 
-- [ ] Add `Case::clean` for outputs defined only on a triangle/pattern
+- [x] Add `Case::clean` for outputs defined only on a triangle/pattern
 - [ ] Adapters for MA02BD, MA02CD, MA02DD (pack/unpack), MA02ED, MA02FD, MA02GD, MA02HD
 - [ ] Adapters for MB01SD, MB01QD, MB01PD
 - [ ] Adapters for MB01RW, MB01RX, MB01RY, MB01XY, MB01YD, MB01ZD

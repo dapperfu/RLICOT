@@ -25,6 +25,7 @@ pub const ALL: &[Case] = &[
         illegal: &[],
         rust: ma01ad_rust,
         fortran: ma01ad_fortran,
+        ..Case::DEFAULT
     },
     Case {
         name: "ma02ad",
@@ -35,6 +36,7 @@ pub const ALL: &[Case] = &[
         illegal: &[],
         rust: ma02ad_rust,
         fortran: ma02ad_fortran,
+        ..Case::DEFAULT
     },
     Case {
         name: "mb01td",
@@ -45,6 +47,7 @@ pub const ALL: &[Case] = &[
         illegal: &[],
         rust: mb01td_rust,
         fortran: mb01td_fortran,
+        ..Case::DEFAULT
     },
 ];
 

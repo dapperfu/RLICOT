@@ -33,6 +33,8 @@ fn check_case(case: &Case, seeds: u64, failures: &mut Vec<String>) {
             if rs != fs {
                 failures.push(format!("{tag}: status rust={rs:?} fortran={fs:?}"));
             } else if rs == Status::Ok {
+                (case.clean)(&mut r);
+                (case.clean)(&mut f);
                 if let Err(e) = compare(case, n, &r, &f) {
                     failures.push(format!("{tag}: {e}"));
                 }
