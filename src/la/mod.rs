@@ -12,6 +12,7 @@ pub mod dlarz;
 pub mod dlasr;
 pub mod dtrcon;
 pub mod dtrsm;
+pub mod dtzrzf;
 pub mod level1;
 pub mod level2;
 pub mod level3;
