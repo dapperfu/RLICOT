@@ -7,6 +7,7 @@
 pub mod a;
 pub mod aux;
 pub mod b;
+pub mod d;
 pub mod error;
 pub mod la;
 pub mod m;
