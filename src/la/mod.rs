@@ -4,6 +4,7 @@
 
 pub mod aux;
 pub mod dger;
+pub mod dlarfg;
 pub mod dnrm2;
 pub mod idamax;
 pub mod level1;
