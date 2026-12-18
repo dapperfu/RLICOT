@@ -8,6 +8,7 @@ pub mod dlaic1;
 pub mod dlarf;
 pub mod dlarfg;
 pub mod dnrm2;
+pub mod dpotrf;
 pub mod idamax;
 pub mod level1;
 pub mod level2;
