@@ -26,5 +26,5 @@ bitwise identical, putting MB01TD at ~117 ms vs Fortran's ~163 ms.
 - [x] Save this plan to `plans/`
 - [x] Rewrite `dtrmv` no-transpose branches column-wise, with tests for all modes (rewrite landed in 69949bb, committed by a concurrent session; tests in the following commit)
 - [x] Rewrite `dgemv` transpose case as column dot products
-- [ ] Run unit tests and `cargo test -p rlicot-ref`
+- [x] Run unit tests and `cargo test -p rlicot-ref` (37 unit tests and the full Fortran comparison pass, in a worktree at c6799d2 because main does not build during the concurrent refactor)
 - [ ] Benchmark MB01TD against Fortran and record results
