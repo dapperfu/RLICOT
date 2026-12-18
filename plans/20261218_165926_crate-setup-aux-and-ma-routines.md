@@ -24,8 +24,8 @@ later plans.
 ## TODO
 
 - [x] Save this plan to `plans/`
-- [ ] Create Cargo crate `rlicot` with faer dependency and chapter modules
-- [ ] Error type
+- [x] Create Cargo crate `rlicot` with faer dependency and chapter modules
+- [x] Error type
 - [ ] Auxiliary: delctg, select
 - [ ] MA01AD
 - [ ] MA02AD..MA02HD

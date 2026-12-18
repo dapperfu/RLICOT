@@ -1,1 +1,6 @@
 .strictdoc_cache/
+
+
+# Added by cargo
+
+/target

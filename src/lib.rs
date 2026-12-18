@@ -1,0 +1,11 @@
+//! RLICOT: a pure-Rust port of the SLICOT library (SRS-001, SRS-002).
+//!
+//! Routines are grouped by SLICOT chapter (SRS-009). Matrices are faer views
+//! (SRS-005, SRS-007); Fortran mode characters are enums (SRS-008).
+//! Reference: plans/20261218_165926_crate-setup-aux-and-ma-routines.md
+
+pub mod aux;
+pub mod error;
+pub mod m;
+
+pub use error::Error;
