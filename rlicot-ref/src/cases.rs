@@ -653,7 +653,19 @@ fn mb01yd_make(n: usize, rng: &mut SmallRng) -> Problem {
     let a = if ints[1] == 0 { random_mat(rng, n, k) } else { random_mat(rng, k, n) };
     // l bound: rows of A - 1 (Upper), columns of A - 1 (Lower).
     let bound = if ints[0] == 0 { a.nrows() } else { a.ncols() }.saturating_sub(1);
-    ints.push(rng.random_range(0..=bound) as i32);
+    let l = rng.random_range(0..=bound);
+    ints.push(l as i32);
+    let mut a = a;
+    /*
+     * Purpose: Make A exactly zero outside its l-band.
+     * Rationale: Fortran MB01YD (TRANS = 'T', UPLO = 'U') sums MIN(J+L,K) rows of column I < J,
+     * reading entries its documentation calls unreferenced and assumed zero; random values there
+     * give a spurious mismatch. The Rust port honours the documented contract.
+     * Reference: slicot/src/MB01YD.f, loop 70
+     * Reference: Req: SRS-VERIF-001, plans/20261218_172025_fortran-comparison-and-benchmark-harness.md
+     */
+    let big = a.nrows().max(a.ncols());
+    if ints[0] == 0 { crate::keep_band(&mut a, l, big) } else { crate::keep_band(&mut a, big, l) }
     Problem { mats: vec![random_mat(rng, n, n), a], scalars: vec![coef(rng), coef(rng)], ints }
 }
 
