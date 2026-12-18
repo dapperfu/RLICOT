@@ -57,7 +57,7 @@ pub fn dlasy2(ltranl: bool, ltranr: bool, isgn: i32, tl: MatRef<'_, f64>, tr: Ma
         xnorm = x[(0, 0)].abs();
     } else if n1 == 1 || n2 == 1 {
         let mut tmp = [0.0; 4];
-        let mut btmp = [0.0; 2];
+        let mut btmp: [f64; 2];
         let smin;
         if n1 == 1 {
             smin = (eps * tl11.abs().max(tr11.abs()).max(tr[(0, 1)].abs()).max(tr[(1, 0)].abs()).max(tr[(1, 1)].abs())).max(smlnum);
