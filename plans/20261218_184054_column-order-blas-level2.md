@@ -27,4 +27,16 @@ bitwise identical, putting MB01TD at ~117 ms vs Fortran's ~163 ms.
 - [x] Rewrite `dtrmv` no-transpose branches column-wise, with tests for all modes (rewrite landed in 69949bb, committed by a concurrent session; tests in the following commit)
 - [x] Rewrite `dgemv` transpose case as column dot products
 - [x] Run unit tests and `cargo test -p rlicot-ref` (37 unit tests and the full Fortran comparison pass, in a worktree at c6799d2 because main does not build during the concurrent refactor)
-- [ ] Benchmark MB01TD against Fortran and record results
+- [x] Benchmark MB01TD against Fortran and record results
+
+## Results (criterion `--quick`, MB01TD, Rust vs Fortran)
+
+| n | Rust before | Rust after | Fortran |
+|---|---|---|---|
+| 8 | 362 ns | 645 ns | 537 ns |
+| 64 | 33 us | 26 us | 41 us |
+| 256 | 6.7 ms | 1.5 ms | 3.7 ms |
+| 1024 | 696 ms | 92 ms | 150 ms |
+
+Small sizes regressed (fixed per-call overhead of the slice helpers); from
+n = 64 Rust is now faster than the Fortran reference.
