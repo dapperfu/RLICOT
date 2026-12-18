@@ -8,6 +8,7 @@ pub mod dger;
 pub mod dlarf;
 pub mod dlarfg;
 pub mod dnrm2;
+pub mod dorm2r;
 pub mod idamax;
 pub mod level1;
 pub mod level2;
