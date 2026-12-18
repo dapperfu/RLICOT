@@ -7,6 +7,7 @@ pub mod dgecon;
 pub mod dgetrf;
 pub mod dgetrs;
 pub mod dlacn2;
+pub mod dpotrf;
 pub mod level1;
 pub mod level2;
 pub mod level3;
