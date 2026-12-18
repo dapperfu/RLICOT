@@ -63,7 +63,7 @@ mod tests {
     #[test]
     fn chooses_scaling() {
         let mut a = mat![[4.0, 1.0], [0.5, 0.25]];
-        let e = dlaqge(a.as_mut(), &[0.25, 2.0], &[1.0, 2.0], 0.125, 0.5, 4.0);
+        let e = dlaqge(a.as_mut(), &[0.25, 2.0], &[1.0, 2.0], 0.05, 0.5, 4.0);
         assert_eq!(e, Equed::Row);
         assert_eq!(a, mat![[1.0, 0.25], [1.0, 0.5]]);
         let mut b = mat![[1.0]];
