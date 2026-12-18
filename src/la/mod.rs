@@ -7,6 +7,7 @@ pub mod dlaic1;
 pub mod dlanv2;
 pub mod dlarf;
 pub mod dlarfg;
+pub mod dlartg;
 pub mod dlasy2;
 pub mod dorghr;
 pub mod dorgqr;
