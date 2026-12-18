@@ -1,48 +1,58 @@
-//! DLANGE: norms of a general matrix.
+//! DLANGE: norm of a general matrix.
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
 use faer::MatRef;
 
-/// Norm selector of DLANGE.
+/// Matrix norm selector (Fortran NORM = 'M', '1'/'O', 'I', 'F'/'E').
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Norm {
-    /// Largest absolute entry ('M').
     Max,
-    /// Largest column sum ('1', 'O').
     One,
-    /// Largest row sum ('I').
     Inf,
-    /// Frobenius norm ('F', 'E').
     Frobenius,
 }
 
-/// DLANGE: the selected norm of `a`; 0 for an empty matrix.
-pub fn dlange(norm: Norm, a: MatRef<'_, f64>) -> f64 {
-    let (m, n) = (a.nrows(), a.ncols());
-    if m == 0 || n == 0 {
+/// Norm of the entries selected by `inc(i, j)`, with `diag1` replacing the
+/// diagonal by ones; shared by DLANGE and DLANTR.
+pub(crate) fn norm_of(norm: Norm, a: MatRef<'_, f64>, inc: impl Fn(usize, usize) -> bool, diag1: bool) -> f64 {
+    let (m, n) = a.shape();
+    if m.min(n) == 0 {
         return 0.0;
     }
+    let el = |i: usize, j: usize| {
+        if diag1 && i == j {
+            1.0
+        } else if inc(i, j) {
+            a[(i, j)].abs()
+        } else {
+            0.0
+        }
+    };
     match norm {
         Norm::Max => {
             let mut v: f64 = 0.0;
             for j in 0..n {
                 for i in 0..m {
-                    let t = a[(i, j)].abs();
-                    if v < t || t.is_nan() {
-                        v = t;
+                    let e = el(i, j);
+                    if v < e || e.is_nan() {
+                        v = e;
                     }
                 }
             }
             v
         }
-        Norm::One => (0..n)
-            .map(|j| (0..m).map(|i| a[(i, j)].abs()).sum::<f64>())
-            .fold(0.0, |v, s| if v < s || s.is_nan() { s } else { v }),
-        Norm::Inf => (0..m)
-            .map(|i| (0..n).map(|j| a[(i, j)].abs()).sum::<f64>())
-            .fold(0.0, |v, s| if v < s || s.is_nan() { s } else { v }),
-        Norm::Frobenius => a.norm_l2(),
+        Norm::One => (0..n).map(|j| (0..m).map(|i| el(i, j)).sum::<f64>()).fold(0.0, f64::max),
+        Norm::Inf => (0..m).map(|i| (0..n).map(|j| el(i, j)).sum::<f64>()).fold(0.0, f64::max),
+        Norm::Frobenius => {
+            let s = (0..n).flat_map(|j| (0..m).map(move |i| (i, j))).map(|(i, j)| el(i, j)).fold(0.0, f64::hypot);
+            s
+        }
     }
+}
+
+/// DLANGE: the `norm` of the general matrix `a` (0 for an empty matrix).
+pub fn dlange(norm: Norm, a: MatRef<'_, f64>) -> f64 {
+    norm_of(norm, a, |_, _| true, false)
 }
 
 #[cfg(test)]
