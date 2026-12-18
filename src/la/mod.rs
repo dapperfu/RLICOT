@@ -12,6 +12,7 @@ pub mod dlartg;
 pub mod dlasy2;
 pub mod dorghr;
 pub mod dorgqr;
+pub mod dtrexc;
 pub mod level1;
 pub mod level2;
 pub mod level3;
