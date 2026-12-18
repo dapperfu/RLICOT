@@ -23,7 +23,10 @@ mod tests {
         let mut x = col![1.0, 2.0];
         let mut y = col![3.0, 4.0];
         drot(x.as_mut(), y.as_mut(), 0.6, 0.8);
-        assert_eq!(x, col![0.6 + 2.4, 1.2 + 3.2]);
-        assert_eq!(y, col![1.8 - 0.8, 2.4 - 1.6]);
+        let exp = [3.0, 4.4, 1.0, 0.8];
+        let got = [x[0], x[1], y[0], y[1]];
+        for k in 0..4 {
+            assert!((got[k] - exp[k]).abs() < 1e-14);
+        }
     }
 }
