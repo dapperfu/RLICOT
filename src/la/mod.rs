@@ -11,6 +11,7 @@ pub mod dlamch;
 pub mod dlange;
 pub mod dlarfg;
 pub mod dlartg;
+pub mod dlatzm;
 pub mod drot;
 pub mod dtrcon;
 pub mod dtrsm;
