@@ -144,15 +144,25 @@ pub fn compare(case: &Case, n: usize, rust: &Problem, fortran: &Problem) -> Resu
         if r.shape() != f.shape() {
             return Err(format!("matrix {i}: shape {:?} vs {:?}", r.shape(), f.shape()));
         }
-        let diff = (r - f).norm_max();
-        let bound = if case.bitwise { 0.0 } else { tol(f.norm_max()) };
+        let mut diff = 0.0f64;
+        let mut scale = 0.0f64;
+        for j in 0..f.ncols() {
+            for i in 0..f.nrows() {
+                let (x, y) = (r[(i, j)], f[(i, j)]);
+                if y.is_finite() {
+                    scale = scale.max(y.abs());
+                }
+                diff = diff.max(entry_diff(x, y));
+            }
+        }
+        let bound = if case.bitwise { 0.0 } else { tol(scale) };
         if diff.is_nan() || diff > bound {
             return Err(format!("matrix {i}: max |rust - fortran| = {diff:e} > {bound:e}"));
         }
     }
     for (i, (r, f)) in rust.scalars.iter().zip(&fortran.scalars).enumerate() {
-        let bound = if case.bitwise { 0.0 } else { tol(f.abs()) };
-        if !((r - f).abs() <= bound) {
+        let bound = if case.bitwise { 0.0 } else { tol(if f.is_finite() { f.abs() } else { 0.0 }) };
+        if !(entry_diff(*r, *f) <= bound) {
             return Err(format!("scalar {i}: {r:e} vs {f:e} (bound {bound:e})"));
         }
     }
@@ -166,3 +176,16 @@ pub fn compare(case: &Case, n: usize, rust: &Problem, fortran: &Problem) -> Resu
 /// Reference: Req: SRS-VERIF-001, plans/20261218_172025_fortran-comparison-and-benchmark-harness.md
 #[unsafe(no_mangle)]
 pub extern "C" fn xerbla_(_srname: *const u8, _info: *const i32, _srname_len: usize) {}
+
+/// Purpose: Distance between two output entries that treats identical non-finite values as equal.
+/// Rationale: Over- or underflow that both implementations reproduce (inf, NaN) is agreement, not a mismatch.
+/// Reference: Req: SRS-VERIF-001, plans/20261218_172025_fortran-comparison-and-benchmark-harness.md
+fn entry_diff(x: f64, y: f64) -> f64 {
+    if x == y || (x.is_nan() && y.is_nan()) {
+        0.0
+    } else if x.is_finite() && y.is_finite() {
+        (x - y).abs()
+    } else {
+        f64::INFINITY
+    }
+}
