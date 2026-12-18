@@ -88,8 +88,8 @@ mod tests {
         let mut e = [0.0; 15];
         let mut j = Mat::<f64>::zeros(15, 3);
         md03bf(1, 15, 3, &x, &mut e, j.as_mut()).unwrap();
-        // i = 1: y1 - (1 + 1/(14 + 1)).
-        assert!((e[0] - (0.14 - 1.0 - 1.0 / 15.0)).abs() < 1e-15);
+        // i = 1: y1 - (1 + 1/(15 + 1)).
+        assert!((e[0] - (0.14 - 1.0 - 1.0 / 16.0)).abs() < 1e-15);
         assert_eq!(md03bf(2, 15, 3, &x, &mut e, j.as_mut()).unwrap(), Md03bfOut::Jacobian { nfevl: 0 });
         // Finite-difference check of the Jacobian.
         let h = 1e-7;
