@@ -49,6 +49,7 @@ pub mod dpttrs;
 pub mod drot;
 pub mod drotg;
 pub mod dsymv;
+pub mod dsyr2;
 pub mod dtrcon;
 pub mod dtrexc;
 pub mod dtrsm;
