@@ -9,6 +9,7 @@ pub mod dgeequ;
 pub mod dgehrd;
 pub mod dgelq2;
 pub mod dgelsy;
+pub mod dgeqp3;
 pub mod dgeqpf;
 pub mod dgeqr2;
 pub mod dgeqrf;
