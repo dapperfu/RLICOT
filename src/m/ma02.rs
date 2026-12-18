@@ -232,3 +232,37 @@ mod tests_ma02dd {
         assert!(ma02dd_pack(Uplo::Lower, a.as_ref(), &mut [0.0; 5]).is_err());
     }
 }
+
+/// MA02ED: complete symmetric `a` from its `uplo` triangle (SSS-MA02ED).
+pub fn ma02ed(uplo: Uplo, mut a: MatMut<'_, f64>) -> Result<()> {
+    let n = a.ncols();
+    if a.nrows() != n {
+        return Err(Error::IllegalArgument("A"));
+    }
+    for j in 1..n {
+        for i in 0..j {
+            match uplo {
+                Uplo::Lower => a[(i, j)] = a[(j, i)],
+                Uplo::Upper => a[(j, i)] = a[(i, j)],
+            }
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests_ma02ed {
+    use super::*;
+    use faer::Mat;
+
+    #[test]
+    fn symmetrize() {
+        let a = Mat::from_fn(3, 3, |i, j| (10 * i + j) as f64);
+        let mut b = a.clone();
+        ma02ed(Uplo::Lower, b.as_mut()).unwrap();
+        assert_eq!(b, Mat::from_fn(3, 3, |i, j| a[(i.max(j), i.min(j))]));
+        let mut b = a.clone();
+        ma02ed(Uplo::Upper, b.as_mut()).unwrap();
+        assert_eq!(b, Mat::from_fn(3, 3, |i, j| a[(i.min(j), i.max(j))]));
+    }
+}
