@@ -64,14 +64,14 @@ pub fn sb08hd(
     }
     let drnorm = dlange(Norm::One, dr.as_ref());
     let (ipiv, info) = dgetrf(dr.as_mut());
-    if info != 0 {
+    if info.is_some() {
         return Err(Error::Computation { info: 1, reason: "the matrix DR is singular" });
     }
     right_solve(dr.as_ref(), &ipiv, b.as_mut())?;
     dgemm(Trans::No, Trans::No, -1.0, b.as_ref(), cr, 1.0, a.as_mut());
     right_solve(dr.as_ref(), &ipiv, d.as_mut())?;
     dgemm(Trans::No, Trans::No, -1.0, d.as_ref(), cr, 1.0, c.as_mut());
-    let rcond = dgecon(dr.as_ref(), drnorm);
+    let rcond = dgecon(Norm::One, dr.as_ref(), drnorm);
     Ok((rcond, rcond <= dlamch(Mach::Eps)))
 }
 
