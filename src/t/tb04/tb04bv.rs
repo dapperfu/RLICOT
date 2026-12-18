@@ -70,7 +70,7 @@ pub fn tb04bv(
     if p.min(m) == 0 {
         return Ok(());
     }
-    let eps = f64::EPSILON;
+    let eps = crate::la::aux::EPS;
     let ascend = order == PolyOrder::Increasing;
     for j in 0..m {
         for i in 0..p {
