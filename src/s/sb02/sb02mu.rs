@@ -4,6 +4,7 @@
 use crate::error::{Error, Result};
 use crate::la::aux::EPS;
 use crate::la::dgecon::dgecon;
+use crate::la::dlange::Norm;
 use crate::la::dgetrf::dgetrf;
 use crate::la::dgetri::dgetri;
 use crate::la::dgetrs::dgetrs;
@@ -74,7 +75,7 @@ pub fn sb02mu(
     if let Some(i) = info {
         return Err(Error::Computation { info: i as i32, reason: "A is singular" });
     }
-    let rcond = dgecon(a.as_ref(), anorm);
+    let rcond = dgecon(Norm::One, a.as_ref(), anorm);
     if rcond < EPS {
         return Err(Error::Computation { info: n as i32 + 1, reason: "A is numerically singular" });
     }
