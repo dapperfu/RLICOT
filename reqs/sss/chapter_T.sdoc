@@ -1,0 +1,1250 @@
+[DOCUMENT]
+TITLE: SLICOT Chapter T: Transformation Routines - Rust Port
+
+[REQUIREMENT]
+UID: SSS-TB01ID
+STATUS: Draft
+TITLE: Port TB01ID
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB01ID (slicot/src/TB01ID.f) that satisfies the following purpose::
+
+    To reduce the 1-norm of a system matrix
+
+            S =  ( A  B )
+                 ( C  0 )
+
+    corresponding to the triple (A,B,C), by balancing. This involves
+    a diagonal similarity transformation inv(D)*A*D applied
+    iteratively to A to make the rows and columns of
+                          -1
+                 diag(D,I)  * S * diag(D,I)
+
+    as close in norm as possible.
+
+    The balancing can be performed optionally on the following
+    particular system matrices
+
+             S = A,    S = ( A  B )    or    S = ( A )
+                                                 ( C )
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB01KD
+STATUS: Draft
+TITLE: Port TB01KD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB01KD (slicot/src/TB01KD.f) that satisfies the following purpose::
+
+    To compute an additive spectral decomposition of the transfer-
+    function matrix of the system (A,B,C) by reducing the system
+    state-matrix A to a block-diagonal form.
+    The system matrices are transformed as
+    A <-- inv(U)*A*U, B <--inv(U)*B and C <-- C*U.
+    The leading diagonal block of the resulting A has eigenvalues
+    in a suitably defined domain of interest.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB01LD
+STATUS: Draft
+TITLE: Port TB01LD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB01LD (slicot/src/TB01LD.f) that satisfies the following purpose::
+
+    To reduce the system state matrix A to an ordered upper real
+    Schur form by using an orthogonal similarity transformation
+    A <-- U'*A*U and to apply the transformation to the matrices
+    B and C: B <-- U'*B and C <-- C*U.
+    The leading block of the resulting A has eigenvalues in a
+    suitably defined domain of interest.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB01MD
+STATUS: Draft
+TITLE: Port TB01MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB01MD (slicot/src/TB01MD.f) that satisfies the following purpose::
+
+    To reduce the pair (B,A) to upper or lower controller Hessenberg
+    form using (and optionally accumulating) unitary state-space
+    transformations.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB01ND
+STATUS: Draft
+TITLE: Port TB01ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB01ND (slicot/src/TB01ND.f) that satisfies the following purpose::
+
+    To reduce the pair (A,C) to lower or upper observer Hessenberg
+    form using (and optionally accumulating) unitary state-space
+    transformations.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB01PD
+STATUS: Draft
+TITLE: Port TB01PD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB01PD (slicot/src/TB01PD.f) that satisfies the following purpose::
+
+    To find a reduced (controllable, observable, or minimal) state-
+    space representation (Ar,Br,Cr) for any original state-space
+    representation (A,B,C). The matrix Ar is in upper block
+    Hessenberg form.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB01TD
+STATUS: Draft
+TITLE: Port TB01TD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB01TD (slicot/src/TB01TD.f) that satisfies the following purpose::
+
+    To reduce a given state-space representation (A,B,C,D) to
+    balanced form by means of state permutations and state, input and
+    output scalings.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB01TY
+STATUS: Draft
+TITLE: Port TB01TY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB01TY (slicot/src/TB01TY.f) that satisfies the following purpose::
+
+    See source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB01UD
+STATUS: Draft
+TITLE: Port TB01UD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB01UD (slicot/src/TB01UD.f) that satisfies the following purpose::
+
+    To find a controllable realization for the linear time-invariant
+    multi-input system
+
+            dX/dt = A * X + B * U,
+               Y  = C * X,
+
+    where A, B, and C are N-by-N, N-by-M, and P-by-N matrices,
+    respectively, and A and B are reduced by this routine to
+    orthogonal canonical form using (and optionally accumulating)
+    orthogonal similarity transformations, which are also applied
+    to C.  Specifically, the system (A, B, C) is reduced to the
+    triplet (Ac, Bc, Cc), where Ac = Z' * A * Z, Bc = Z' * B,
+    Cc = C * Z,  with
+
+            [ Acont     *    ]         [ Bcont ]
+       Ac = [                ],   Bc = [       ],
+            [   0    Auncont ]         [   0   ]
+
+       and
+
+               [ A11 A12  . . .  A1,p-1 A1p ]         [ B1 ]
+               [ A21 A22  . . .  A2,p-1 A2p ]         [ 0  ]
+               [  0  A32  . . .  A3,p-1 A3p ]         [ 0  ]
+       Acont = [  .   .   . . .    .     .  ],   Bc = [ .  ],
+               [  .   .     . .    .     .  ]         [ .  ]
+               [  .   .       .    .     .  ]         [ .  ]
+               [  0   0   . . .  Ap,p-1 App ]         [ 0  ]
+
+    where the blocks  B1, A21, ..., Ap,p-1  have full row ranks and
+    p is the controllability index of the pair.  The size of the
+    block  Auncont is equal to the dimension of the uncontrollable
+    subspace of the pair (A, B).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB01VD
+STATUS: Draft
+TITLE: Port TB01VD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB01VD (slicot/src/TB01VD.f) that satisfies the following purpose::
+
+    To convert the linear discrete-time system given as (A, B, C, D),
+    with initial state x0, into the output normal form [1], with
+    parameter vector THETA. The matrix A is assumed to be stable.
+    The matrices A, B, C, D and the vector x0 are converted, so that
+    on exit they correspond to the system defined by THETA.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB01VY
+STATUS: Draft
+TITLE: Port TB01VY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB01VY (slicot/src/TB01VY.f) that satisfies the following purpose::
+
+    To convert the linear discrete-time system given as its output
+    normal form [1], with parameter vector THETA, into the state-space
+    representation (A, B, C, D), with the initial state x0.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB01WD
+STATUS: Draft
+TITLE: Port TB01WD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB01WD (slicot/src/TB01WD.f) that satisfies the following purpose::
+
+    To reduce the system state matrix A to an upper real Schur form
+    by using an orthogonal similarity transformation A <-- U'*A*U and
+    to apply the transformation to the matrices B and C: B <-- U'*B
+    and C <-- C*U.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB01XD
+STATUS: Draft
+TITLE: Port TB01XD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB01XD (slicot/src/TB01XD.f) that satisfies the following purpose::
+
+    To apply a special transformation to a system given as a triple
+    (A,B,C),
+
+       A <-- P * A' * P,  B <-- P * C',  C <-- B' * P,
+
+    where P is a matrix with 1 on the secondary diagonal, and with 0
+    in the other entries. Matrix A can be specified as a band matrix.
+    Optionally, matrix D of the system can be transposed. This
+    transformation is actually a special similarity transformation of
+    the dual system.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB01YD
+STATUS: Draft
+TITLE: Port TB01YD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB01YD (slicot/src/TB01YD.f) that satisfies the following purpose::
+
+    To apply a special similarity transformation to a system given as
+    a triple (A,B,C),
+
+       A <-- P * A * P,  B <-- P * B,  C <-- C * P,
+
+    where P is a matrix with 1 on the secondary diagonal, and with 0
+    in the other entries.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB01ZD
+STATUS: Draft
+TITLE: Port TB01ZD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB01ZD (slicot/src/TB01ZD.f) that satisfies the following purpose::
+
+    To find a controllable realization for the linear time-invariant
+    single-input system
+
+            dX/dt = A * X + B * U,
+               Y  = C * X,
+
+    where A is an N-by-N matrix, B is an N element vector, C is an
+    P-by-N matrix, and A and B are reduced by this routine to
+    orthogonal canonical form using (and optionally accumulating)
+    orthogonal similarity transformations, which are also applied
+    to C.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB03AD
+STATUS: Draft
+TITLE: Port TB03AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB03AD (slicot/src/TB03AD.f) that satisfies the following purpose::
+
+    To find a relatively prime left polynomial matrix representation
+    inv(P(s))*Q(s) or right polynomial matrix representation
+    Q(s)*inv(P(s)) with the same transfer matrix T(s) as that of a
+    given state-space representation, i.e.
+
+       inv(P(s))*Q(s) = Q(s)*inv(P(s)) = T(s) = C*inv(s*I-A)*B + D.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB03AY
+STATUS: Draft
+TITLE: Port TB03AY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB03AY (slicot/src/TB03AY.f) that satisfies the following purpose::
+
+    To calculate the (PWORK-by-NR) polynomial matrix V(s) one
+    (PWORK-by-NBLK(L-1)) block V:L-1(s) at a time, in reverse order
+    (L = INDBLK,...,1).  At each stage, the (NBLK(L)-by-NBLK(L)) poly-
+    nomial matrix W(s) = V2(s) * A2 is formed, where V2(s) is that
+    part of V(s) already computed and A2 is the subdiagonal (incl.)
+    part of the L-th column block of A; W(s) is temporarily stored in
+    the top left part of P(s), as is subsequently the further matrix
+    Wbar(s) = s * V:L(s) - W(s).  Then, except for the final stage
+    L = 1 (when the next step is to calculate P(s) itself, not here),
+    the top left part of V:L-1(s) is given by Wbar(s) * inv(R), where
+    R is the upper triangular part of the L-th superdiagonal block of
+    A.  Finally, note that the coefficient matrices W(.,.,K) can only
+    be non-zero for K = L + 1,...,INPLUS, with each of these matrices
+    having only its first NBLK(L-1) rows non-trivial.  Similarly,
+    Wbar(.,.,K) (and so clearly V:L-1(.,.,K) ) can only be non-zero
+    for K = L,...,INPLUS, with each of these having only its first
+    NBLK(K-1) rows non-trivial except for K = L, which has NBLK(L)
+    such rows.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB04AD
+STATUS: Draft
+TITLE: Port TB04AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB04AD (slicot/src/TB04AD.f) that satisfies the following purpose::
+
+    To find the transfer matrix T(s) of a given state-space
+    representation (A,B,C,D). T(s) is expressed as either row or
+    column polynomial vectors over monic least common denominator
+    polynomials.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB04AY
+STATUS: Draft
+TITLE: Port TB04AY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB04AY (slicot/src/TB04AY.f) that satisfies the following purpose::
+
+    See source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB04BD
+STATUS: Draft
+TITLE: Port TB04BD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB04BD (slicot/src/TB04BD.f) that satisfies the following purpose::
+
+    To compute the transfer function matrix G of a state-space
+    representation (A,B,C,D) of a linear time-invariant multivariable
+    system, using the pole-zeros method. Each element of the transfer
+    function matrix is returned in a cancelled, minimal form, with
+    numerator and denominator polynomials stored either in increasing
+    or decreasing order of the powers of the indeterminate.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB04BV
+STATUS: Draft
+TITLE: Port TB04BV
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB04BV (slicot/src/TB04BV.f) that satisfies the following purpose::
+
+    To separate the strictly proper part G0 from the constant part D
+    of an P-by-M proper transfer function matrix G.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB04BW
+STATUS: Draft
+TITLE: Port TB04BW
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB04BW (slicot/src/TB04BW.f) that satisfies the following purpose::
+
+    To compute the sum of an P-by-M rational matrix G and a real
+    P-by-M matrix D.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB04BX
+STATUS: Draft
+TITLE: Port TB04BX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB04BX (slicot/src/TB04BX.f) that satisfies the following purpose::
+
+    To compute the gain of a single-input single-output linear system,
+    given its state-space representation (A,b,c,d), and its poles and
+    zeros. The matrix A is assumed to be in an upper Hessenberg form.
+    The gain is computed using the formula
+
+                         -1         IP              IZ
+       g = (c*( S0*I - A ) *b + d)*Prod( S0 - Pi )/Prod( S0 - Zi ) ,
+                                    i=1             i=1            (1)
+
+    where Pi, i = 1 : IP, and Zj, j = 1 : IZ, are the poles and zeros,
+    respectively, and S0 is a real scalar different from all poles and
+    zeros.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB04CD
+STATUS: Draft
+TITLE: Port TB04CD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB04CD (slicot/src/TB04CD.f) that satisfies the following purpose::
+
+    To compute the transfer function matrix G of a state-space
+    representation (A,B,C,D) of a linear time-invariant multivariable
+    system, using the pole-zeros method. The transfer function matrix
+    is returned in a minimal pole-zero-gain form.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TB05AD
+STATUS: Draft
+TITLE: Port TB05AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TB05AD (slicot/src/TB05AD.f) that satisfies the following purpose::
+
+    To find the complex frequency response matrix (transfer matrix)
+    G(freq) of the state-space representation (A,B,C) given by
+                                  -1
+       G(freq) = C * ((freq*I - A)  ) * B
+
+    where A, B and C are real N-by-N, N-by-M and P-by-N matrices
+    respectively and freq is a complex scalar.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TC01OD
+STATUS: Draft
+TITLE: Port TC01OD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TC01OD (slicot/src/TC01OD.f) that satisfies the following purpose::
+
+    To find the dual right (left) polynomial matrix representation of
+    a given left (right) polynomial matrix representation, where the
+    right and left polynomial matrix representations are of the form
+    Q(s)*inv(P(s)) and inv(P(s))*Q(s) respectively.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TC04AD
+STATUS: Draft
+TITLE: Port TC04AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TC04AD (slicot/src/TC04AD.f) that satisfies the following purpose::
+
+    To find a state-space representation (A,B,C,D) with the same
+    transfer matrix T(s) as that of a given left or right polynomial
+    matrix representation, i.e.
+
+       C*inv(sI-A)*B + D = T(s) = inv(P(s))*Q(s) = Q(s)*inv(P(s)).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TC05AD
+STATUS: Draft
+TITLE: Port TC05AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TC05AD (slicot/src/TC05AD.f) that satisfies the following purpose::
+
+    To evaluate the transfer matrix T(s) of a left polynomial matrix
+    representation [T(s) = inv(P(s))*Q(s)] or a right polynomial
+    matrix representation [T(s) = Q(s)*inv(P(s))] at any specified
+    complex frequency s = SVAL.
+
+    This routine will calculate the standard frequency response
+    matrix at frequency omega if SVAL is supplied as (0.0,omega).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TD03AD
+STATUS: Draft
+TITLE: Port TD03AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TD03AD (slicot/src/TD03AD.f) that satisfies the following purpose::
+
+    To find a relatively prime left or right polynomial matrix
+    representation for a proper transfer matrix T(s) given as either
+    row or column polynomial vectors over common denominator
+    polynomials, possibly with uncancelled common terms.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TD03AY
+STATUS: Draft
+TITLE: Port TD03AY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TD03AY (slicot/src/TD03AY.f) that satisfies the following purpose::
+
+    See source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TD04AD
+STATUS: Draft
+TITLE: Port TD04AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TD04AD (slicot/src/TD04AD.f) that satisfies the following purpose::
+
+    To find a minimal state-space representation (A,B,C,D) for a
+    proper transfer matrix T(s) given as either row or column
+    polynomial vectors over denominator polynomials, possibly with
+    uncancelled common terms.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TD05AD
+STATUS: Draft
+TITLE: Port TD05AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TD05AD (slicot/src/TD05AD.f) that satisfies the following purpose::
+
+    Given a complex valued rational function of frequency (transfer
+    function) G(jW) this routine will calculate its complex value or
+    its magnitude and phase for a specified frequency value.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TF01MD
+STATUS: Draft
+TITLE: Port TF01MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TF01MD (slicot/src/TF01MD.f) that satisfies the following purpose::
+
+    To compute the output sequence of a linear time-invariant
+    open-loop system given by its discrete-time state-space model
+    (A,B,C,D), where A is an N-by-N general matrix.
+
+    The initial state vector x(1) must be supplied by the user.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TF01MX
+STATUS: Draft
+TITLE: Port TF01MX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TF01MX (slicot/src/TF01MX.f) that satisfies the following purpose::
+
+    To compute the output sequence of a linear time-invariant
+    open-loop system given by its discrete-time state-space model
+    with an (N+P)-by-(N+M) general system matrix S,
+
+           ( A  B )
+       S = (      ) .
+           ( C  D )
+
+    The initial state vector x(1) must be supplied by the user.
+
+    The input and output trajectories are stored as in the SLICOT
+    Library routine TF01MY.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TF01MY
+STATUS: Draft
+TITLE: Port TF01MY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TF01MY (slicot/src/TF01MY.f) that satisfies the following purpose::
+
+    To compute the output sequence of a linear time-invariant
+    open-loop system given by its discrete-time state-space model
+    (A,B,C,D), where A is an N-by-N general matrix.
+
+    The initial state vector x(1) must be supplied by the user.
+
+    This routine differs from SLICOT Library routine TF01MD in the
+    way the input and output trajectories are stored.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TF01ND
+STATUS: Draft
+TITLE: Port TF01ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TF01ND (slicot/src/TF01ND.f) that satisfies the following purpose::
+
+    To compute the output sequence of a linear time-invariant
+    open-loop system given by its discrete-time state-space model
+    (A,B,C,D), where A is an N-by-N upper or lower Hessenberg matrix.
+
+    The initial state vector x(1) must be supplied by the user.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TF01OD
+STATUS: Draft
+TITLE: Port TF01OD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TF01OD (slicot/src/TF01OD.f) that satisfies the following purpose::
+
+    To construct the block Hankel expansion T of a multivariable
+    parameter sequence M(1),...,M(NR+NC-1), where each parameter M(k)
+    is an NH1-by-NH2 block matrix and k = 1,2,...,(NR+NC-1).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TF01PD
+STATUS: Draft
+TITLE: Port TF01PD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TF01PD (slicot/src/TF01PD.f) that satisfies the following purpose::
+
+    To construct the block Toeplitz expansion T of a multivariable
+    parameter sequence M(1),...,M(NR+NC-1), where each parameter M(k)
+    is an NH1-by-NH2 block matrix and k = 1,2,...,(NR+NC-1).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TF01QD
+STATUS: Draft
+TITLE: Port TF01QD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TF01QD (slicot/src/TF01QD.f) that satisfies the following purpose::
+
+    To compute N Markov parameters M(1), M(2),..., M(N) from a
+    multivariable system whose transfer function matrix G(z) is given.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TF01RD
+STATUS: Draft
+TITLE: Port TF01RD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TF01RD (slicot/src/TF01RD.f) that satisfies the following purpose::
+
+    To compute N Markov parameters M(1), M(2),..., M(N) from the
+    parameters (A,B,C) of a linear time-invariant system, where each
+    M(k) is an NC-by-NB matrix and k = 1,2,...,N.
+
+    All matrices are treated as dense, and hence TF01RD is not
+    intended for large sparse problems.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TG01AD
+STATUS: Draft
+TITLE: Port TG01AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TG01AD (slicot/src/TG01AD.f) that satisfies the following purpose::
+
+    To balance the matrices of the system pencil
+
+            S =  ( A  B ) - lambda ( E  0 ) :=  Q - lambda Z,
+                 ( C  0 )          ( 0  0 )
+
+    corresponding to the descriptor triple (A-lambda E,B,C),
+    by balancing. This involves diagonal similarity transformations
+    (Dl*A*Dr - lambda Dl*E*Dr, Dl*B, C*Dr) applied to the system
+    (A-lambda E,B,C) to make the rows and columns of system pencil
+    matrices
+
+                 diag(Dl,I) * S * diag(Dr,I)
+
+    as close in norm as possible. Balancing may reduce the 1-norms
+    of the matrices of the system pencil S.
+
+    The balancing can be performed optionally on the following
+    particular system pencils
+
+             S = A-lambda E,
+
+             S = ( A-lambda E  B ),    or
+
+             S = ( A-lambda E ).
+                 (     C      )
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TG01BD
+STATUS: Draft
+TITLE: Port TG01BD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TG01BD (slicot/src/TG01BD.f) that satisfies the following purpose::
+
+    To reduce the matrices A and E of the system pencil
+
+            S =  ( A  B ) - lambda ( E  0 ) ,
+                 ( C  0 )          ( 0  0 )
+
+    corresponding to the descriptor triple (A-lambda E,B,C),
+    to generalized upper Hessenberg form using orthogonal
+    transformations,
+
+         Q' * A * Z = H,   Q' * E * Z = T,
+
+    where H is upper Hessenberg, T is upper triangular, Q and Z
+    are orthogonal, and ' means transpose. The corresponding
+    transformations, written compactly as diag(Q',I) * S * diag(Z,I),
+    are also applied to B and C, getting Q' * B and C * Z.
+
+    The orthogonal matrices Q and Z are determined as products of
+    Givens rotations. They may either be formed explicitly, or they
+    may be postmultiplied into input matrices Q1 and Z1, so that
+
+         Q1 * A * Z1' = (Q1*Q) * H * (Z1*Z)'
+         Q1 * E * Z1' = (Q1*Q) * T * (Z1*Z)'.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TG01CD
+STATUS: Draft
+TITLE: Port TG01CD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TG01CD (slicot/src/TG01CD.f) that satisfies the following purpose::
+
+    To reduce the descriptor system pair (A-lambda E,B) to the
+    QR-coordinate form by computing an orthogonal transformation
+    matrix Q such that the transformed descriptor system pair
+    (Q'*A-lambda Q'*E, Q'*B) has the descriptor matrix Q'*E
+    in an upper trapezoidal form.
+    The left orthogonal transformations performed to reduce E
+    can be optionally accumulated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TG01DD
+STATUS: Draft
+TITLE: Port TG01DD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TG01DD (slicot/src/TG01DD.f) that satisfies the following purpose::
+
+    To reduce the descriptor system pair (C,A-lambda E) to the
+    RQ-coordinate form by computing an orthogonal transformation
+    matrix Z such that the transformed descriptor system pair
+    (C*Z,A*Z-lambda E*Z) has the descriptor matrix E*Z in an upper
+    trapezoidal form.
+    The right orthogonal transformations performed to reduce E can
+    be optionally accumulated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TG01ED
+STATUS: Draft
+TITLE: Port TG01ED
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TG01ED (slicot/src/TG01ED.f) that satisfies the following purpose::
+
+    To compute for the descriptor system (A-lambda E,B,C)
+    the orthogonal transformation matrices Q and Z such that the
+    transformed system (Q'*A*Z-lambda Q'*E*Z, Q'*B, C*Z) is in an
+    SVD (singular value decomposition) coordinate form with
+    the system matrices  Q'*A*Z and Q'*E*Z in the form
+
+                 ( A11  A12 )             ( Er  0 )
+        Q'*A*Z = (          ) ,  Q'*E*Z = (       ) ,
+                 ( A21  A22 )             (  0  0 )
+
+    where Er is an invertible diagonal matrix having on the diagonal
+    the decreasingly ordered nonzero singular values of E.
+    Optionally, the A22 matrix can be further reduced to the
+    SVD form
+
+                 ( Ar  0 )
+           A22 = (       ) ,
+                 (  0  0 )
+
+    where Ar is an invertible diagonal matrix having on the diagonal
+    the decreasingly ordered nonzero singular values of A22.
+    The left and/or right orthogonal transformations performed
+    to reduce E and A22 are accumulated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TG01FD
+STATUS: Draft
+TITLE: Port TG01FD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TG01FD (slicot/src/TG01FD.f) that satisfies the following purpose::
+
+    To compute for the descriptor system (A-lambda E,B,C)
+    the orthogonal transformation matrices Q and Z such that the
+    transformed system (Q'*A*Z-lambda Q'*E*Z, Q'*B, C*Z) is
+    in a SVD-like coordinate form with
+
+                 ( A11  A12 )             ( Er  0 )
+        Q'*A*Z = (          ) ,  Q'*E*Z = (       ) ,
+                 ( A21  A22 )             (  0  0 )
+
+    where Er is an upper triangular invertible matrix.
+    Optionally, the A22 matrix can be further reduced to the form
+
+                 ( Ar  X )
+           A22 = (       ) ,
+                 (  0  0 )
+
+    with Ar an upper triangular invertible matrix, and X either a full
+    or a zero matrix.
+    The left and/or right orthogonal transformations performed
+    to reduce E and A22 can be optionally accumulated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TG01HD
+STATUS: Draft
+TITLE: Port TG01HD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TG01HD (slicot/src/TG01HD.f) that satisfies the following purpose::
+
+    To compute orthogonal transformation matrices Q and Z which
+    reduce the N-th order descriptor system (A-lambda*E,B,C)
+    to the form
+
+               ( Ac  *  )             ( Ec  *  )           ( Bc )
+      Q'*A*Z = (        ) ,  Q'*E*Z = (        ) ,  Q'*B = (    ) ,
+               ( 0  Anc )             ( 0  Enc )           ( 0  )
+
+         C*Z = ( Cc Cnc ) ,
+
+    where the NCONT-th order descriptor system (Ac-lambda*Ec,Bc,Cc)
+    is a finite and/or infinite controllable. The pencil
+    Anc - lambda*Enc is regular of order N-NCONT and contains the
+    uncontrollable finite and/or infinite eigenvalues of the pencil
+    A-lambda*E.
+
+    For JOBCON = 'C' or 'I', the pencil ( Bc Ec-lambda*Ac ) has full
+    row rank NCONT for all finite lambda and is in a staircase form
+    with
+                    _      _          _        _
+                  ( E1,0   E1,1  ...  E1,k-1   E1,k  )
+                  (        _          _        _     )
+      ( Bc Ec ) = (  0     E2,1  ...  E2,k-1   E2,k  ) ,  (1)
+                  (              ...  _        _     )
+                  (  0       0   ...  Ek,k-1   Ek,k  )
+
+                    _          _        _
+                  ( A1,1  ...  A1,k-1   A1,k  )
+                  (            _        _     )
+        Ac      = (   0   ...  A2,k-1   A2,k  ) ,         (2)
+                  (       ...           _     )
+                  (   0   ...    0      Ak,k  )
+          _
+    where Ei,i-1 is an rtau(i)-by-rtau(i-1) full row rank matrix
+                           _
+    (with rtau(0) = M) and Ai,i is an rtau(i)-by-rtau(i)
+    upper triangular matrix.
+
+    For JOBCON = 'F', the pencil ( Bc Ac-lambda*Ec ) has full
+    row rank NCONT for all finite lambda and is in a staircase form
+    with
+                    _     _          _        _
+                  ( A1,0  A1,1  ...  A1,k-1   A1,k  )
+                  (       _          _        _     )
+      ( Bc Ac ) = (  0    A2,1  ...  A2,k-1   A2,k  ) ,   (3)
+                  (             ...  _        _     )
+                  (  0      0   ...  Ak,k-1   Ak,k  )
+
+                    _          _        _
+                  ( E1,1  ...  E1,k-1   E1,k  )
+                  (            _        _     )
+        Ec      = (   0   ...  E2,k-1   E2,k  ) ,         (4)
+                  (       ...           _     )
+                  (   0   ...    0      Ek,k  )
+          _
+    where Ai,i-1 is an rtau(i)-by-rtau(i-1) full row rank matrix
+                           _
+    (with rtau(0) = M) and Ei,i is an rtau(i)-by-rtau(i)
+    upper triangular matrix.
+
+    For JOBCON = 'C', the (N-NCONT)-by-(N-NCONT) regular pencil
+    Anc - lambda*Enc has the form
+
+                        ( Ainc - lambda*Einc         *          )
+     Anc - lambda*Enc = (                                       ) ,
+                        (        0           Afnc - lambda*Efnc )
+
+    where:
+      1) the NIUCON-by-NIUCON regular pencil Ainc - lambda*Einc,
+         with Ainc upper triangular and nonsingular, contains the
+         uncontrollable infinite eigenvalues of A - lambda*E;
+      2) the (N-NCONT-NIUCON)-by-(N-NCONT-NIUCON) regular pencil
+         Afnc - lambda*Efnc, with Efnc upper triangular and
+         nonsingular, contains the uncontrollable finite
+         eigenvalues of A - lambda*E.
+
+    Note: The significance of the two diagonal blocks can be
+          interchanged by calling the routine with the
+          arguments A and E interchanged. In this case,
+          Ainc - lambda*Einc contains the uncontrollable zero
+          eigenvalues of A - lambda*E, while Afnc - lambda*Efnc
+          contains the uncontrollable nonzero finite and infinite
+          eigenvalues of A - lambda*E.
+
+    For JOBCON = 'F', the pencil Anc - lambda*Enc has the form
+
+       Anc - lambda*Enc = Afnc - lambda*Efnc ,
+
+    where the regular pencil Afnc - lambda*Efnc, with Efnc
+    upper triangular and nonsingular, contains the uncontrollable
+    finite eigenvalues of A - lambda*E.
+
+    For JOBCON = 'I', the pencil Anc - lambda*Enc has the form
+
+       Anc - lambda*Enc = Ainc - lambda*Einc ,
+
+    where the regular pencil Ainc - lambda*Einc, with Ainc
+    upper triangular and nonsingular, contains the uncontrollable
+    nonzero finite and infinite eigenvalues of A - lambda*E.
+
+    The left and/or right orthogonal transformations Q and Z
+    performed to reduce the system matrices can be optionally
+    accumulated.
+
+    The reduced order descriptor system (Ac-lambda*Ec,Bc,Cc) has
+    the same transfer-function matrix as the original system
+    (A-lambda*E,B,C).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TG01HX
+STATUS: Draft
+TITLE: Port TG01HX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TG01HX (slicot/src/TG01HX.f) that satisfies the following purpose::
+
+    Given the descriptor system (A-lambda*E,B,C) with the system
+    matrices A, E and B of the form
+
+           ( A1 X1 )        ( E1 Y1 )        ( B1 )
+       A = (       ) ,  E = (       ) ,  B = (    ) ,
+           ( 0  X2 )        ( 0  Y2 )        ( 0  )
+
+    where
+         - B is an L-by-M matrix, with B1 an N1-by-M  submatrix
+         - A is an L-by-N matrix, with A1 an N1-by-N1 submatrix
+         - E is an L-by-N matrix, with E1 an N1-by-N1 submatrix
+             with LBE nonzero sub-diagonals,
+    this routine reduces the pair (A1-lambda*E1,B1) to the form
+
+    Qc'*[A1-lambda*E1 B1]*diag(Zc,I) =
+
+                             ( Bc Ac-lambda*Ec      *         )
+                             (                                ) ,
+                             ( 0     0         Anc-lambda*Enc )
+
+    where:
+    1) the pencil ( Bc Ac-lambda*Ec ) has full row rank NR for
+       all finite lambda and is in a staircase form with
+                          _      _          _        _
+                        ( A1,0   A1,1  ...  A1,k-1   A1,k  )
+                        (        _          _        _     )
+            ( Bc Ac ) = (  0     A2,1  ...  A2,k-1   A2,k  ) ,  (1)
+                        (              ...  _        _     )
+                        (  0       0   ...  Ak,k-1   Ak,k  )
+
+                          _          _        _
+                        ( E1,1  ...  E1,k-1   E1,k  )
+                        (            _        _     )
+              Ec      = (   0   ...  E2,k-1   E2,k  ) ,         (2)
+                        (       ...           _     )
+                        (   0   ...    0      Ek,k  )
+              _
+        where Ai,i-1 is an rtau(i)-by-rtau(i-1) full row rank
+                                      _
+        matrix (with rtau(0) = M) and Ei,i is an rtau(i)-by-rtau(i)
+        upper triangular matrix.
+
+     2) the pencil Anc-lambda*Enc is regular of order N1-NR with Enc
+        upper triangular; this pencil contains the uncontrollable
+        finite eigenvalues of the pencil (A1-lambda*E1).
+
+    The transformations are applied to the whole matrices A, E, B
+    and C. The left and/or right orthogonal transformations Qc and Zc
+    performed to reduce the pencil S(lambda) can be optionally
+    accumulated in the matrices Q and Z, respectivelly.
+
+    The reduced order descriptor system (Ac-lambda*Ec,Bc,Cc) has no
+    uncontrollable finite eigenvalues and has the same
+    transfer-function matrix as the original system (A-lambda*E,B,C).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TG01ID
+STATUS: Draft
+TITLE: Port TG01ID
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TG01ID (slicot/src/TG01ID.f) that satisfies the following purpose::
+
+    To compute orthogonal transformation matrices Q and Z which
+    reduce the N-th order descriptor system (A-lambda*E,B,C)
+    to the form
+
+               ( Ano  * )             ( Eno  * )           ( Bno )
+      Q'*A*Z = (        ) ,  Q'*E*Z = (        ) ,  Q'*B = (     ) ,
+               ( 0   Ao )             ( 0   Eo )           ( Bo  )
+
+         C*Z = ( 0   Co ) ,
+
+    where the NOBSV-th order descriptor system (Ao-lambda*Eo,Bo,Co)
+    is a finite and/or infinite observable. The pencil
+    Ano - lambda*Eno is regular of order N-NOBSV and contains the
+    unobservable finite and/or infinite eigenvalues of the pencil
+    A-lambda*E.
+
+    For JOBOBS = 'O' or 'I', the pencil ( Eo-lambda*Ao ) has full
+                                        (      Co      )
+    column rank NOBSV for all finite lambda and is in a staircase form
+    with
+                    _      _            _      _
+                  ( Ek,k   Ek,k-1   ... Ek,2   Ek,1   )
+                  ( _      _            _      _      )
+      ( Eo ) =    ( Ek-1,k Ek-1,k-1 ... Ek-1,2 Ek-1,1 ) ,  (1)
+      ( Co )      (     ...         ... _      _      )
+                  (  0       0      ... E1,2   E1,1   )
+                  (                            _      )
+                  (  0       0      ... 0      E0,1   )
+                    _          _      _
+                  ( Ak,k  ...  Ak,2   Ak,1 )
+                  (       ...  _      _    )
+        Ao      = (   0   ...  A2,2   A2,1 ) ,             (2)
+                  (                   _    )
+                  (   0   ...    0    A1,1 )
+          _
+    where Ei-1,i is a CTAU(i-1)-by-CTAU(i) full column rank matrix
+                           _
+    (with CTAU(0) = P) and Ai,i is a CTAU(i)-by-CTAU(i)
+    upper triangular matrix.
+
+    For JOBOBS = 'F', the pencil ( Ao-lambda*Eo ) has full
+                                 (      Co      )
+    column rank NOBSV for all finite lambda and is in a staircase form
+    with
+                    _      _            _      _
+                  ( Ak,k   Ak,k-1   ... Ak,2   Ak,1   )
+                  ( _      _            _      _      )
+      ( Ao ) =    ( Ak-1,k Ak-1,k-1 ... Ak-1,2 Ak-1,1 ) ,  (3)
+      ( Co )      (     ...         ... _      _      )
+                  (  0       0      ... A1,2   A1,1   )
+                  (                            _      )
+                  (  0       0      ... 0      A0,1   )
+                    _          _      _
+                  ( Ek,k  ...  Ek,2   Ek,1 )
+                  (       ...  _      _    )
+        Eo      = (   0   ...  E2,2   E2,1 ) ,             (4)
+                  (                   _    )
+                  (   0   ...    0    E1,1 )
+          _
+    where Ai-1,i is a CTAU(i-1)-by-CTAU(i) full column rank matrix
+                           _
+    (with CTAU(0) = P) and Ei,i is a CTAU(i)-by-CTAU(i)
+    upper triangular matrix.
+
+    For JOBOBS = 'O', the (N-NOBSV)-by-(N-NOBSV) regular pencil
+    Ano - lambda*Eno has the form
+
+                        ( Afno - lambda*Efno         *          )
+     Ano - lambda*Eno = (                                       ) ,
+                        (        0           Aino - lambda*Eino )
+
+    where:
+      1) the NIUOBS-by-NIUOBS regular pencil Aino - lambda*Eino,
+         with Aino upper triangular and nonsingular, contains the
+         unobservable infinite eigenvalues of A - lambda*E;
+      2) the (N-NOBSV-NIUOBS)-by-(N-NOBSV-NIUOBS) regular pencil
+         Afno - lambda*Efno, with Efno upper triangular and
+         nonsingular, contains the unobservable finite
+         eigenvalues of A - lambda*E.
+
+    Note: The significance of the two diagonal blocks can be
+          interchanged by calling the routine with the
+          arguments A and E interchanged. In this case,
+          Aino - lambda*Eino contains the unobservable zero
+          eigenvalues of A - lambda*E, while Afno - lambda*Efno
+          contains the unobservable nonzero finite and infinite
+          eigenvalues of A - lambda*E.
+
+    For JOBOBS = 'F', the pencil Ano - lambda*Eno has the form
+
+       Ano - lambda*Eno = Afno - lambda*Efno ,
+
+    where the regular pencil Afno - lambda*Efno, with Efno
+    upper triangular and nonsingular, contains the unobservable
+    finite eigenvalues of A - lambda*E.
+
+    For JOBOBS = 'I', the pencil Ano - lambda*Eno has the form
+
+       Ano - lambda*Eno = Aino - lambda*Eino ,
+
+    where the regular pencil Aino - lambda*Eino, with Aino
+    upper triangular and nonsingular, contains the unobservable
+    nonzero finite and infinite eigenvalues of A - lambda*E.
+
+    The left and/or right orthogonal transformations Q and Z
+    performed to reduce the system matrices can be optionally
+    accumulated.
+
+    The reduced order descriptor system (Ao-lambda*Eo,Bo,Co) has
+    the same transfer-function matrix as the original system
+    (A-lambda*E,B,C).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TG01JD
+STATUS: Draft
+TITLE: Port TG01JD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TG01JD (slicot/src/TG01JD.f) that satisfies the following purpose::
+
+    To find a reduced (controllable, observable, or irreducible)
+    descriptor representation (Ar-lambda*Er,Br,Cr) for an original
+    descriptor representation (A-lambda*E,B,C).
+    The pencil Ar-lambda*Er is in an upper block Hessenberg form, with
+    either Ar or Er upper triangular.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-TG01WD
+STATUS: Draft
+TITLE: Port TG01WD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine TG01WD (slicot/src/TG01WD.f) that satisfies the following purpose::
+
+    To reduce the pair (A,E) to a real generalized Schur form
+    by using an orthogonal equivalence transformation
+    (A,E) <-- (Q'*A*Z,Q'*E*Z) and to apply the transformation
+    to the matrices B and C: B <-- Q'*B and C <-- C*Z.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
