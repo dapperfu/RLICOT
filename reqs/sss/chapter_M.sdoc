@@ -1,0 +1,3005 @@
+[DOCUMENT]
+TITLE: SLICOT Chapter M: Mathematical Routines - Rust Port
+
+[REQUIREMENT]
+UID: SSS-MA01AD
+STATUS: Draft
+TITLE: Port MA01AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MA01AD (slicot/src/MA01AD.f) that satisfies the following purpose::
+
+    To compute the complex square root YR + i*YI of a complex number
+    XR + i*XI  in real arithmetic.  The returned result is so that
+    YR >= 0.0  and  SIGN(YI) = SIGN(XI).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MA02AD
+STATUS: Draft
+TITLE: Port MA02AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MA02AD (slicot/src/MA02AD.f) that satisfies the following purpose::
+
+    To transpose all or part of a two-dimensional matrix A into
+    another matrix B.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MA02BD
+STATUS: Draft
+TITLE: Port MA02BD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MA02BD (slicot/src/MA02BD.f) that satisfies the following purpose::
+
+    To reverse the order of rows and/or columns of a given matrix A
+    by pre-multiplying and/or post-multiplying it, respectively, with
+    a permutation matrix P, where P is a square matrix of appropriate
+    order, with ones down the secondary diagonal.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MA02CD
+STATUS: Draft
+TITLE: Port MA02CD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MA02CD (slicot/src/MA02CD.f) that satisfies the following purpose::
+
+    To compute the pertranspose of a central band of a square matrix.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MA02DD
+STATUS: Draft
+TITLE: Port MA02DD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MA02DD (slicot/src/MA02DD.f) that satisfies the following purpose::
+
+    To pack/unpack the upper or lower triangle of a symmetric matrix.
+    The packed matrix is stored column-wise in the one-dimensional
+    array AP.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MA02ED
+STATUS: Draft
+TITLE: Port MA02ED
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MA02ED (slicot/src/MA02ED.f) that satisfies the following purpose::
+
+    To store by symmetry the upper or lower triangle of a symmetric
+    matrix, given the other triangle.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MA02FD
+STATUS: Draft
+TITLE: Port MA02FD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MA02FD (slicot/src/MA02FD.f) that satisfies the following purpose::
+
+    To compute the coefficients c and s (c^2 + s^2 = 1) for a modified
+    hyperbolic plane rotation, such that,
+
+        y1 := 1/c * x1 - s/c * x2 = sqrt(x1^2 - x2^2),
+        y2 :=  -s * y1 +  c  * x2 = 0,
+
+    given two real numbers x1 and x2, satisfying either x1 = x2 = 0,
+    or abs(x2) < abs(x1).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MA02GD
+STATUS: Draft
+TITLE: Port MA02GD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MA02GD (slicot/src/MA02GD.f) that satisfies the following purpose::
+
+    To perform a series of column interchanges on the matrix A.
+    One column interchange is initiated for each of columns K1 through
+    K2 of A. This is useful for solving linear systems X*A = B, when
+    the matrix A has already been factored by LAPACK Library routine
+    DGETRF.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MA02HD
+STATUS: Draft
+TITLE: Port MA02HD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MA02HD (slicot/src/MA02HD.f) that satisfies the following purpose::
+
+    To check if A = DIAG*I, where I is an M-by-N matrix with ones on
+    the diagonal and zeros elsewhere.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB01PD
+STATUS: Draft
+TITLE: Port MB01PD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB01PD (slicot/src/MB01PD.f) that satisfies the following purpose::
+
+    To scale a matrix or undo scaling.  Scaling is performed, if
+    necessary, so that the matrix norm will be in a safe range of
+    representable numbers.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB01QD
+STATUS: Draft
+TITLE: Port MB01QD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB01QD (slicot/src/MB01QD.f) that satisfies the following purpose::
+
+    To multiply the M by N real matrix A by the real scalar CTO/CFROM.
+    This is done without over/underflow as long as the final result
+    CTO*A(I,J)/CFROM does not over/underflow. TYPE specifies that
+    A may be full, (block) upper triangular, (block) lower triangular,
+    (block) upper Hessenberg, or banded.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB01RD
+STATUS: Draft
+TITLE: Port MB01RD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB01RD (slicot/src/MB01RD.f) that satisfies the following purpose::
+
+    To compute the matrix formula
+       _
+       R = alpha*R + beta*op( A )*X*op( A )',
+                                                _
+    where alpha and beta are scalars, R, X, and R are symmetric
+    matrices, A is a general matrix, and op( A ) is one of
+
+       op( A ) = A   or   op( A ) = A'.
+
+    The result is overwritten on R.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB01RU
+STATUS: Draft
+TITLE: Port MB01RU
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB01RU (slicot/src/MB01RU.f) that satisfies the following purpose::
+
+    To compute the matrix formula
+       _
+       R = alpha*R + beta*op( A )*X*op( A )',
+                                                _
+    where alpha and beta are scalars, R, X, and R are symmetric
+    matrices, A is a general matrix, and op( A ) is one of
+
+       op( A ) = A   or   op( A ) = A'.
+
+    The result is overwritten on R.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB01RW
+STATUS: Draft
+TITLE: Port MB01RW
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB01RW (slicot/src/MB01RW.f) that satisfies the following purpose::
+
+    To compute the transformation of the symmetric matrix A by the
+    matrix Z in the form
+
+       A := op(Z)*A*op(Z)',
+
+    where op(Z) is either Z or its transpose, Z'.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB01RX
+STATUS: Draft
+TITLE: Port MB01RX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB01RX (slicot/src/MB01RX.f) that satisfies the following purpose::
+
+    To compute either the upper or lower triangular part of one of the
+    matrix formulas
+       _
+       R = alpha*R + beta*op( A )*B,                               (1)
+       _
+       R = alpha*R + beta*B*op( A ),                               (2)
+                                            _
+    where alpha and beta are scalars, R and R are m-by-m matrices,
+    op( A ) and B are m-by-n and n-by-m matrices for (1), or n-by-m
+    and m-by-n matrices for (2), respectively, and op( A ) is one of
+
+       op( A ) = A   or   op( A ) = A',  the transpose of A.
+
+    The result is overwritten on R.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB01RY
+STATUS: Draft
+TITLE: Port MB01RY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB01RY (slicot/src/MB01RY.f) that satisfies the following purpose::
+
+    To compute either the upper or lower triangular part of one of the
+    matrix formulas
+       _
+       R = alpha*R + beta*op( H )*B,                               (1)
+       _
+       R = alpha*R + beta*B*op( H ),                               (2)
+                                                   _
+    where alpha and beta are scalars, H, B, R, and R are m-by-m
+    matrices, H is an upper Hessenberg matrix, and op( H ) is one of
+
+       op( H ) = H   or   op( H ) = H',  the transpose of H.
+
+    The result is overwritten on R.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB01SD
+STATUS: Draft
+TITLE: Port MB01SD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB01SD (slicot/src/MB01SD.f) that satisfies the following purpose::
+
+    To scale a general M-by-N matrix A using the row and column
+    scaling factors in the vectors R and C.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB01TD
+STATUS: Draft
+TITLE: Port MB01TD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB01TD (slicot/src/MB01TD.f) that satisfies the following purpose::
+
+    To compute the matrix product A * B, where A and B are upper
+    quasi-triangular matrices (that is, block upper triangular with
+    1-by-1 or 2-by-2 diagonal blocks) with the same structure.
+    The result is returned in the array B.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB01UD
+STATUS: Draft
+TITLE: Port MB01UD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB01UD (slicot/src/MB01UD.f) that satisfies the following purpose::
+
+    To compute one of the matrix products
+
+       B = alpha*op( H ) * A, or B = alpha*A * op( H ),
+
+    where alpha is a scalar, A and B are m-by-n matrices, H is an
+    upper Hessenberg matrix, and op( H ) is one of
+
+       op( H ) = H   or   op( H ) = H',  the transpose of H.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB01UW
+STATUS: Draft
+TITLE: Port MB01UW
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB01UW (slicot/src/MB01UW.f) that satisfies the following purpose::
+
+    To compute one of the matrix products
+
+       A : = alpha*op( H ) * A, or A : = alpha*A * op( H ),
+
+    where alpha is a scalar, A is an m-by-n matrix, H is an upper
+    Hessenberg matrix, and op( H ) is one of
+
+       op( H ) = H   or   op( H ) = H',  the transpose of H.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB01VD
+STATUS: Draft
+TITLE: Port MB01VD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB01VD (slicot/src/MB01VD.f) that satisfies the following purpose::
+
+    To perform the following matrix operation
+
+       C = alpha*kron( op(A), op(B) ) + beta*C,
+
+    where alpha and beta are real scalars, op(M) is either matrix M or
+    its transpose, M', and kron( X, Y ) denotes the Kronecker product
+    of the matrices X and Y.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB01WD
+STATUS: Draft
+TITLE: Port MB01WD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB01WD (slicot/src/MB01WD.f) that satisfies the following purpose::
+
+    To compute the matrix formula
+    _
+    R = alpha*( op( A )'*op( T )'*op( T ) + op( T )'*op( T )*op( A ) )
+        + beta*R,                                                  (1)
+
+    if DICO = 'C', or
+    _
+    R = alpha*( op( A )'*op( T )'*op( T )*op( A ) -  op( T )'*op( T ))
+        + beta*R,                                                  (2)
+                                                            _
+    if DICO = 'D', where alpha and beta are scalars, R, and R are
+    symmetric matrices, T is a triangular matrix, A is a general or
+    Hessenberg matrix, and op( M ) is one of
+
+       op( M ) = M   or   op( M ) = M'.
+
+    The result is overwritten on R.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB01XD
+STATUS: Draft
+TITLE: Port MB01XD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB01XD (slicot/src/MB01XD.f) that satisfies the following purpose::
+
+    To compute the matrix product U' * U or L * L', where U and L are
+    upper and lower triangular matrices, respectively, stored in the
+    corresponding upper or lower triangular part of the array A.
+
+    If UPLO = 'U' then the upper triangle of the result is stored,
+    overwriting the matrix U in A.
+    If UPLO = 'L' then the lower triangle of the result is stored,
+    overwriting the matrix L in A.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB01XY
+STATUS: Draft
+TITLE: Port MB01XY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB01XY (slicot/src/MB01XY.f) that satisfies the following purpose::
+
+    To compute the matrix product U' * U or L * L', where U and L are
+    upper and lower triangular matrices, respectively, stored in the
+    corresponding upper or lower triangular part of the array A.
+
+    If UPLO = 'U' then the upper triangle of the result is stored,
+    overwriting the matrix U in A.
+    If UPLO = 'L' then the lower triangle of the result is stored,
+    overwriting the matrix L in A.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB01YD
+STATUS: Draft
+TITLE: Port MB01YD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB01YD (slicot/src/MB01YD.f) that satisfies the following purpose::
+
+    To perform the symmetric rank k operations
+
+       C := alpha*op( A )*op( A )' + beta*C,
+
+    where alpha and beta are scalars, C is an n-by-n symmetric matrix,
+    op( A ) is an n-by-k matrix, and op( A ) is one of
+
+       op( A ) = A   or   op( A ) = A'.
+
+    The matrix A has l nonzero codiagonals, either upper or lower.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB01ZD
+STATUS: Draft
+TITLE: Port MB01ZD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB01ZD (slicot/src/MB01ZD.f) that satisfies the following purpose::
+
+    To compute the matrix product
+
+       H := alpha*op( T )*H,   or   H := alpha*H*op( T ),
+
+    where alpha is a scalar, H is an m-by-n upper or lower
+    Hessenberg-like matrix (with l nonzero subdiagonals or
+    superdiagonals, respectively), T is a unit, or non-unit,
+    upper or lower triangular matrix, and op( T ) is one of
+
+       op( T ) = T   or   op( T ) = T'.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02CD
+STATUS: Draft
+TITLE: Port MB02CD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02CD (slicot/src/MB02CD.f) that satisfies the following purpose::
+
+    To compute the Cholesky factor and the generator and/or the
+    Cholesky factor of the inverse of a symmetric positive definite
+    (s.p.d.) block Toeplitz matrix T, defined by either its first
+    block row, or its first block column, depending on the routine
+    parameter TYPET. Transformation information is stored.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02CU
+STATUS: Draft
+TITLE: Port MB02CU
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02CU (slicot/src/MB02CU.f) that satisfies the following purpose::
+
+    To bring the first blocks of a generator to proper form.
+    The positive part of the generator is contained in the arrays A1
+    and A2. The negative part of the generator is contained in B.
+    Transformation information will be stored and can be applied
+    via SLICOT Library routine MB02CV.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02CV
+STATUS: Draft
+TITLE: Port MB02CV
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02CV (slicot/src/MB02CV.f) that satisfies the following purpose::
+
+    To apply the transformations created by the SLICOT Library routine
+    MB02CU on other columns / rows of the generator, contained in the
+    arrays F1, F2 and G.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02CX
+STATUS: Draft
+TITLE: Port MB02CX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02CX (slicot/src/MB02CX.f) that satisfies the following purpose::
+
+    To bring the first blocks of a generator in proper form.
+    The columns / rows of the positive and negative generators
+    are contained in the arrays A and B, respectively.
+    Transformation information will be stored and can be applied
+    via SLICOT Library routine MB02CY.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02CY
+STATUS: Draft
+TITLE: Port MB02CY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02CY (slicot/src/MB02CY.f) that satisfies the following purpose::
+
+    To apply the transformations created by the SLICOT Library
+    routine MB02CX on other columns / rows of the generator,
+    contained in the arrays A and B of positive and negative
+    generators, respectively.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02DD
+STATUS: Draft
+TITLE: Port MB02DD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02DD (slicot/src/MB02DD.f) that satisfies the following purpose::
+
+    To update the Cholesky factor and the generator and/or the
+    Cholesky factor of the inverse of a symmetric positive definite
+    (s.p.d.) block Toeplitz matrix T, given the information from
+    a previous factorization and additional blocks in TA of its first
+    block row, or its first block column, depending on the routine
+    parameter TYPET. Transformation information is stored.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02ED
+STATUS: Draft
+TITLE: Port MB02ED
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02ED (slicot/src/MB02ED.f) that satisfies the following purpose::
+
+    To solve a system of linear equations  T*X = B  or  X*T = B  with
+    a symmetric positive definite (s.p.d.) block Toeplitz matrix T.
+    T is defined either by its first block row or its first block
+    column, depending on the parameter TYPET.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02FD
+STATUS: Draft
+TITLE: Port MB02FD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02FD (slicot/src/MB02FD.f) that satisfies the following purpose::
+
+    To compute the incomplete Cholesky (ICC) factor of a symmetric
+    positive definite (s.p.d.) block Toeplitz matrix T, defined by
+    either its first block row, or its first block column, depending
+    on the routine parameter TYPET.
+
+    By subsequent calls of this routine, further rows / columns of
+    the Cholesky factor can be added.
+    Furthermore, the generator of the Schur complement of the leading
+    (P+S)*K-by-(P+S)*K block in T is available, which can be used,
+    e.g., for measuring the quality of the ICC factorization.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02GD
+STATUS: Draft
+TITLE: Port MB02GD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02GD (slicot/src/MB02GD.f) that satisfies the following purpose::
+
+    To compute the Cholesky factor of a banded symmetric positive
+    definite (s.p.d.) block Toeplitz matrix, defined by either its
+    first block row, or its first block column, depending on the
+    routine parameter TYPET.
+
+    By subsequent calls of this routine the Cholesky factor can be
+    computed block column by block column.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02HD
+STATUS: Draft
+TITLE: Port MB02HD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02HD (slicot/src/MB02HD.f) that satisfies the following purpose::
+
+    To compute, for a banded K*M-by-L*N block Toeplitz matrix T with
+    block size (K,L), specified by the nonzero blocks of its first
+    block column TC and row TR, a LOWER triangular matrix R (in band
+    storage scheme) such that
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02ID
+STATUS: Draft
+TITLE: Port MB02ID
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02ID (slicot/src/MB02ID.f) that satisfies the following purpose::
+
+    To solve the overdetermined or underdetermined real linear systems
+    involving an M*K-by-N*L block Toeplitz matrix T that is specified
+    by its first block column and row. It is assumed that T has full
+    rank.
+    The following options are provided:
+
+    1. If JOB = 'O' or JOB = 'A' :  find the least squares solution of
+       an overdetermined system, i.e., solve the least squares problem
+
+                 minimize || B - T*X ||.                           (1)
+
+    2. If JOB = 'U' or JOB = 'A' :  find the minimum norm solution of
+       the undetermined system
+                  T
+                 T * X = C.                                        (2)
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02JD
+STATUS: Draft
+TITLE: Port MB02JD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02JD (slicot/src/MB02JD.f) that satisfies the following purpose::
+
+    To compute a lower triangular matrix R and a matrix Q with
+    Q^T Q = I such that
+                                   T
+                          T  =  Q R ,
+
+    where T is a K*M-by-L*N block Toeplitz matrix with blocks of size
+    (K,L). The first column of T will be denoted by TC and the first
+    row by TR. It is assumed that the first MIN(M*K, N*L) columns of T
+    have full rank.
+
+    By subsequent calls of this routine the factors Q and R can be
+    computed block column by block column.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02JX
+STATUS: Draft
+TITLE: Port MB02JX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02JX (slicot/src/MB02JX.f) that satisfies the following purpose::
+
+    To compute a low rank QR factorization with column pivoting of a
+    K*M-by-L*N block Toeplitz matrix T with blocks of size (K,L);
+    specifically,
+                                    T
+                          T P =  Q R ,
+
+    where R is lower trapezoidal, P is a block permutation matrix
+    and Q^T Q = I. The number of columns in R is equivalent to the
+    numerical rank of T with respect to the given tolerance TOL1.
+    Note that the pivoting scheme is local, i.e., only columns
+    belonging to the same block in T are permuted.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02KD
+STATUS: Draft
+TITLE: Port MB02KD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02KD (slicot/src/MB02KD.f) that satisfies the following purpose::
+
+    To compute the matrix product
+
+              C = alpha*op( T )*B + beta*C,
+
+    where alpha and beta are scalars and T is a block Toeplitz matrix
+    specified by its first block column TC and first block row TR;
+    B and C are general matrices of appropriate dimensions.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02MD
+STATUS: Draft
+TITLE: Port MB02MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02MD (slicot/src/MB02MD.f) that satisfies the following purpose::
+
+    To solve the Total Least Squares (TLS) problem using a Singular
+    Value Decomposition (SVD) approach.
+    The TLS problem assumes an overdetermined set of linear equations
+    AX = B, where both the data matrix A as well as the observation
+    matrix B are inaccurate. The routine also solves determined and
+    underdetermined sets of equations by computing the minimum norm
+    solution.
+    It is assumed that all preprocessing measures (scaling, coordinate
+    transformations, whitening, ... ) of the data have been performed
+    in advance.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02ND
+STATUS: Draft
+TITLE: Port MB02ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02ND (slicot/src/MB02ND.f) that satisfies the following purpose::
+
+    To solve the Total Least Squares (TLS) problem using a Partial
+    Singular Value Decomposition (PSVD) approach.
+    The TLS problem assumes an overdetermined set of linear equations
+    AX = B, where both the data matrix A as well as the observation
+    matrix B are inaccurate. The routine also solves determined and
+    underdetermined sets of equations by computing the minimum norm
+    solution.
+    It is assumed that all preprocessing measures (scaling, coordinate
+    transformations, whitening, ... ) of the data have been performed
+    in advance.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02NY
+STATUS: Draft
+TITLE: Port MB02NY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02NY (slicot/src/MB02NY.f) that satisfies the following purpose::
+
+    To separate a zero singular value of a bidiagonal submatrix of
+    order k, k <= p, of the bidiagonal matrix
+
+              |Q(1) E(1)  0    ...   0   |
+              | 0   Q(2) E(2)        .   |
+          J = | .                    .   |
+              | .                  E(p-1)|
+              | 0   ...  ...   ...  Q(p) |
+
+    with p = MIN(M,N), by annihilating one or two superdiagonal
+    elements E(i-1) (if i > 1) and/or E(i) (if i < k).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02OD
+STATUS: Draft
+TITLE: Port MB02OD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02OD (slicot/src/MB02OD.f) that satisfies the following purpose::
+
+    To solve (if well-conditioned) one of the matrix equations
+
+       op( A )*X = alpha*B,   or   X*op( A ) = alpha*B,
+
+    where alpha is a scalar, X and B are m-by-n matrices, A is a unit,
+    or non-unit, upper or lower triangular matrix and op( A ) is one
+    of
+
+       op( A ) = A   or   op( A ) = A'.
+
+    An estimate of the reciprocal of the condition number of the
+    triangular matrix A, in either the 1-norm or the infinity-norm, is
+    also computed as
+
+       RCOND = 1 / ( norm(A) * norm(inv(A)) ).
+
+    and the specified matrix equation is solved only if RCOND is
+    larger than a given tolerance TOL.  In that case, the matrix X is
+    overwritten on B.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02PD
+STATUS: Draft
+TITLE: Port MB02PD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02PD (slicot/src/MB02PD.f) that satisfies the following purpose::
+
+    To solve (if well-conditioned) the matrix equations
+
+       op( A )*X = B,
+
+    where X and B are N-by-NRHS matrices, A is an N-by-N matrix and
+    op( A ) is one of
+
+       op( A ) = A   or   op( A ) = A'.
+
+    Error bounds on the solution and a condition estimate are also
+    provided.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02QD
+STATUS: Draft
+TITLE: Port MB02QD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02QD (slicot/src/MB02QD.f) that satisfies the following purpose::
+
+    To compute a solution, optionally corresponding to specified free
+    elements, to a real linear least squares problem:
+
+        minimize || A * X - B ||
+
+    using a complete orthogonal factorization of the M-by-N matrix A,
+    which may be rank-deficient.
+
+    Several right hand side vectors b and solution vectors x can be
+    handled in a single call; they are stored as the columns of the
+    M-by-NRHS right hand side matrix B and the N-by-NRHS solution
+    matrix X.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02QY
+STATUS: Draft
+TITLE: Port MB02QY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02QY (slicot/src/MB02QY.f) that satisfies the following purpose::
+
+    To determine the minimum-norm solution to a real linear least
+    squares problem:
+
+        minimize || A * X - B ||,
+
+    using the rank-revealing QR factorization of a real general
+    M-by-N matrix  A,  computed by SLICOT Library routine  MB03OD.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02RD
+STATUS: Draft
+TITLE: Port MB02RD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02RD (slicot/src/MB02RD.f) that satisfies the following purpose::
+
+    To solve a system of linear equations
+       H * X = B  or  H' * X = B
+    with an upper Hessenberg N-by-N matrix H using the LU
+    factorization computed by MB02SD.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02RZ
+STATUS: Draft
+TITLE: Port MB02RZ
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02RZ (slicot/src/MB02RZ.f) that satisfies the following purpose::
+
+    To solve a system of linear equations
+       H * X = B,  H' * X = B  or  H**H * X = B
+    with a complex upper Hessenberg N-by-N matrix H using the LU
+    factorization computed by MB02SZ.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02SD
+STATUS: Draft
+TITLE: Port MB02SD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02SD (slicot/src/MB02SD.f) that satisfies the following purpose::
+
+    To compute an LU factorization of an n-by-n upper Hessenberg
+    matrix H using partial pivoting with row interchanges.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02SZ
+STATUS: Draft
+TITLE: Port MB02SZ
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02SZ (slicot/src/MB02SZ.f) that satisfies the following purpose::
+
+    To compute an LU factorization of a complex n-by-n upper
+    Hessenberg matrix H using partial pivoting with row interchanges.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02TD
+STATUS: Draft
+TITLE: Port MB02TD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02TD (slicot/src/MB02TD.f) that satisfies the following purpose::
+
+    To estimate the reciprocal of the condition number of an upper
+    Hessenberg matrix H, in either the 1-norm or the infinity-norm,
+    using the LU factorization computed by MB02SD.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02TZ
+STATUS: Draft
+TITLE: Port MB02TZ
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02TZ (slicot/src/MB02TZ.f) that satisfies the following purpose::
+
+    To estimate the reciprocal of the condition number of a complex
+    upper Hessenberg matrix H, in either the 1-norm or the
+    infinity-norm, using the LU factorization computed by MB02SZ.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02UD
+STATUS: Draft
+TITLE: Port MB02UD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02UD (slicot/src/MB02UD.f) that satisfies the following purpose::
+
+    To compute the minimum norm least squares solution of one of the
+    following linear systems
+
+       op(R)*X = alpha*B,                                          (1)
+       X*op(R) = alpha*B,                                          (2)
+
+    where alpha is a real scalar, op(R) is either R or its transpose,
+    R', R is an L-by-L real upper triangular matrix, B is an M-by-N
+    real matrix, and L = M for (1), or L = N for (2). Singular value
+    decomposition, R = Q*S*P', is used, assuming that R is rank
+    deficient.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02UU
+STATUS: Draft
+TITLE: Port MB02UU
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02UU (slicot/src/MB02UU.f) that satisfies the following purpose::
+
+    To solve for x in A * x = scale * RHS, using the LU factorization
+    of the N-by-N matrix A computed by SLICOT Library routine MB02UV.
+    The factorization has the form A = P * L * U * Q, where P and Q
+    are permutation matrices, L is unit lower triangular and U is
+    upper triangular.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02UV
+STATUS: Draft
+TITLE: Port MB02UV
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02UV (slicot/src/MB02UV.f) that satisfies the following purpose::
+
+    To compute an LU factorization, using complete pivoting, of the
+    N-by-N matrix A. The factorization has the form A = P * L * U * Q,
+    where P and Q are permutation matrices, L is lower triangular with
+    unit diagonal elements and U is upper triangular.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02VD
+STATUS: Draft
+TITLE: Port MB02VD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02VD (slicot/src/MB02VD.f) that satisfies the following purpose::
+
+    To compute the solution to a real system of linear equations
+       X * op(A) = B,
+    where op(A) is either A or its transpose, A is an N-by-N matrix,
+    and X and B are M-by-N matrices.
+    The LU decomposition with partial pivoting and row interchanges,
+    A = P * L * U, is used, where P is a permutation matrix, L is unit
+    lower triangular, and U is upper triangular.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02WD
+STATUS: Draft
+TITLE: Port MB02WD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02WD (slicot/src/MB02WD.f) that satisfies the following purpose::
+
+    To solve the system of linear equations Ax = b, with A symmetric,
+    positive definite, or, in the implicit form, f(A, x) = b, where
+    y = f(A, x) is a symmetric positive definite linear mapping
+    from x to y, using the conjugate gradient (CG) algorithm without
+    preconditioning.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02XD
+STATUS: Draft
+TITLE: Port MB02XD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02XD (slicot/src/MB02XD.f) that satisfies the following purpose::
+
+    To solve a set of systems of linear equations, A'*A*X = B, or,
+    in the implicit form, f(A)*X = B, with A'*A or f(A) positive
+    definite, using symmetric Gaussian elimination.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB02YD
+STATUS: Draft
+TITLE: Port MB02YD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB02YD (slicot/src/MB02YD.f) that satisfies the following purpose::
+
+    To determine a vector x which solves the system of linear
+    equations
+
+          A*x = b ,     D*x = 0 ,
+
+    in the least squares sense, where A is an m-by-n matrix,
+    D is an n-by-n diagonal matrix, and b is an m-vector.
+    It is assumed that a QR factorization, with column pivoting, of A
+    is available, that is, A*P = Q*R, where P is a permutation matrix,
+    Q has orthogonal columns, and R is an upper triangular matrix
+    with diagonal elements of nonincreasing magnitude.
+    The routine needs the full upper triangle of R, the permutation
+    matrix P, and the first n components of Q'*b (' denotes the
+    transpose). The system A*x = b, D*x = 0, is then equivalent to
+
+          R*z = Q'*b ,  P'*D*P*z = 0 ,                             (1)
+
+    where x = P*z. If this system does not have full rank, then a
+    least squares solution is obtained. On output, MB02YD also
+    provides an upper triangular matrix S such that
+
+          P'*(A'*A + D*D)*P = S'*S .
+
+    The system (1) is equivalent to S*z = c , where c contains the
+    first n components of the vector obtained by applying to
+    [ (Q'*b)'  0 ]' the transformations which triangularized
+    [ R'  P'*D*P ]', getting S.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03MD
+STATUS: Draft
+TITLE: Port MB03MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03MD (slicot/src/MB03MD.f) that satisfies the following purpose::
+
+    To compute an upper bound THETA using a bisection method such that
+    the bidiagonal matrix
+
+             |q(1) e(1)  0    ...   0   |
+             | 0   q(2) e(2)        .   |
+         J = | .                    .   |
+             | .                  e(N-1)|
+             | 0   ...        ...  q(N) |
+
+    has precisely L singular values less than or equal to THETA plus
+    a given tolerance TOL.
+
+    This routine is mainly intended to be called only by other SLICOT
+    routines.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03MY
+STATUS: Draft
+TITLE: Port MB03MY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03MY (slicot/src/MB03MY.f) that satisfies the following purpose::
+
+    To compute the absolute minimal value of NX elements in an array.
+    The function returns the value zero if NX < 1.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03ND
+STATUS: Draft
+TITLE: Port MB03ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03ND (slicot/src/MB03ND.f) that satisfies the following purpose::
+
+    To find the number of singular values of the bidiagonal matrix
+
+             |q(1) e(1)  .    ...    0   |
+             | 0   q(2) e(2)         .   |
+         J = | .                     .   |
+             | .                   e(N-1)|
+             | 0   ...     ...   0  q(N) |
+
+    which are less than or equal to a given bound THETA.
+
+    This routine is intended to be called only by other SLICOT
+    routines.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03NY
+STATUS: Draft
+TITLE: Port MB03NY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03NY (slicot/src/MB03NY.f) that satisfies the following purpose::
+
+    To compute the smallest singular value of A - jwI.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03OD
+STATUS: Draft
+TITLE: Port MB03OD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03OD (slicot/src/MB03OD.f) that satisfies the following purpose::
+
+    To compute (optionally) a rank-revealing QR factorization of a
+    real general M-by-N matrix  A,  which may be rank-deficient,
+    and estimate its effective rank using incremental condition
+    estimation.
+
+    The routine uses a QR factorization with column pivoting:
+       A * P = Q * R,  where  R = [ R11 R12 ],
+                                  [  0  R22 ]
+    with R11 defined as the largest leading submatrix whose estimated
+    condition number is less than 1/RCOND.  The order of R11, RANK,
+    is the effective rank of A.
+
+    MB03OD  does not perform any scaling of the matrix A.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03OY
+STATUS: Draft
+TITLE: Port MB03OY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03OY (slicot/src/MB03OY.f) that satisfies the following purpose::
+
+    To compute a rank-revealing QR factorization of a real general
+    M-by-N matrix  A,  which may be rank-deficient, and estimate its
+    effective rank using incremental condition estimation.
+
+    The routine uses a truncated QR factorization with column pivoting
+                                  [ R11 R12 ]
+       A * P = Q * R,  where  R = [         ],
+                                  [  0  R22 ]
+    with R11 defined as the largest leading upper triangular submatrix
+    whose estimated condition number is less than 1/RCOND.  The order
+    of R11, RANK, is the effective rank of A.  Condition estimation is
+    performed during the QR factorization process.  Matrix R22 is full
+    (but of small norm), or empty.
+
+    MB03OY  does not perform any scaling of the matrix A.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03PD
+STATUS: Draft
+TITLE: Port MB03PD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03PD (slicot/src/MB03PD.f) that satisfies the following purpose::
+
+    To compute (optionally) a rank-revealing RQ factorization of a
+    real general M-by-N matrix  A,  which may be rank-deficient,
+    and estimate its effective rank using incremental condition
+    estimation.
+
+    The routine uses an RQ factorization with row pivoting:
+       P * A = R * Q,  where  R = [ R11 R12 ],
+                                  [  0  R22 ]
+    with R22 defined as the largest trailing submatrix whose estimated
+    condition number is less than 1/RCOND.  The order of R22, RANK,
+    is the effective rank of A.
+
+    MB03PD  does not perform any scaling of the matrix A.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03PY
+STATUS: Draft
+TITLE: Port MB03PY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03PY (slicot/src/MB03PY.f) that satisfies the following purpose::
+
+    To compute a rank-revealing RQ factorization of a real general
+    M-by-N matrix  A,  which may be rank-deficient, and estimate its
+    effective rank using incremental condition estimation.
+
+    The routine uses a truncated RQ factorization with row pivoting:
+                                  [ R11 R12 ]
+       P * A = R * Q,  where  R = [         ],
+                                  [  0  R22 ]
+    with R22 defined as the largest trailing upper triangular
+    submatrix whose estimated condition number is less than 1/RCOND.
+    The order of R22, RANK, is the effective rank of A.  Condition
+    estimation is performed during the RQ factorization process.
+    Matrix R11 is full (but of small norm), or empty.
+
+    MB03PY  does not perform any scaling of the matrix A.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03QD
+STATUS: Draft
+TITLE: Port MB03QD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03QD (slicot/src/MB03QD.f) that satisfies the following purpose::
+
+    To reorder the diagonal blocks of a principal submatrix of an
+    upper quasi-triangular matrix A together with their eigenvalues by
+    constructing an orthogonal similarity transformation UT.
+    After reordering, the leading block of the selected submatrix of A
+    has eigenvalues in a suitably defined domain of interest, usually
+    related to stability/instability in a continuous- or discrete-time
+    sense.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03QX
+STATUS: Draft
+TITLE: Port MB03QX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03QX (slicot/src/MB03QX.f) that satisfies the following purpose::
+
+    To compute the eigenvalues of an upper quasi-triangular matrix.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03QY
+STATUS: Draft
+TITLE: Port MB03QY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03QY (slicot/src/MB03QY.f) that satisfies the following purpose::
+
+    To compute the eigenvalues of a selected 2-by-2 diagonal block
+    of an upper quasi-triangular matrix, to reduce the selected block
+    to the standard form and to split the block in the case of real
+    eigenvalues by constructing an orthogonal transformation UT.
+    This transformation is applied to A (by similarity) and to
+    another matrix U from the right.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03RD
+STATUS: Draft
+TITLE: Port MB03RD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03RD (slicot/src/MB03RD.f) that satisfies the following purpose::
+
+    To reduce a matrix A in real Schur form to a block-diagonal form
+    using well-conditioned non-orthogonal similarity transformations.
+    The condition numbers of the transformations used for reduction
+    are roughly bounded by PMAX*PMAX, where PMAX is a given value.
+    The transformations are optionally postmultiplied in a given
+    matrix X. The real Schur form is optionally ordered, so that
+    clustered eigenvalues are grouped in the same block.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03RX
+STATUS: Draft
+TITLE: Port MB03RX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03RX (slicot/src/MB03RX.f) that satisfies the following purpose::
+
+    To reorder the diagonal blocks of the principal submatrix between
+    the indices KL and KU (KU >= KL) of a real Schur form matrix A
+    together with their eigenvalues, using orthogonal similarity
+    transformations, such that the block specified by KU is moved in
+    the position KL. The transformations are optionally postmultiplied
+    in a given matrix X.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03RY
+STATUS: Draft
+TITLE: Port MB03RY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03RY (slicot/src/MB03RY.f) that satisfies the following purpose::
+
+    To solve the Sylvester equation -AX + XB = C, where A and B are
+    M-by-M and N-by-N matrices, respectively, in real Schur form.
+
+    This routine is intended to be called only by SLICOT Library
+    routine MB03RD. For efficiency purposes, the computations are
+    aborted when the infinity norm of an elementary submatrix of X is
+    greater than a given value PMAX.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03SD
+STATUS: Draft
+TITLE: Port MB03SD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03SD (slicot/src/MB03SD.f) that satisfies the following purpose::
+
+    To compute the eigenvalues of an N-by-N square-reduced Hamiltonian
+    matrix
+
+               ( A'   G'  )
+        H'  =  (        T ).                                       (1)
+               ( Q'  -A'  )
+
+    Here, A' is an N-by-N matrix, and G' and Q' are symmetric N-by-N
+    matrices.  It is assumed without a check that H' is square-
+    reduced, i.e., that
+
+          2    ( A''   G'' )
+        H'  =  (         T )    with A'' upper Hessenberg.         (2)
+               ( 0    A''  )
+
+                           T                2
+    (Equivalently, Q'A'- A' Q' = 0, A'' = A' + G'Q', and for i > j+1,
+     A''(i,j) = 0.)  Ordinarily, H' is the output from SLICOT Library
+    routine MB04ZD. The eigenvalues of H' are computed as the square
+    roots of the eigenvalues of A''.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03UD
+STATUS: Draft
+TITLE: Port MB03UD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03UD (slicot/src/MB03UD.f) that satisfies the following purpose::
+
+    To compute all, or part, of the singular value decomposition of a
+    real upper triangular matrix.
+
+    The N-by-N upper triangular matrix A is factored as  A = Q*S*P',
+    where Q and P are N-by-N orthogonal matrices and S is an
+    N-by-N diagonal matrix with non-negative diagonal elements,
+    SV(1), SV(2), ..., SV(N), ordered such that
+
+       SV(1) >= SV(2) >= ... >= SV(N) >= 0.
+
+    The columns of Q are the left singular vectors of A, the diagonal
+    elements of S are the singular values of A and the columns of P
+    are the right singular vectors of A.
+
+    Either or both of Q and P' may be requested.
+    When P' is computed, it is returned in A.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03VD
+STATUS: Draft
+TITLE: Port MB03VD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03VD (slicot/src/MB03VD.f) that satisfies the following purpose::
+
+    To reduce a product of p real general matrices A = A_1*A_2*...*A_p
+    to upper Hessenberg form, H = H_1*H_2*...*H_p, where H_1 is
+    upper Hessenberg, and H_2, ..., H_p are upper triangular, by using
+    orthogonal similarity transformations on A,
+
+            Q_1' * A_1 * Q_2 = H_1,
+            Q_2' * A_2 * Q_3 = H_2,
+                   ...
+            Q_p' * A_p * Q_1 = H_p.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03VY
+STATUS: Draft
+TITLE: Port MB03VY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03VY (slicot/src/MB03VY.f) that satisfies the following purpose::
+
+    To generate the real orthogonal matrices Q_1, Q_2, ..., Q_p,
+    which are defined as the product of ihi-ilo elementary reflectors
+    of order n, as returned by SLICOT Library routine MB03VD:
+
+       Q_j = H_j(ilo) H_j(ilo+1) . . . H_j(ihi-1).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03WD
+STATUS: Draft
+TITLE: Port MB03WD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03WD (slicot/src/MB03WD.f) that satisfies the following purpose::
+
+    To compute the Schur decomposition and the eigenvalues of a
+    product of matrices, H = H_1*H_2*...*H_p, with H_1 an upper
+    Hessenberg matrix and H_2, ..., H_p upper triangular matrices,
+    without evaluating the product. Specifically, the matrices Z_i
+    are computed, such that
+
+            Z_1' * H_1 * Z_2 = T_1,
+            Z_2' * H_2 * Z_3 = T_2,
+                   ...
+            Z_p' * H_p * Z_1 = T_p,
+
+    where T_1 is in real Schur form, and T_2, ..., T_p are upper
+    triangular.
+
+    The routine works primarily with the Hessenberg and triangular
+    submatrices in rows and columns ILO to IHI, but optionally applies
+    the transformations to all the rows and columns of the matrices
+    H_i, i = 1,...,p. The transformations can be optionally
+    accumulated.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB03WX
+STATUS: Draft
+TITLE: Port MB03WX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB03WX (slicot/src/MB03WX.f) that satisfies the following purpose::
+
+    To compute the eigenvalues of a product of matrices,
+    T = T_1*T_2*...*T_p, where T_1 is an upper quasi-triangular
+    matrix and T_2, ..., T_p are upper triangular matrices.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04DY
+STATUS: Draft
+TITLE: Port MB04DY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04DY (slicot/src/MB04DY.f) that satisfies the following purpose::
+
+    To perform a symplectic scaling on the Hamiltonian matrix
+
+             ( A    G  )
+         H = (       T ),                                          (1)
+             ( Q   -A  )
+
+    i.e., perform either the symplectic scaling transformation
+
+                                  -1
+                ( A'   G'  )   ( D   0 ) ( A   G  ) ( D  0   )
+         H' <-- (        T ) = (       ) (      T ) (     -1 ),    (2)
+                ( Q'  -A'  )   ( 0   D ) ( Q  -A  ) ( 0  D   )
+
+    where D is a diagonal scaling matrix, or the symplectic norm
+    scaling transformation
+
+                 ( A''   G''  )    1  (   A   G/tau )
+         H'' <-- (          T ) = --- (           T ),             (3)
+                 ( Q''  -A''  )   tau ( tau Q   -A  )
+
+    where tau is a real scalar.  Note that if tau is not equal to 1,
+    then (3) is NOT a similarity transformation.  The eigenvalues
+    of H are then tau times the eigenvalues of H''.
+
+    For symplectic scaling (2), D is chosen to give the rows and
+    columns of A' approximately equal 1-norms and to give Q' and G'
+    approximately equal norms.  (See METHOD below for details.) For
+    norm scaling, tau = MAX(1, ||A||, ||G||, ||Q||) where ||.||
+    denotes the 1-norm (column sum norm).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04GD
+STATUS: Draft
+TITLE: Port MB04GD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04GD (slicot/src/MB04GD.f) that satisfies the following purpose::
+
+    To compute an RQ factorization with row pivoting of a
+    real m-by-n matrix A: P*A = R*Q.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04ID
+STATUS: Draft
+TITLE: Port MB04ID
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04ID (slicot/src/MB04ID.f) that satisfies the following purpose::
+
+    To compute a QR factorization of an n-by-m matrix A (A = Q * R),
+    having a p-by-min(p,m) zero triangle in the lower left-hand side
+    corner, as shown below, for n = 8, m = 7, and p = 2:
+
+           [ x x x x x x x ]
+           [ x x x x x x x ]
+           [ x x x x x x x ]
+           [ x x x x x x x ]
+       A = [ x x x x x x x ],
+           [ x x x x x x x ]
+           [ 0 x x x x x x ]
+           [ 0 0 x x x x x ]
+
+    and optionally apply the transformations to an n-by-l matrix B
+    (from the left). The problem structure is exploited. This
+    computation is useful, for instance, in combined measurement and
+    time update of one iteration of the time-invariant Kalman filter
+    (square root information filter).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04IY
+STATUS: Draft
+TITLE: Port MB04IY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04IY (slicot/src/MB04IY.f) that satisfies the following purpose::
+
+    To overwrite the real n-by-m matrix  C  with  Q' * C,  Q * C,
+    C * Q',  or  C * Q,  according to the following table
+
+                    SIDE = 'L'     SIDE = 'R'
+    TRANS = 'N':      Q * C          C * Q
+    TRANS = 'T':      Q'* C          C * Q'
+
+    where  Q  is a real orthogonal matrix defined as the product of
+    k elementary reflectors
+
+       Q = H(1) H(2) . . . H(k)
+
+    as returned by SLICOT Library routine MB04ID.  Q  is of order n
+    if  SIDE = 'L'  and of order m if  SIDE = 'R'.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04JD
+STATUS: Draft
+TITLE: Port MB04JD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04JD (slicot/src/MB04JD.f) that satisfies the following purpose::
+
+    To compute an LQ factorization of an n-by-m matrix A (A = L * Q),
+    having a min(n,p)-by-p zero triangle in the upper right-hand side
+    corner, as shown below, for n = 8, m = 7, and p = 2:
+
+           [ x x x x x 0 0 ]
+           [ x x x x x x 0 ]
+           [ x x x x x x x ]
+           [ x x x x x x x ]
+       A = [ x x x x x x x ],
+           [ x x x x x x x ]
+           [ x x x x x x x ]
+           [ x x x x x x x ]
+
+    and optionally apply the transformations to an l-by-m matrix B
+    (from the right). The problem structure is exploited. This
+    computation is useful, for instance, in combined measurement and
+    time update of one iteration of the time-invariant Kalman filter
+    (square root covariance filter).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04KD
+STATUS: Draft
+TITLE: Port MB04KD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04KD (slicot/src/MB04KD.f) that satisfies the following purpose::
+
+    To calculate a QR factorization of the first block column and
+    apply the orthogonal transformations (from the left) also to the
+    second block column of a structured matrix, as follows
+                         _
+           [ R   0 ]   [ R   C ]
+      Q' * [       ] = [       ]
+           [ A   B ]   [ 0   D ]
+                _
+    where R and R are upper triangular. The matrix A can be full or
+    upper trapezoidal/triangular. The problem structure is exploited.
+    This computation is useful, for instance, in combined measurement
+    and time update of one iteration of the Kalman filter (square
+    root information filter).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04LD
+STATUS: Draft
+TITLE: Port MB04LD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04LD (slicot/src/MB04LD.f) that satisfies the following purpose::
+
+    To calculate an LQ factorization of the first block row and apply
+    the orthogonal transformations (from the right) also to the second
+    block row of a structured matrix, as follows
+                       _
+       [ L   A ]     [ L   0 ]
+       [       ]*Q = [       ]
+       [ 0   B ]     [ C   D ]
+                _
+    where L and L are lower triangular. The matrix A can be full or
+    lower trapezoidal/triangular. The problem structure is exploited.
+    This computation is useful, for instance, in combined measurement
+    and time update of one iteration of the Kalman filter (square
+    root covariance filter).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04MD
+STATUS: Draft
+TITLE: Port MB04MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04MD (slicot/src/MB04MD.f) that satisfies the following purpose::
+
+    To reduce the 1-norm of a general real matrix A by balancing.
+    This involves diagonal similarity transformations applied
+    iteratively to A to make the rows and columns as close in norm as
+    possible.
+
+    This routine can be used instead LAPACK Library routine DGEBAL,
+    when no reduction of the 1-norm of the matrix is possible with
+    DGEBAL, as for upper triangular matrices. LAPACK Library routine
+    DGEBAK, with parameters ILO = 1, IHI = N, and JOB = 'S', should
+    be used to apply the backward transformation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04ND
+STATUS: Draft
+TITLE: Port MB04ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04ND (slicot/src/MB04ND.f) that satisfies the following purpose::
+
+    To calculate an RQ factorization of the first block row and
+    apply the orthogonal transformations (from the right) also to the
+    second block row of a structured matrix, as follows
+                             _
+      [ A   R ]        [ 0   R ]
+      [       ] * Q' = [ _   _ ]
+      [ C   B ]        [ C   B ]
+                _
+    where R and R are upper triangular. The matrix A can be full or
+    upper trapezoidal/triangular. The problem structure is exploited.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04NY
+STATUS: Draft
+TITLE: Port MB04NY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04NY (slicot/src/MB04NY.f) that satisfies the following purpose::
+
+    To apply a real elementary reflector H to a real m-by-(n+1)
+    matrix C = [ A  B ], from the right, where A has one column. H is
+    represented in the form
+                                       ( 1 )
+          H = I - tau * u *u',    u  = (   ),
+                                       ( v )
+    where tau is a real scalar and v is a real n-vector.
+
+    If tau = 0, then H is taken to be the unit matrix.
+
+    In-line code is used if H has order < 11.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04OD
+STATUS: Draft
+TITLE: Port MB04OD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04OD (slicot/src/MB04OD.f) that satisfies the following purpose::
+
+    To calculate a QR factorization of the first block column and
+    apply the orthogonal transformations (from the left) also to the
+    second block column of a structured matrix, as follows
+                         _   _
+           [ R   B ]   [ R   B ]
+      Q' * [       ] = [     _ ]
+           [ A   C ]   [ 0   C ]
+                _
+    where R and R are upper triangular. The matrix A can be full or
+    upper trapezoidal/triangular. The problem structure is exploited.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04OW
+STATUS: Draft
+TITLE: Port MB04OW
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04OW (slicot/src/MB04OW.f) that satisfies the following purpose::
+
+    To perform the QR factorization
+
+       ( U  ) = Q*( R ),  where  U = ( U1  U2 ),  R = ( R1  R2 ),
+       ( x' )     ( 0 )              ( 0   T  )       ( 0   R3 )
+
+    where U and R are (m+n)-by-(m+n) upper triangular matrices, x is
+    an m+n element vector, U1 is m-by-m, T is n-by-n, stored
+    separately, and Q is an (m+n+1)-by-(m+n+1) orthogonal matrix.
+
+    The matrix ( U1 U2 ) must be supplied in the m-by-(m+n) upper
+    trapezoidal part of the array A and this is overwritten by the
+    corresponding part ( R1 R2 ) of R. The remaining upper triangular
+    part of R, R3, is overwritten on the array T.
+
+    The transformations performed are also applied to the (m+n+1)-by-p
+    matrix ( B' C' d )' (' denotes transposition), where B, C, and d'
+    are m-by-p, n-by-p, and 1-by-p matrices, respectively.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04OX
+STATUS: Draft
+TITLE: Port MB04OX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04OX (slicot/src/MB04OX.f) that satisfies the following purpose::
+
+    To perform the QR factorization
+
+       (U ) = Q*(R),
+       (x')     (0)
+
+    where U and R are n-by-n upper triangular matrices, x is an
+    n element vector and Q is an (n+1)-by-(n+1) orthogonal matrix.
+
+    U must be supplied in the n-by-n upper triangular part of the
+    array A and this is overwritten by R.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04OY
+STATUS: Draft
+TITLE: Port MB04OY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04OY (slicot/src/MB04OY.f) that satisfies the following purpose::
+
+    To apply a real elementary reflector H to a real (m+1)-by-n
+    matrix C = [ A ], from the left, where A has one row. H is
+               [ B ]
+    represented in the form
+                                       ( 1 )
+          H = I - tau * u *u',    u  = (   ),
+                                       ( v )
+    where tau is a real scalar and v is a real m-vector.
+
+    If tau = 0, then H is taken to be the unit matrix.
+
+    In-line code is used if H has order < 11.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04PY
+STATUS: Draft
+TITLE: Port MB04PY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04PY (slicot/src/MB04PY.f) that satisfies the following purpose::
+
+    To apply a real elementary reflector H to a real m-by-n matrix
+    C, from either the left or the right. H is represented in the form
+                                       ( 1 )
+          H = I - tau * u *u',    u  = (   ),
+                                       ( v )
+    where tau is a real scalar and v is a real vector.
+
+    If tau = 0, then H is taken to be the unit matrix.
+
+    In-line code is used if H has order < 11.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04TT
+STATUS: Draft
+TITLE: Port MB04TT
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04TT (slicot/src/MB04TT.f) that satisfies the following purpose::
+
+    Let A and E be M-by-N matrices with E in column echelon form.
+    Let AA and EE be the following submatrices of A and E:
+      AA := A(IFIRA : M ; IFICA : N)
+      EE := E(IFIRA : M ; IFICA : N).
+    Let Aj and Ej be the following submatrices of AA and EE:
+      Aj := A(IFIRA : M ; IFICA : IFICA + NCA - 1) and
+      Ej := E(IFIRA : M ; IFICA + NCA : N).
+
+    To transform (AA,EE) such that Aj is row compressed while keeping
+    matrix Ej in column echelon form (which may be different from the
+    form on entry).
+    In fact the routine performs the j-th step of Algorithm 3.2.1 in
+    [1]. Furthermore, it determines the rank RANK of the submatrix Ej,
+    which is equal to the number of corner points in submatrix Ej.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04TU
+STATUS: Draft
+TITLE: Port MB04TU
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04TU (slicot/src/MB04TU.f) that satisfies the following purpose::
+
+    To perform the Givens transformation, defined by C (cos) and S
+    (sin), and interchange the vectors involved, i.e.
+
+       |X(i)|    | 0   1 |   | C   S |   |X(i)|
+       |    | := |       | x |       | x |    |, i = 1,...N.
+       |Y(i)|    | 1   0 |   |-S   C |   |Y(i)|
+
+    REMARK. This routine is a modification of DROT from BLAS.
+            This routine is called only by the SLICOT routines MB04TX
+            and MB04VX.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04TV
+STATUS: Draft
+TITLE: Port MB04TV
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04TV (slicot/src/MB04TV.f) that satisfies the following purpose::
+
+    To reduce a submatrix A(k) of A to upper triangular form by column
+    Givens rotations only.
+    Here A(k) = A(IFIRA:ma,IFICA:na) where ma = IFIRA - 1 + NRA,
+    na = IFICA - 1 + NCA.
+    Matrix A(k) is assumed to have full row rank on entry. Hence, no
+    pivoting is done during the reduction process. See Algorithm 2.3.1
+    and Remark 2.3.4 in [1].
+    The constructed column transformations are also applied to matrix
+    E(k) = E(1:IFIRA-1,IFICA:na).
+    Note that in E columns are transformed with the same column
+    indices as in A, but with row indices different from those in A.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04TW
+STATUS: Draft
+TITLE: Port MB04TW
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04TW (slicot/src/MB04TW.f) that satisfies the following purpose::
+
+    To reduce a submatrix E(k) of E to upper triangular form by row
+    Givens rotations only.
+    Here E(k) = E(IFIRE:me,IFICE:ne), where me = IFIRE - 1 + NRE,
+                                            ne = IFICE - 1 + NCE.
+    Matrix E(k) is assumed to have full column rank on entry. Hence,
+    no pivoting is done during the reduction process. See Algorithm
+    2.3.1 and Remark 2.3.4 in [1].
+    The constructed row transformations are also applied to matrix
+    A(k) = A(IFIRE:me,IFICA:N).
+    Note that in A(k) rows are transformed with the same row indices
+    as in E but with column indices different from those in E.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04TX
+STATUS: Draft
+TITLE: Port MB04TX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04TX (slicot/src/MB04TX.f) that satisfies the following purpose::
+
+    To separate the pencils s*E(eps)-A(eps) and s*E(inf)-A(inf) in
+    s*E(eps,inf)-A(eps,inf) using Algorithm 3.3.3 in [1].
+
+    On entry, it is assumed that the M-by-N matrices A and E have
+    been obtained after applying the Algorithms 3.2.1 and 3.3.1 to
+    the pencil s*E - A as described in [1], i.e.
+
+                       | s*E(eps,inf)-A(eps,inf) |      X      |
+       Q'(s*E - A)Z  = |-------------------------|-------------|
+                       |             0           | s*E(r)-A(r) |
+
+    Here the pencil s*E(eps,inf)-A(eps,inf) is in staircase form.
+    This pencil contains all Kronecker column indices and infinite
+    elementary divisors of the pencil s*E - A.
+    The pencil s*E(r)-A(r) contains all Kronecker row indices and
+    finite elementary divisors of s*E - A.
+    Furthermore, the submatrices having full row and column rank in
+    the pencil s*E(eps,inf)-A(eps,inf) are assumed to be
+    triangularized.
+
+    On exit, the result then is
+
+                       Q'(s*E - A)Z =
+
+         | s*E(eps)-A(eps) |        X        |      X      |
+         |-----------------|-----------------|-------------|
+         |        0        | s*E(inf)-A(inf) |      X      |
+         |===================================|=============|
+         |                                   |             |
+         |                 0                 | s*E(r)-A(r) |
+
+    Note that the pencil s*E(r)-A(r) is not reduced further.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04TY
+STATUS: Draft
+TITLE: Port MB04TY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04TY (slicot/src/MB04TY.f) that satisfies the following purpose::
+
+    To perform the triangularization of the submatrices having full
+    row and column rank in the pencil s*E(eps,inf)-A(eps,inf) below
+
+                   | s*E(eps,inf)-A(eps,inf) |     X       |
+         s*E - A = |-------------------------|-------------| ,
+                   |            0            | s*E(r)-A(r) |
+
+    using Algorithm 3.3.1 in [1].
+    On entry, it is assumed that the M-by-N matrices A and E have
+    been transformed to generalized Schur form by unitary
+    transformations (see Algorithm 3.2.1 in [1]), and that the pencil
+    s*E(eps,inf)-A(eps,inf) is in staircase form.
+    This pencil contains all Kronecker column indices and infinite
+    elementary divisors of the pencil s*E - A.
+    The pencil s*E(r)-A(r) contains all Kronecker row indices and
+    finite elementary divisors of s*E - A.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04UD
+STATUS: Draft
+TITLE: Port MB04UD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04UD (slicot/src/MB04UD.f) that satisfies the following purpose::
+
+    To compute orthogonal transformations Q and Z such that the
+    transformed pencil Q'(sE-A)Z has the E matrix in column echelon
+    form, where E and A are M-by-N matrices.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04VD
+STATUS: Draft
+TITLE: Port MB04VD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04VD (slicot/src/MB04VD.f) that satisfies the following purpose::
+
+    To compute orthogonal transformations Q and Z such that the
+    transformed pencil Q'(sE-A)Z is in upper block triangular form,
+    where E is an M-by-N matrix in column echelon form (see SLICOT
+    Library routine MB04UD) and A is an M-by-N matrix.
+
+    If MODE = 'B', then the matrices A and E are transformed into the
+    following generalized Schur form by unitary transformations Q1
+    and Z1 :
+
+                     | sE(eps,inf)-A(eps,inf) |      X     |
+       Q1'(sE-A)Z1 = |------------------------|------------|.   (1)
+                     |            O           | sE(r)-A(r) |
+
+    The pencil sE(eps,inf)-A(eps,inf) is in staircase form, and it
+    contains all Kronecker column indices and infinite elementary
+    divisors of the pencil sE-A. The pencil sE(r)-A(r) contains all
+    Kronecker row indices and elementary divisors of sE-A.
+    Note: X is a pencil.
+
+    If MODE = 'T', then the submatrices having full row and column
+    rank in the pencil sE(eps,inf)-A(eps,inf) in (1) are
+    triangularized by applying unitary transformations Q2 and Z2 to
+    Q1'*(sE-A)*Z1.
+
+    If MODE = 'S', then the pencil sE(eps,inf)-A(eps,inf) in (1) is
+    separated into sE(eps)-A(eps) and sE(inf)-A(inf) by applying
+    unitary transformations Q3 and Z3 to Q2'*Q1'*(sE-A)*Z1*Z2.
+
+    This gives
+
+               | sE(eps)-A(eps) |        X       |      X     |
+               |----------------|----------------|------------|
+               |        O       | sE(inf)-A(inf) |      X     |
+    Q'(sE-A)Z =|=================================|============| (2)
+               |                                 |            |
+               |                O                | sE(r)-A(r) |
+
+    where Q = Q1*Q2*Q3 and Z = Z1*Z2*Z3.
+    Note: the pencil sE(r)-A(r) is not reduced further.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04VX
+STATUS: Draft
+TITLE: Port MB04VX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04VX (slicot/src/MB04VX.f) that satisfies the following purpose::
+
+    To separate the pencils s*E(eps)-A(eps) and s*E(inf)-A(inf) in
+    s*E(eps,inf)-A(eps,inf) using Algorithm 3.3.3 in [1].
+
+    On entry, it is assumed that the M-by-N matrices A and E have
+    been obtained after applying the Algorithms 3.2.1 and 3.3.1 to
+    the pencil s*E - A as described in [1], i.e.
+
+                       | s*E(eps,inf)-A(eps,inf) |      X      |
+       Q'(s*E - A)Z  = |-------------------------|-------------|
+                       |             0           | s*E(r)-A(r) |
+
+    Here the pencil s*E(eps,inf)-A(eps,inf) is in staircase form.
+    This pencil contains all Kronecker column indices and infinite
+    elementary divisors of the pencil s*E - A.
+    The pencil s*E(r)-A(r) contains all Kronecker row indices and
+    finite elementary divisors of s*E - A.
+    Furthermore, the submatrices having full row and column rank in
+    the pencil s*E(eps,inf)-A(eps,inf) are assumed to be
+    triangularized.
+
+    On exit, the result then is
+
+                       Q'(s*E - A)Z =
+
+         | s*E(eps)-A(eps) |        X        |      X      |
+         |-----------------|-----------------|-------------|
+         |        0        | s*E(inf)-A(inf) |      X      |
+         |===================================|=============|
+         |                                   |             |
+         |                 0                 | s*E(r)-A(r) |
+
+    Note that the pencil s*E(r)-A(r) is not reduced further.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04XD
+STATUS: Draft
+TITLE: Port MB04XD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04XD (slicot/src/MB04XD.f) that satisfies the following purpose::
+
+    To compute a basis for the left and/or right singular subspace of
+    an M-by-N matrix A corresponding to its smallest singular values.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04XY
+STATUS: Draft
+TITLE: Port MB04XY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04XY (slicot/src/MB04XY.f) that satisfies the following purpose::
+
+    To apply the Householder transformations Pj stored in factored
+    form into the columns of the array X, to the desired columns of
+    the matrix U by premultiplication, and/or the Householder
+    transformations Qj stored in factored form into the rows of the
+    array X, to the desired columns of the matrix V by
+    premultiplication. The Householder transformations Pj and Qj
+    are stored as produced by LAPACK Library routine DGEBRD.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04YD
+STATUS: Draft
+TITLE: Port MB04YD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04YD (slicot/src/MB04YD.f) that satisfies the following purpose::
+
+    To partially diagonalize the bidiagonal matrix
+
+              |q(1) e(1)  0    ...       0      |
+              | 0   q(2) e(2)            .      |
+          J = | .                        .      |                  (1)
+              | .                  e(MIN(M,N)-1)|
+              | 0   ...        ...  q(MIN(M,N)) |
+
+    using QR or QL iterations in such a way that J is split into
+    unreduced bidiagonal submatrices whose singular values are either
+    all larger than a given bound or are all smaller than (or equal
+    to) this bound. The left- and right-hand Givens rotations
+    performed on J (corresponding to each QR or QL iteration step) may
+    be optionally accumulated in the arrays U and V.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04YW
+STATUS: Draft
+TITLE: Port MB04YW
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04YW (slicot/src/MB04YW.f) that satisfies the following purpose::
+
+    To perform either one QR or QL iteration step onto the unreduced
+    bidiagonal submatrix Jk:
+
+             |D(l) E(l)    0  ...    0   |
+             | 0   D(l+1) E(l+1)     .   |
+        Jk = | .                     .   |
+             | .                     .   |
+             | .                   E(k-1)|
+             | 0   ...        ...   D(k) |
+
+    with k <= p and l >= 1, p = MIN(M,N), of the bidiagonal matrix J:
+
+             |D(1) E(1)  0    ...   0   |
+             | 0   D(2) E(2)        .   |
+         J = | .                    .   |.
+             | .                    .   |
+             | .                  E(p-1)|
+             | 0   ...        ...  D(p) |
+
+    Hereby, Jk is transformed to  S' Jk T with S and T products of
+    Givens rotations. These Givens rotations S (respectively, T) are
+    postmultiplied into U (respectively, V), if UPDATU (respectively,
+    UPDATV) is .TRUE..
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB04ZD
+STATUS: Draft
+TITLE: Port MB04ZD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB04ZD (slicot/src/MB04ZD.f) that satisfies the following purpose::
+
+    To transform a Hamiltonian matrix
+
+              ( A   G  )
+          H = (      T )                                           (1)
+              ( Q  -A  )
+
+    into a square-reduced Hamiltonian matrix
+
+               ( A'  G'  )
+          H' = (       T )                                         (2)
+               ( Q' -A'  )
+                                                                T
+    by an orthogonal symplectic similarity transformation H' = U H U,
+    where
+              (  U1   U2 )
+          U = (          ).                                        (3)
+              ( -U2   U1 )
+                                                             T
+    The square-reduced Hamiltonian matrix satisfies Q'A' - A' Q' = 0,
+    and
+
+          2       T     2     ( A''   G''  )
+        H'  :=  (U  H U)   =  (          T ).
+                              ( 0     A''  )
+
+    In addition, A'' is upper Hessenberg and G'' is skew symmetric.
+    The square roots of the eigenvalues of A'' = A'*A' + G'*Q' are the
+    eigenvalues of H.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB05MD
+STATUS: Draft
+TITLE: Port MB05MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB05MD (slicot/src/MB05MD.f) that satisfies the following purpose::
+
+    To compute exp(A*delta) where A is a real N-by-N non-defective
+    matrix with real or complex eigenvalues and delta is a scalar
+    value. The routine also returns the eigenvalues and eigenvectors
+    of A as well as (if all eigenvalues are real) the matrix product
+    exp(Lambda*delta) times the inverse of the eigenvector matrix
+    of A, where Lambda is the diagonal matrix of eigenvalues.
+    Optionally, the routine computes a balancing transformation to
+    improve the conditioning of the eigenvalues and eigenvectors.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB05MY
+STATUS: Draft
+TITLE: Port MB05MY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB05MY (slicot/src/MB05MY.f) that satisfies the following purpose::
+
+    To compute, for an N-by-N real nonsymmetric matrix A, the
+    orthogonal matrix Q reducing it to real Schur form T, the
+    eigenvalues, and the right eigenvectors of T.
+
+    The right eigenvector r(j) of T satisfies
+                     T * r(j) = lambda(j) * r(j)
+    where lambda(j) is its eigenvalue.
+
+    The matrix of right eigenvectors R is upper triangular, by
+    construction.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB05ND
+STATUS: Draft
+TITLE: Port MB05ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB05ND (slicot/src/MB05ND.f) that satisfies the following purpose::
+
+    To compute
+
+    (a)    F(delta) =  exp(A*delta) and
+
+    (b)    H(delta) =  Int[F(s) ds] from s = 0 to s = delta,
+
+    where A is a real N-by-N matrix and delta is a scalar value.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB05OD
+STATUS: Draft
+TITLE: Port MB05OD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB05OD (slicot/src/MB05OD.f) that satisfies the following purpose::
+
+    To compute exp(A*delta) where A is a real N-by-N matrix and delta
+    is a scalar value. The routine also returns the minimal number of
+    accurate digits in the 1-norm of exp(A*delta) and the number of
+    accurate digits in the 1-norm of exp(A*delta) at 95% confidence
+    level.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MB05OY
+STATUS: Draft
+TITLE: Port MB05OY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MB05OY (slicot/src/MB05OY.f) that satisfies the following purpose::
+
+    To restore a matrix after it has been transformed by applying
+    balancing transformations (permutations and scalings), as
+    determined by LAPACK Library routine DGEBAL.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC01MD
+STATUS: Draft
+TITLE: Port MC01MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC01MD (slicot/src/MC01MD.f) that satisfies the following purpose::
+
+    To calculate, for a given real polynomial P(x) and a real scalar
+    alpha, the leading K coefficients of the shifted polynomial
+                                                              K-1
+       P(x) = q(1) + q(2) * (x-alpha) + ... + q(K) * (x-alpha)   + ...
+
+    using Horner's algorithm.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC01ND
+STATUS: Draft
+TITLE: Port MC01ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC01ND (slicot/src/MC01ND.f) that satisfies the following purpose::
+
+    To compute the value of the real polynomial P(x) at a given
+    complex point x = x0 using Horner's algorithm.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC01OD
+STATUS: Draft
+TITLE: Port MC01OD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC01OD (slicot/src/MC01OD.f) that satisfies the following purpose::
+
+    To compute the coefficients of a complex polynomial P(x) from its
+    zeros.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC01PD
+STATUS: Draft
+TITLE: Port MC01PD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC01PD (slicot/src/MC01PD.f) that satisfies the following purpose::
+
+    To compute the coefficients of a real polynomial P(x) from its
+    zeros.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC01PY
+STATUS: Draft
+TITLE: Port MC01PY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC01PY (slicot/src/MC01PY.f) that satisfies the following purpose::
+
+    To compute the coefficients of a real polynomial P(x) from its
+    zeros. The coefficients are stored in decreasing order of the
+    powers of x.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC01QD
+STATUS: Draft
+TITLE: Port MC01QD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC01QD (slicot/src/MC01QD.f) that satisfies the following purpose::
+
+    To compute, for two given real polynomials A(x) and B(x), the
+    quotient polynomial Q(x) and the remainder polynomial R(x) of
+    A(x) divided by B(x).
+
+    The polynomials Q(x) and R(x) satisfy the relationship
+
+       A(x) = B(x) * Q(x) + R(x),
+
+    where the degree of R(x) is less than the degree of B(x).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC01RD
+STATUS: Draft
+TITLE: Port MC01RD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC01RD (slicot/src/MC01RD.f) that satisfies the following purpose::
+
+    To compute the coefficients of the polynomial
+
+       P(x) = P1(x) * P2(x) + alpha * P3(x),
+
+    where P1(x), P2(x) and P3(x) are given real polynomials and alpha
+    is a real scalar.
+
+    Each of the polynomials P1(x), P2(x) and P3(x) may be the zero
+    polynomial.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC01SD
+STATUS: Draft
+TITLE: Port MC01SD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC01SD (slicot/src/MC01SD.f) that satisfies the following purpose::
+
+    To scale the coefficients of the real polynomial P(x) such that
+    the coefficients of the scaled polynomial Q(x) = sP(tx) have
+    minimal variation, where s and t are real scalars.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC01SW
+STATUS: Draft
+TITLE: Port MC01SW
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC01SW (slicot/src/MC01SW.f) that satisfies the following purpose::
+
+    To find the mantissa M and the exponent E of a real number A such
+    that
+       A = M * B**E
+       1 <= ABS( M ) < B
+    if A is non-zero. If A is zero, then M and E are set to 0.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC01SX
+STATUS: Draft
+TITLE: Port MC01SX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC01SX (slicot/src/MC01SX.f) that satisfies the following purpose::
+
+    To compute the variation V of the exponents of a series of
+    non-zero floating-point numbers: a(j) = MANT(j) * beta**(E(j)),
+    where beta is the base of the machine representation of
+    floating-point numbers, i.e.,
+    V = max(E(j)) - min(E(j)), j = LB,...,UB and MANT(j) non-zero.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC01SY
+STATUS: Draft
+TITLE: Port MC01SY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC01SY (slicot/src/MC01SY.f) that satisfies the following purpose::
+
+    To find a real number A from its mantissa M and its exponent E,
+    i.e.,
+       A = M * B**E.
+    M and E need not be the standard floating-point values.
+    If ABS(A) < B**(EMIN-1), i.e. the smallest positive model number,
+    then the routine returns A = 0.
+    If M = 0, then the routine returns A = 0 regardless of the value
+    of E.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC01TD
+STATUS: Draft
+TITLE: Port MC01TD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC01TD (slicot/src/MC01TD.f) that satisfies the following purpose::
+
+    To determine whether or not a given polynomial P(x) with real
+    coefficients is stable, either in the continuous-time or discrete-
+    time case.
+
+    A polynomial is said to be stable in the continuous-time case
+    if all its zeros lie in the left half-plane, and stable in the
+    discrete-time case if all its zeros lie inside the unit circle.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC01VD
+STATUS: Draft
+TITLE: Port MC01VD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC01VD (slicot/src/MC01VD.f) that satisfies the following purpose::
+
+    To compute the roots of a quadratic equation with real
+    coefficients.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC01WD
+STATUS: Draft
+TITLE: Port MC01WD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC01WD (slicot/src/MC01WD.f) that satisfies the following purpose::
+
+    To compute, for a given real polynomial P(x) and a quadratic
+    polynomial B(x), the quotient polynomial Q(x) and the linear
+    remainder polynomial R(x) such that
+
+       P(x) = B(x) * Q(x) + R(x),
+
+                                2
+    where B(x) = u1 + u2 * x + x , R(x) = q(1) + q(2) * (u2 + x)
+    and u1, u2, q(1) and q(2) are real scalars.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC03MD
+STATUS: Draft
+TITLE: Port MC03MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC03MD (slicot/src/MC03MD.f) that satisfies the following purpose::
+
+    To compute the coefficients of the real polynomial matrix
+
+       P(x) = P1(x) * P2(x) + alpha * P3(x),
+
+    where P1(x), P2(x) and P3(x) are given real polynomial matrices
+    and alpha is a real scalar.
+
+    Each of the polynomial matrices P1(x), P2(x) and P3(x) may be the
+    zero matrix.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC03ND
+STATUS: Draft
+TITLE: Port MC03ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC03ND (slicot/src/MC03ND.f) that satisfies the following purpose::
+
+    To compute the coefficients of a minimal polynomial basis
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC03NX
+STATUS: Draft
+TITLE: Port MC03NX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC03NX (slicot/src/MC03NX.f) that satisfies the following purpose::
+
+    Given an MP-by-NP polynomial matrix of degree dp
+                                   dp-1            dp
+    P(s) = P(0) + ... + P(dp-1) * s     + P(dp) * s            (1)
+
+    the routine composes the related pencil s*E-A where
+
+        | I              |           | O          -P(dp) |
+        |   .            |           | I .           .   |
+    A = |     .          |  and  E = |   . .         .   |.    (2)
+        |       .        |           |     . O       .   |
+        |         I      |           |       I  O -P(2)  |
+        |           P(0) |           |          I -P(1)  |
+
+    ==================================================================
+    REMARK: This routine is intended to be called only from the SLICOT
+            routine MC03ND.
+    ==================================================================
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MC03NY
+STATUS: Draft
+TITLE: Port MC03NY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MC03NY (slicot/src/MC03NY.f) that satisfies the following purpose::
+
+    To determine a minimal basis of the right nullspace of the
+    subpencil s*E(eps)-A(eps) using the method given in [1] (see
+    Eqs.(4.6.8), (4.6.9)).
+    This pencil only contains Kronecker column indices, and it must be
+    in staircase form as supplied by SLICOT Library Routine MB04VD.
+    The basis vectors are represented by matrix V(s) having the form
+
+               | V11(s) V12(s) V13(s)   . .   V1n(s) |
+               |        V22(s) V23(s)         V2n(s) |
+               |               V33(s)           .    |
+        V(s) = |                  .             .    |
+               |                      .         .    |
+               |                          .     .    |
+               |                              Vnn(s) |
+
+    where n is the number of full row rank blocks in matrix A(eps) and
+
+                                              k               j-i
+        Vij(s) = Vij,0 + Vij,1*s +...+ Vij,k*s +...+ Vij,j-i*s   . (1)
+
+    In other words, Vij,k is the coefficient corresponding to degree k
+    in the matrix polynomial Vij(s).
+    Vij,k has dimensions mu(i)-by-(mu(j)-nu(j)).
+    The coefficients Vij,k are stored in the matrix VEPS as follows
+    (for the case n = 3):
+
+        sizes      m1-n1    m2-n2   m2-n2    m3-n3   m3-n3   m3-n3
+
+            m1 { | V11,0 || V12,0 | V12,1 || V13,0 | V13,1 | V13,2 ||
+                 |       ||       |       ||       |       |       ||
+     VEPS = m2 { |       || V22,0 |       || V23,0 | V23,1 |       ||
+                 |       ||       |       ||       |       |       ||
+            m3 { |       ||       |       || V33,0 |       |       ||
+
+    where mi = mu(i), ni = nu(i).
+    Matrix VEPS has dimensions nrv-by-ncv where
+      nrv = Sum(i=1,...,n) mu(i)
+      ncv = Sum(i=1,...,n) i*(mu(i)-nu(i))
+
+    ==================================================================
+    REMARK: This routine is intended to be called only from the SLICOT
+            routine MC03ND.
+    ==================================================================
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MD03AD
+STATUS: Draft
+TITLE: Port MD03AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MD03AD (slicot/src/MD03AD.f) that satisfies the following purpose::
+
+    To minimize the sum of the squares of m nonlinear functions, e, in
+    n variables, x, by a modification of the Levenberg-Marquardt
+    algorithm, using either a Cholesky-based or a conjugate gradients
+    solver. The user must provide a subroutine FCN which calculates
+    the functions and the Jacobian J (possibly by finite differences),
+    and another subroutine JPJ, which computes either J'*J + par*I
+    (if ALG = 'D'), or (J'*J + par*I)*x (if ALG = 'I'), where par is
+    the Levenberg factor, exploiting the possible structure of the
+    Jacobian matrix. Template implementations of these routines are
+    included in the SLICOT Library.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MD03BA
+STATUS: Draft
+TITLE: Port MD03BA
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MD03BA (slicot/src/MD03BA.f) that satisfies the following purpose::
+
+    To compute the QR factorization with column pivoting of an
+    m-by-n Jacobian matrix J (m >= n), that is, J*P = Q*R, where Q is
+    a matrix with orthogonal columns, P a permutation matrix, and
+    R an upper trapezoidal matrix with diagonal elements of
+    nonincreasing magnitude, and to apply the transformation Q' on
+    the error vector e (in-situ). The 1-norm of the scaled gradient
+    is also returned.
+
+    This routine is an interface to SLICOT Library routine MD03BX,
+    for solving standard nonlinear least squares problems using SLICOT
+    routine MD03BD.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MD03BB
+STATUS: Draft
+TITLE: Port MD03BB
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MD03BB (slicot/src/MD03BB.f) that satisfies the following purpose::
+
+    To determine a value for the parameter PAR such that if x solves
+    the system
+
+          A*x = b ,     sqrt(PAR)*D*x = 0 ,
+
+    in the least squares sense, where A is an m-by-n matrix, D is an
+    n-by-n nonsingular diagonal matrix, and b is an m-vector, and if
+    DELTA is a positive number, DXNORM is the Euclidean norm of D*x,
+    then either PAR is zero and
+
+          ( DXNORM - DELTA ) .LE. 0.1*DELTA ,
+
+    or PAR is positive and
+
+          ABS( DXNORM - DELTA ) .LE. 0.1*DELTA .
+
+    It is assumed that a QR factorization, with column pivoting, of A
+    is available, that is, A*P = Q*R, where P is a permutation matrix,
+    Q has orthogonal columns, and R is an upper triangular matrix
+    with diagonal elements of nonincreasing magnitude.
+    The routine needs the full upper triangle of R, the permutation
+    matrix P, and the first n components of Q'*b (' denotes the
+    transpose). On output, MD03BB also provides an upper triangular
+    matrix S such that
+
+          P'*(A'*A + PAR*D*D)*P = S'*S .
+
+    Matrix S is used in the solution process.
+
+    This routine is an interface to SLICOT Library routine MD03BY,
+    for solving standard nonlinear least squares problems using SLICOT
+    routine MD03BD.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MD03BD
+STATUS: Draft
+TITLE: Port MD03BD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MD03BD (slicot/src/MD03BD.f) that satisfies the following purpose::
+
+    To minimize the sum of the squares of m nonlinear functions, e, in
+    n variables, x, by a modification of the Levenberg-Marquardt
+    algorithm. The user must provide a subroutine FCN which calculates
+    the functions and the Jacobian (possibly by finite differences).
+    In addition, specialized subroutines QRFACT, for QR factorization
+    with pivoting of the Jacobian, and LMPARM, for the computation of
+    Levenberg-Marquardt parameter, exploiting the possible structure
+    of the Jacobian matrix, should be provided. Template
+    implementations of these routines are included in SLICOT Library.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MD03BF
+STATUS: Draft
+TITLE: Port MD03BF
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MD03BF (slicot/src/MD03BF.f) that satisfies the following purpose::
+
+    See source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MD03BX
+STATUS: Draft
+TITLE: Port MD03BX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MD03BX (slicot/src/MD03BX.f) that satisfies the following purpose::
+
+    To compute the QR factorization with column pivoting of an
+    m-by-n matrix J (m >= n), that is, J*P = Q*R, where Q is a matrix
+    with orthogonal columns, P a permutation matrix, and R an upper
+    trapezoidal matrix with diagonal elements of nonincreasing
+    magnitude, and to apply the transformation Q' on the error
+    vector e (in-situ). The 1-norm of the scaled gradient is also
+    returned. The matrix J could be the Jacobian of a nonlinear least
+    squares problem.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-MD03BY
+STATUS: Draft
+TITLE: Port MD03BY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine MD03BY (slicot/src/MD03BY.f) that satisfies the following purpose::
+
+    To determine a value for the parameter PAR such that if x solves
+    the system
+
+          A*x = b ,     sqrt(PAR)*D*x = 0 ,
+
+    in the least squares sense, where A is an m-by-n matrix, D is an
+    n-by-n nonsingular diagonal matrix, and b is an m-vector, and if
+    DELTA is a positive number, DXNORM is the Euclidean norm of D*x,
+    then either PAR is zero and
+
+          ( DXNORM - DELTA ) .LE. 0.1*DELTA ,
+
+    or PAR is positive and
+
+          ABS( DXNORM - DELTA ) .LE. 0.1*DELTA .
+
+    It is assumed that a QR factorization, with column pivoting, of A
+    is available, that is, A*P = Q*R, where P is a permutation matrix,
+    Q has orthogonal columns, and R is an upper triangular matrix
+    with diagonal elements of nonincreasing magnitude.
+    The routine needs the full upper triangle of R, the permutation
+    matrix P, and the first n components of Q'*b (' denotes the
+    transpose). On output, MD03BY also provides an upper triangular
+    matrix S such that
+
+          P'*(A'*A + PAR*D*D)*P = S'*S .
+
+    Matrix S is used in the solution process.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
