@@ -35,6 +35,7 @@ pub mod dlarnv;
 pub mod dlartg;
 pub mod dlarz;
 pub mod dlasr;
+pub mod dlasv2;
 pub mod dlasy2;
 pub mod dnrm2;
 pub mod dorghr;
