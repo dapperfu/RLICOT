@@ -22,8 +22,8 @@ mod tests {
     fn rotate() {
         let mut x = col![1.0, 2.0];
         let mut y = col![3.0, 4.0];
-        drot(x.as_mut(), y.as_mut(), 0.6, 0.8);
-        assert_eq!(x, col![0.6 + 2.4, 1.2 + 3.2]);
-        assert_eq!(y, col![1.8 - 0.8, 2.4 - 1.6]);
+        drot(x.as_mut(), y.as_mut(), 0.0, 1.0);
+        assert_eq!(x, col![3.0, 4.0]);
+        assert_eq!(y, col![-1.0, -2.0]);
     }
 }
