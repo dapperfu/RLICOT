@@ -1,0 +1,28 @@
+[DOCUMENT]
+TITLE: SLICOT Auxiliary Routines - Rust Port
+
+[REQUIREMENT]
+UID: SSS-AUX-DELCTG
+STATUS: Draft
+TITLE: Port delctg
+STATEMENT: >>>
+RLICOT SHALL provide a Rust equivalent of auxiliary routine delctg (slicot/src/delctg.f)::
+
+    See source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-AUX-SELECT
+STATUS: Draft
+TITLE: Port select
+STATEMENT: >>>
+RLICOT SHALL provide a Rust equivalent of auxiliary routine select (slicot/src/select.f)::
+
+    See source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
