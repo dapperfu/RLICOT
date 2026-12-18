@@ -45,3 +45,14 @@ gains a `clean` step that zeroes unspecified entries before comparison.
 - [x] Adapters for MB01SD, MB01QD, MB01PD
 - [x] Adapters for MB01RW, MB01RX, MB01RY, MB01XY, MB01YD, MB01ZD
 - [x] Adapters for MB01UD, MB01UW, MB01RU, MB01RD, MB01XD, MB01WD, MB01VD
+
+## Follow-up: illegal-argument inputs
+
+An illegal input must be expressible through the Rust API and trip a Fortran
+`INFO < 0` check. Shape errors reach Fortran only as a too-small leading
+dimension; faer pads column strides to multiples of 8, so these inputs use an
+8-row operand where 9 rows are required. Routines whose Fortran has no INFO
+(MA01AD, MA02*, MB01SD), whose Rust has no error path (MB01QD), or whose only
+Rust check is one Fortran cannot see (MB01XY/XD squareness) get none.
+
+- [ ] Illegal inputs for MB01TD, PD, RU, RD, RW, RX, RY, YD, ZD, UD, UW, VD, WD
