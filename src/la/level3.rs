@@ -86,8 +86,8 @@ pub fn dtrmm(
     b.copy_from(&r);
 }
 
-/// Write `alpha * p + beta * c` into the `uplo` triangle of `c` only.
-fn update_triangle(uplo: Uplo, alpha: f64, p: MatRef<'_, f64>, beta: f64, mut c: MatMut<'_, f64>) {
+/// Write `alpha * p + beta * c` into the `uplo` triangle of `c` only (BETA = 0 never reads c).
+pub(crate) fn update_triangle(uplo: Uplo, alpha: f64, p: MatRef<'_, f64>, beta: f64, mut c: MatMut<'_, f64>) {
     let n = c.nrows();
     for j in 0..n {
         let rows = if uplo == Uplo::Upper { 0..j + 1 } else { j..n };
