@@ -4,7 +4,8 @@
 use crate::error::{Error, Result};
 use crate::la::aux::EPS;
 use crate::la::dgecon::dgecon;
-use crate::la::dgetrf::{dgetrf, dgetri};
+use crate::la::dgetrf::dgetrf;
+use crate::la::dgetri::dgetri;
 use crate::la::dlange::{dlange, Norm};
 use crate::la::level3::dgemm;
 use crate::types::Trans::No;
@@ -21,10 +22,13 @@ fn inv_i_minus(x: MatRef<'_, f64>, y: MatRef<'_, f64>, info: i32) -> Result<Mat<
     let anorm = dlange(Norm::One, w.as_ref());
     let (ipiv, i2) = dgetrf(w.as_mut());
     let err = Error::Computation { info, reason: "matrix singular to working precision" };
-    if i2 > 0 || dgecon(w.as_ref(), &ipiv, anorm) < EPS {
+    if i2.is_some() || dgecon(Norm::One, w.as_ref(), anorm) < EPS {
         return Err(err);
     }
-    Ok(dgetri(w.as_ref(), &ipiv))
+    if dgetri(w.as_mut(), &ipiv).is_some() {
+        return Err(err);
+    }
+    Ok(w)
 }
 
 /// SB10LD: closed-loop system G = [AC BC; CC DC] of the plant
