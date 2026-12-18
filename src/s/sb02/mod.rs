@@ -1,11 +1,13 @@
 //! SB02 routines.
 
+mod sb02mu;
 mod sb02mv;
 mod sb02mw;
 mod sb02ou;
 mod sb02ov;
 mod sb02ow;
 mod sb02ox;
+pub use sb02mu::*;
 pub use sb02mv::*;
 pub use sb02mw::*;
 pub use sb02ou::*;
