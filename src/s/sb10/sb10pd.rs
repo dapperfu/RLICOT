@@ -3,7 +3,7 @@
 
 use crate::error::{Error, Result};
 use crate::la::aux::EPS;
-use crate::la::dgesvd::{dgesvd, dgesvd_values};
+use crate::la::dgesvd::{dgesvd_full, dgesvd_values};
 use crate::la::level3::dgemm;
 use crate::types::Trans;
 use faer::{Mat, MatMut, MatRef};
@@ -91,7 +91,7 @@ pub fn sb10pd(
     }
 
     // D12 = U12 S12 V12'.
-    let r = dgesvd(d.as_ref().submatrix(0, m1, np1, m2)).ok_or(svd_fail.clone())?;
+    let r = dgesvd_full(d.as_ref().submatrix(0, m1, np1, m2)).ok_or(svd_fail.clone())?;
     let rc1 = r.s[m2 - 1] / r.s[0];
     if rc1 <= toll {
         return Err(Error::Computation { info: 3, reason: "D12 has not full column rank" });
@@ -111,7 +111,7 @@ pub fn sb10pd(
     }
 
     // D21 = U21 S21 V21'.
-    let r = dgesvd(d.as_ref().submatrix(np1, 0, np2, m1)).ok_or(svd_fail)?;
+    let r = dgesvd_full(d.as_ref().submatrix(np1, 0, np2, m1)).ok_or(svd_fail)?;
     let rc2 = r.s[np2 - 1] / r.s[0];
     if rc2 <= toll {
         return Err(Error::Computation { info: 4, reason: "D21 has not full row rank" });
