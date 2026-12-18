@@ -3,7 +3,7 @@
 
 use crate::error::{Error, Result};
 use crate::la::dlartg::dlartg;
-use crate::la::dlasr::{dlasr, Direct};
+use crate::la::dlasr::{dlasr, Direct, Pivot};
 use crate::types::Side;
 use faer::MatMut;
 
@@ -212,10 +212,10 @@ pub fn mb04yw(
     let dir = if forward { Direct::Forward } else { Direct::Backward };
     let w = k - l + 1;
     if updatv {
-        dlasr(Side::Right, dir, &cv, &sv, v.as_mut().submatrix_mut(0, l - 1, n, w));
+        dlasr(Side::Right, Pivot::Variable, dir, &cv, &sv, v.as_mut().submatrix_mut(0, l - 1, n, w));
     }
     if updatu {
-        dlasr(Side::Right, dir, &cu, &su, u.as_mut().submatrix_mut(0, l - 1, m, w));
+        dlasr(Side::Right, Pivot::Variable, dir, &cu, &su, u.as_mut().submatrix_mut(0, l - 1, m, w));
     }
     Ok(())
 }
