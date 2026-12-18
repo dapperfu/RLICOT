@@ -78,7 +78,7 @@ pub fn dgerfs(
         for i in 0..n {
             w[i] = if w[i] > safe2 { r[i].abs() + nz * eps * w[i] } else { r[i].abs() + nz * eps * w[i] + safe1 };
         }
-        let est = dlacn2(n, |t, v| {
+        let est = dlacn2(n, |v, t| {
             if !t {
                 // KASE = 1: diag(W) * inv(op(A))'.
                 solve(transt, v);
