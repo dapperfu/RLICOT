@@ -8,6 +8,7 @@ pub mod dgeqr2;
 pub mod dger;
 pub mod dgerq2;
 pub mod dlange;
+pub mod dlansy;
 pub mod dlarf;
 pub mod dlarfg;
 pub mod dnrm2;
