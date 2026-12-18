@@ -79,8 +79,8 @@ pub fn dgelsy(mut a: MatMut<'_, f64>, mut b: MatMut<'_, f64>, rcond: f64) -> Res
             vn2[pvt] = vn2[i];
         }
         let tau = if i + 1 < m {
-            let alpha = a[(i, i)];
-            let (beta, tau) = dlarfg(alpha, a.as_mut().col_mut(i).subrows_mut(i + 1, m - i - 1));
+            let mut beta = a[(i, i)];
+            let tau = dlarfg(&mut beta, a.as_mut().col_mut(i).subrows_mut(i + 1, m - i - 1));
             a[(i, i)] = beta;
             tau
         } else {
