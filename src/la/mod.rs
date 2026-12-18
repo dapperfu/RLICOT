@@ -6,6 +6,7 @@ pub mod aux;
 pub mod dlacn2;
 pub mod dlange;
 pub mod dlantr;
+pub mod dlartg;
 pub mod dtrcon;
 pub mod dtrsm;
 pub mod level1;
