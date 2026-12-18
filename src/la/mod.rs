@@ -5,6 +5,7 @@
 pub mod aux;
 pub mod dlamch;
 pub mod dlartg;
+pub mod drot;
 pub mod level1;
 pub mod level2;
 pub mod level3;
