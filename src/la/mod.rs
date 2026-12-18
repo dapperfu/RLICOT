@@ -7,6 +7,7 @@ pub mod dgeqrf;
 pub mod dlarf;
 pub mod dlarfg;
 pub mod dlartg;
+pub mod dormqr;
 pub mod drot;
 pub mod level1;
 pub mod level2;
