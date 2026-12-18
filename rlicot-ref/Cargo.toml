@@ -12,3 +12,7 @@ rand = { version = "0.9", default-features = false, features = ["std", "small_rn
 
 [dev-dependencies]
 criterion = { version = "0.7", default-features = false, features = ["cargo_bench_support"] }
+
+[[bench]]
+name = "rust_vs_fortran"
+harness = false
