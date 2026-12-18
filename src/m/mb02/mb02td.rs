@@ -37,7 +37,8 @@ pub fn mb02td(norm: CondNorm, hnorm: f64, h: MatRef<'_, f64>, ipiv: &[usize]) ->
         return Ok(0.0);
     }
     let kase1 = if norm == CondNorm::One { 1 } else { 2 };
-    let est = dlacn2(n, |kase, x| {
+    let est = dlacn2(n, |x, t| {
+        let kase = if t { 2 } else { 1 };
         if kase == kase1 {
             for j in 0..n - 1 {
                 let jp = ipiv[j];
@@ -71,12 +72,8 @@ pub fn mb02td(norm: CondNorm, hnorm: f64, h: MatRef<'_, f64>, ipiv: &[usize]) ->
                 }
             }
         }
-        x.iter().all(|v| v.is_finite())
     });
-    Ok(match est {
-        Some(e) if e != 0.0 => (1.0 / e) / hnorm,
-        _ => 0.0,
-    })
+    Ok(if est != 0.0 && est.is_finite() { (1.0 / est) / hnorm } else { 0.0 })
 }
 
 #[cfg(test)]
