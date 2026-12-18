@@ -4,8 +4,8 @@
 
 use crate::error::{Error, Result};
 use crate::la::dgeqp3::dgeqp3;
-use crate::la::dormqr::dormqr_left;
-use crate::types::Trans;
+use crate::la::dormqr::dormqr;
+use crate::types::{Side, Trans};
 use faer::{ColMut, Mat, MatRef};
 
 /// Results of [`md03bx`].
@@ -53,7 +53,7 @@ pub fn md03bx(fnorm: f64, j: MatRef<'_, f64>, mut e: ColMut<'_, f64>) -> Result<
     }
     let mut a = j.to_owned();
     let (ipvt, tau) = dgeqp3(a.as_mut());
-    dormqr_left(Trans::Yes, a.as_ref(), &tau, e.as_mut().as_mat_mut());
+    dormqr(Side::Left, Trans::Yes, a.as_ref(), &tau, e.as_mut().as_mat_mut());
     let r = Mat::from_fn(n, n, |i, k| if i <= k { a[(i, k)] } else { 0.0 });
     let mut jnorms = vec![0.0; n];
     for i in 0..n {
