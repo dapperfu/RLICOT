@@ -2,6 +2,7 @@
 //! Names follow the reference routines; vectors are faer columns (pass
 //! `row.transpose()` for a row). Reference: plans/20261218_171119_mb01-and-blas-helpers.md
 
+pub mod aux;
 pub mod level1;
 pub mod level2;
 pub mod level3;
