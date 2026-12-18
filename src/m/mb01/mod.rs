@@ -3,6 +3,7 @@
 
 mod mb01pd;
 mod mb01qd;
+mod mb01ru;
 mod mb01rw;
 mod mb01rx;
 mod mb01ry;
@@ -15,6 +16,7 @@ mod mb01yd;
 mod mb01zd;
 pub use mb01pd::*;
 pub use mb01qd::*;
+pub use mb01ru::*;
 pub use mb01rw::*;
 pub use mb01rx::*;
 pub use mb01ry::*;
