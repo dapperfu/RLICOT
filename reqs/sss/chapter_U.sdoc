@@ -1,0 +1,76 @@
+[DOCUMENT]
+TITLE: SLICOT Chapter U: Utility Routines - Rust Port
+
+[REQUIREMENT]
+UID: SSS-UD01BD
+STATUS: Draft
+TITLE: Port UD01BD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine UD01BD (slicot/src/UD01BD.f) that satisfies the following purpose::
+
+    To read the coefficients of a matrix polynomial
+                                                   dp-1           dp
+       P(s) = P(0) + P(1) * s + . . . + P(dp-1) * s    + P(dp) * s  .
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-UD01CD
+STATUS: Draft
+TITLE: Port UD01CD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine UD01CD (slicot/src/UD01CD.f) that satisfies the following purpose::
+
+    To read the elements of a sparse matrix polynomial
+                                                   dp-1           dp
+       P(s) = P(0) + P(1) * s + . . . + P(dp-1) * s    + P(dp) * s  .
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-UD01DD
+STATUS: Draft
+TITLE: Port UD01DD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine UD01DD (slicot/src/UD01DD.f) that satisfies the following purpose::
+
+    To read the elements of a sparse matrix.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-UD01MD
+STATUS: Draft
+TITLE: Port UD01MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine UD01MD (slicot/src/UD01MD.f) that satisfies the following purpose::
+
+    To print an M-by-N real matrix A row by row. The elements of A
+    are output to 7 significant figures.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-UD01ND
+STATUS: Draft
+TITLE: Port UD01ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine UD01ND (slicot/src/UD01ND.f) that satisfies the following purpose::
+
+    To print the MP-by-NP coefficient matrices of a matrix polynomial
+                                                   dp-1           dp
+       P(s) = P(0) + P(1) * s + . . . + P(dp-1) * s    + P(dp) * s  .
+
+    The elements of the matrices are output to 7 significant figures.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
