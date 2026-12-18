@@ -3,14 +3,17 @@
 
 use crate::error::{Error, Result};
 use crate::la::dlamch::{dlamch, Mach};
+use crate::la::dgebal::dgebal_scale;
+use crate::la::dgees::dgees;
 use crate::la::dlange::{dlange, Norm};
 use crate::m::mb04::{mb04zd, Compu};
 use faer::{Mat, MatRef};
 
 /// Purpose: eigenvalues `(wr, wi)` of `A'^2 + G'F'`, where `[A' G'; F' -A'^T]` is the
 /// square-reduced form (MB04ZD) of `H(sigma) = [A -sigma I; sigma I -A^T]`.
-/// Rationale: shared by AB13ED and AB13FD; faer's eigenvalue solver on the
-/// upper Hessenberg part replaces DGEBAL/DHSEQR (same eigenvalues).
+/// Rationale: shared by AB13ED and AB13FD; DGEBAL scaling and the LAPACK QR
+/// iteration (via DGEES) are kept because the bisection decisions of AB13FD
+/// depend on rounding-level eigenvalue splits near the minimum.
 /// Reference: Req: SSS-AB13ED, plans/20261218_173616_complete-slicot-port.md
 pub(crate) fn ham_sq_eigs(a: MatRef<'_, f64>, sigma: f64) -> Result<(Vec<f64>, Vec<f64>)> {
     let n = a.nrows();
@@ -29,8 +32,12 @@ pub(crate) fn ham_sq_eigs(a: MatRef<'_, f64>, sigma: f64) -> Result<(Vec<f64>, V
             h[(i, j)] = 0.0;
         }
     }
-    let ev = h.eigenvalues().map_err(|_| Error::Computation { info: 1, reason: "the QR algorithm did not converge" })?;
-    Ok((ev.iter().map(|z| z.re).collect(), ev.iter().map(|z| z.im).collect()))
+    dgebal_scale(h.as_mut())?;
+    let (mut wr, mut wi) = (vec![0.0; n], vec![0.0; n]);
+    let mut z = Mat::<f64>::zeros(n, n);
+    dgees(h.as_mut(), z.as_mut(), &mut wr, &mut wi)
+        .map_err(|_| Error::Computation { info: 1, reason: "the QR algorithm did not converge" })?;
+    Ok((wr, wi))
 }
 
 /// Purpose: bounds `(low, high)` on beta(A), the 2-norm distance from `a` to the
