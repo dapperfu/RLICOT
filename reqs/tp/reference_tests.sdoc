@@ -1,0 +1,2125 @@
+[DOCUMENT]
+TITLE: RLICOT Test Plan
+
+[REQUIREMENT]
+UID: TP-AB01MD
+STATUS: Draft
+TITLE: Reference test for AB01MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB01MD.f with input AB01MD.dat and compare the output against AB01MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB01MD
+
+[REQUIREMENT]
+UID: TP-AB01ND
+STATUS: Draft
+TITLE: Reference test for AB01ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB01ND.f with input AB01ND.dat and compare the output against AB01ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB01ND
+
+[REQUIREMENT]
+UID: TP-AB01OD
+STATUS: Draft
+TITLE: Reference test for AB01OD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB01OD.f with input AB01OD.dat and compare the output against AB01OD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB01OD
+
+[REQUIREMENT]
+UID: TP-AB04MD
+STATUS: Draft
+TITLE: Reference test for AB04MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB04MD.f with input AB04MD.dat and compare the output against AB04MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB04MD
+
+[REQUIREMENT]
+UID: TP-AB05MD
+STATUS: Draft
+TITLE: Reference test for AB05MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB05MD.f with input AB05MD.dat and compare the output against AB05MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB05MD
+
+[REQUIREMENT]
+UID: TP-AB05ND
+STATUS: Draft
+TITLE: Reference test for AB05ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB05ND.f with input AB05ND.dat and compare the output against AB05ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB05ND
+
+[REQUIREMENT]
+UID: TP-AB05OD
+STATUS: Draft
+TITLE: Reference test for AB05OD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB05OD.f with input AB05OD.dat and compare the output against AB05OD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB05OD
+
+[REQUIREMENT]
+UID: TP-AB05PD
+STATUS: Draft
+TITLE: Reference test for AB05PD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB05PD.f with input AB05PD.dat and compare the output against AB05PD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB05PD
+
+[REQUIREMENT]
+UID: TP-AB05QD
+STATUS: Draft
+TITLE: Reference test for AB05QD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB05QD.f with input AB05QD.dat and compare the output against AB05QD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB05QD
+
+[REQUIREMENT]
+UID: TP-AB05RD
+STATUS: Draft
+TITLE: Reference test for AB05RD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB05RD.f with input AB05RD.dat and compare the output against AB05RD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB05RD
+
+[REQUIREMENT]
+UID: TP-AB07MD
+STATUS: Draft
+TITLE: Reference test for AB07MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB07MD.f with input AB07MD.dat and compare the output against AB07MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB07MD
+
+[REQUIREMENT]
+UID: TP-AB07ND
+STATUS: Draft
+TITLE: Reference test for AB07ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB07ND.f with input AB07ND.dat and compare the output against AB07ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB07ND
+
+[REQUIREMENT]
+UID: TP-AB08ND
+STATUS: Draft
+TITLE: Reference test for AB08ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB08ND.f with input AB08ND.dat and compare the output against AB08ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB08ND
+
+[REQUIREMENT]
+UID: TP-AB09AD
+STATUS: Draft
+TITLE: Reference test for AB09AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB09AD.f with input AB09AD.dat and compare the output against AB09AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB09AD
+
+[REQUIREMENT]
+UID: TP-AB09BD
+STATUS: Draft
+TITLE: Reference test for AB09BD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB09BD.f with input AB09BD.dat and compare the output against AB09BD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB09BD
+
+[REQUIREMENT]
+UID: TP-AB09CD
+STATUS: Draft
+TITLE: Reference test for AB09CD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB09CD.f with input AB09CD.dat and compare the output against AB09CD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB09CD
+
+[REQUIREMENT]
+UID: TP-AB09DD
+STATUS: Draft
+TITLE: Reference test for AB09DD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB09DD.f with input AB09DD.dat and compare the output against AB09DD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB09DD
+
+[REQUIREMENT]
+UID: TP-AB09ED
+STATUS: Draft
+TITLE: Reference test for AB09ED
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB09ED.f with input AB09ED.dat and compare the output against AB09ED.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB09ED
+
+[REQUIREMENT]
+UID: TP-AB09FD
+STATUS: Draft
+TITLE: Reference test for AB09FD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB09FD.f with input AB09FD.dat and compare the output against AB09FD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB09FD
+
+[REQUIREMENT]
+UID: TP-AB09GD
+STATUS: Draft
+TITLE: Reference test for AB09GD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB09GD.f with input AB09GD.dat and compare the output against AB09GD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB09GD
+
+[REQUIREMENT]
+UID: TP-AB09HD
+STATUS: Draft
+TITLE: Reference test for AB09HD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB09HD.f with input AB09HD.dat and compare the output against AB09HD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB09HD
+
+[REQUIREMENT]
+UID: TP-AB09ID
+STATUS: Draft
+TITLE: Reference test for AB09ID
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB09ID.f with input AB09ID.dat and compare the output against AB09ID.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB09ID
+
+[REQUIREMENT]
+UID: TP-AB09JD
+STATUS: Draft
+TITLE: Reference test for AB09JD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB09JD.f with input AB09JD.dat and compare the output against AB09JD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB09JD
+
+[REQUIREMENT]
+UID: TP-AB09KD
+STATUS: Draft
+TITLE: Reference test for AB09KD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB09KD.f with input AB09KD.dat and compare the output against AB09KD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB09KD
+
+[REQUIREMENT]
+UID: TP-AB09MD
+STATUS: Draft
+TITLE: Reference test for AB09MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB09MD.f with input AB09MD.dat and compare the output against AB09MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB09MD
+
+[REQUIREMENT]
+UID: TP-AB09ND
+STATUS: Draft
+TITLE: Reference test for AB09ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB09ND.f with input AB09ND.dat and compare the output against AB09ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB09ND
+
+[REQUIREMENT]
+UID: TP-AB13AD
+STATUS: Draft
+TITLE: Reference test for AB13AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB13AD.f with input AB13AD.dat and compare the output against AB13AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB13AD
+
+[REQUIREMENT]
+UID: TP-AB13BD
+STATUS: Draft
+TITLE: Reference test for AB13BD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB13BD.f with input AB13BD.dat and compare the output against AB13BD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB13BD
+
+[REQUIREMENT]
+UID: TP-AB13CD
+STATUS: Draft
+TITLE: Reference test for AB13CD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB13CD.f with input AB13CD.dat and compare the output against AB13CD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB13CD
+
+[REQUIREMENT]
+UID: TP-AB13DD
+STATUS: Draft
+TITLE: Reference test for AB13DD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB13DD.f with input AB13DD.dat and compare the output against AB13DD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB13DD
+
+[REQUIREMENT]
+UID: TP-AB13ED
+STATUS: Draft
+TITLE: Reference test for AB13ED
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB13ED.f with input AB13ED.dat and compare the output against AB13ED.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB13ED
+
+[REQUIREMENT]
+UID: TP-AB13FD
+STATUS: Draft
+TITLE: Reference test for AB13FD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB13FD.f with input AB13FD.dat and compare the output against AB13FD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB13FD
+
+[REQUIREMENT]
+UID: TP-AB13MD
+STATUS: Draft
+TITLE: Reference test for AB13MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAB13MD.f with input AB13MD.dat and compare the output against AB13MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AB13MD
+
+[REQUIREMENT]
+UID: TP-AG08BD
+STATUS: Draft
+TITLE: Reference test for AG08BD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TAG08BD.f with input AG08BD.dat and compare the output against AG08BD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-AG08BD
+
+[REQUIREMENT]
+UID: TP-BB01AD
+STATUS: Draft
+TITLE: Reference test for BB01AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TBB01AD.f with input BB01AD.dat and compare the output against BB01AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-BB01AD
+
+[REQUIREMENT]
+UID: TP-BB02AD
+STATUS: Draft
+TITLE: Reference test for BB02AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TBB02AD.f with input BB02AD.dat and compare the output against BB02AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-BB02AD
+
+[REQUIREMENT]
+UID: TP-BB03AD
+STATUS: Draft
+TITLE: Reference test for BB03AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TBB03AD.f with input BB03AD.dat and compare the output against BB03AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-BB03AD
+
+[REQUIREMENT]
+UID: TP-BB04AD
+STATUS: Draft
+TITLE: Reference test for BB04AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TBB04AD.f with input BB04AD.dat and compare the output against BB04AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-BB04AD
+
+[REQUIREMENT]
+UID: TP-BD01AD
+STATUS: Draft
+TITLE: Reference test for BD01AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TBD01AD.f with input BD01AD.dat and compare the output against BD01AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-BD01AD
+
+[REQUIREMENT]
+UID: TP-BD02AD
+STATUS: Draft
+TITLE: Reference test for BD02AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TBD02AD.f with input BD02AD.dat and compare the output against BD02AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-BD02AD
+
+[REQUIREMENT]
+UID: TP-DE01OD
+STATUS: Draft
+TITLE: Reference test for DE01OD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TDE01OD.f with input DE01OD.dat and compare the output against DE01OD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-DE01OD
+
+[REQUIREMENT]
+UID: TP-DE01PD
+STATUS: Draft
+TITLE: Reference test for DE01PD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TDE01PD.f with input DE01PD.dat and compare the output against DE01PD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-DE01PD
+
+[REQUIREMENT]
+UID: TP-DF01MD
+STATUS: Draft
+TITLE: Reference test for DF01MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TDF01MD.f with input DF01MD.dat and compare the output against DF01MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-DF01MD
+
+[REQUIREMENT]
+UID: TP-DG01MD
+STATUS: Draft
+TITLE: Reference test for DG01MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TDG01MD.f with input DG01MD.dat and compare the output against DG01MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-DG01MD
+
+[REQUIREMENT]
+UID: TP-DG01ND
+STATUS: Draft
+TITLE: Reference test for DG01ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TDG01ND.f with input DG01ND.dat and compare the output against DG01ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-DG01ND
+
+[REQUIREMENT]
+UID: TP-DG01OD
+STATUS: Draft
+TITLE: Reference test for DG01OD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TDG01OD.f with input DG01OD.dat and compare the output against DG01OD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-DG01OD
+
+[REQUIREMENT]
+UID: TP-DK01MD
+STATUS: Draft
+TITLE: Reference test for DK01MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TDK01MD.f with input DK01MD.dat and compare the output against DK01MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-DK01MD
+
+[REQUIREMENT]
+UID: TP-FB01QD
+STATUS: Draft
+TITLE: Reference test for FB01QD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TFB01QD.f with input FB01QD.dat and compare the output against FB01QD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-FB01QD
+
+[REQUIREMENT]
+UID: TP-FB01RD
+STATUS: Draft
+TITLE: Reference test for FB01RD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TFB01RD.f with input FB01RD.dat and compare the output against FB01RD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-FB01RD
+
+[REQUIREMENT]
+UID: TP-FB01SD
+STATUS: Draft
+TITLE: Reference test for FB01SD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TFB01SD.f with input FB01SD.dat and compare the output against FB01SD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-FB01SD
+
+[REQUIREMENT]
+UID: TP-FB01TD
+STATUS: Draft
+TITLE: Reference test for FB01TD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TFB01TD.f with input FB01TD.dat and compare the output against FB01TD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-FB01TD
+
+[REQUIREMENT]
+UID: TP-FB01VD
+STATUS: Draft
+TITLE: Reference test for FB01VD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TFB01VD.f with input FB01VD.dat and compare the output against FB01VD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-FB01VD
+
+[REQUIREMENT]
+UID: TP-FD01AD
+STATUS: Draft
+TITLE: Reference test for FD01AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TFD01AD.f with input FD01AD.dat and compare the output against FD01AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-FD01AD
+
+[REQUIREMENT]
+UID: TP-IB01AD
+STATUS: Draft
+TITLE: Reference test for IB01AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TIB01AD.f with input IB01AD.dat and compare the output against IB01AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-IB01AD
+
+[REQUIREMENT]
+UID: TP-IB01BD
+STATUS: Draft
+TITLE: Reference test for IB01BD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TIB01BD.f with input IB01BD.dat and compare the output against IB01BD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-IB01BD
+
+[REQUIREMENT]
+UID: TP-IB01CD
+STATUS: Draft
+TITLE: Reference test for IB01CD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TIB01CD.f with input IB01CD.dat and compare the output against IB01CD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-IB01CD
+
+[REQUIREMENT]
+UID: TP-IB03AD
+STATUS: Draft
+TITLE: Reference test for IB03AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TIB03AD.f with input IB03AD.dat and compare the output against IB03AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-IB03AD
+
+[REQUIREMENT]
+UID: TP-IB03BD
+STATUS: Draft
+TITLE: Reference test for IB03BD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TIB03BD.f with input IB03BD.dat and compare the output against IB03BD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-IB03BD
+
+[REQUIREMENT]
+UID: TP-MB01TD
+STATUS: Draft
+TITLE: Reference test for MB01TD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB01TD.f with input MB01TD.dat and compare the output against MB01TD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB01TD
+
+[REQUIREMENT]
+UID: TP-MB02CD
+STATUS: Draft
+TITLE: Reference test for MB02CD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB02CD.f with input MB02CD.dat and compare the output against MB02CD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB02CD
+
+[REQUIREMENT]
+UID: TP-MB02DD
+STATUS: Draft
+TITLE: Reference test for MB02DD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB02DD.f with input MB02DD.dat and compare the output against MB02DD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB02DD
+
+[REQUIREMENT]
+UID: TP-MB02ED
+STATUS: Draft
+TITLE: Reference test for MB02ED
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB02ED.f with input MB02ED.dat and compare the output against MB02ED.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB02ED
+
+[REQUIREMENT]
+UID: TP-MB02FD
+STATUS: Draft
+TITLE: Reference test for MB02FD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB02FD.f with input MB02FD.dat and compare the output against MB02FD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB02FD
+
+[REQUIREMENT]
+UID: TP-MB02GD
+STATUS: Draft
+TITLE: Reference test for MB02GD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB02GD.f with input MB02GD.dat and compare the output against MB02GD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB02GD
+
+[REQUIREMENT]
+UID: TP-MB02HD
+STATUS: Draft
+TITLE: Reference test for MB02HD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB02HD.f with input MB02HD.dat and compare the output against MB02HD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB02HD
+
+[REQUIREMENT]
+UID: TP-MB02ID
+STATUS: Draft
+TITLE: Reference test for MB02ID
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB02ID.f with input MB02ID.dat and compare the output against MB02ID.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB02ID
+
+[REQUIREMENT]
+UID: TP-MB02JD
+STATUS: Draft
+TITLE: Reference test for MB02JD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB02JD.f with input MB02JD.dat and compare the output against MB02JD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB02JD
+
+[REQUIREMENT]
+UID: TP-MB02JX
+STATUS: Draft
+TITLE: Reference test for MB02JX
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB02JX.f with input MB02JX.dat and compare the output against MB02JX.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB02JX
+
+[REQUIREMENT]
+UID: TP-MB02KD
+STATUS: Draft
+TITLE: Reference test for MB02KD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB02KD.f with input MB02KD.dat and compare the output against MB02KD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB02KD
+
+[REQUIREMENT]
+UID: TP-MB02MD
+STATUS: Draft
+TITLE: Reference test for MB02MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB02MD.f with input MB02MD.dat and compare the output against MB02MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB02MD
+
+[REQUIREMENT]
+UID: TP-MB02ND
+STATUS: Draft
+TITLE: Reference test for MB02ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB02ND.f with input MB02ND.dat and compare the output against MB02ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB02ND
+
+[REQUIREMENT]
+UID: TP-MB02QD
+STATUS: Draft
+TITLE: Reference test for MB02QD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB02QD.f with input MB02QD.dat and compare the output against MB02QD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB02QD
+
+[REQUIREMENT]
+UID: TP-MB02SD
+STATUS: Draft
+TITLE: Reference test for MB02SD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB02SD.f with input MB02SD.dat and compare the output against MB02SD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB02SD
+
+[REQUIREMENT]
+UID: TP-MB02VD
+STATUS: Draft
+TITLE: Reference test for MB02VD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB02VD.f with input MB02VD.dat and compare the output against MB02VD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB02VD
+
+[REQUIREMENT]
+UID: TP-MB03MD
+STATUS: Draft
+TITLE: Reference test for MB03MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB03MD.f with input MB03MD.dat and compare the output against MB03MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB03MD
+
+[REQUIREMENT]
+UID: TP-MB03ND
+STATUS: Draft
+TITLE: Reference test for MB03ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB03ND.f with input MB03ND.dat and compare the output against MB03ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB03ND
+
+[REQUIREMENT]
+UID: TP-MB03OD
+STATUS: Draft
+TITLE: Reference test for MB03OD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB03OD.f with input MB03OD.dat and compare the output against MB03OD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB03OD
+
+[REQUIREMENT]
+UID: TP-MB03PD
+STATUS: Draft
+TITLE: Reference test for MB03PD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB03PD.f with input MB03PD.dat and compare the output against MB03PD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB03PD
+
+[REQUIREMENT]
+UID: TP-MB03QD
+STATUS: Draft
+TITLE: Reference test for MB03QD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB03QD.f with input MB03QD.dat and compare the output against MB03QD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB03QD
+
+[REQUIREMENT]
+UID: TP-MB03RD
+STATUS: Draft
+TITLE: Reference test for MB03RD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB03RD.f with input MB03RD.dat and compare the output against MB03RD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB03RD
+
+[REQUIREMENT]
+UID: TP-MB03SD
+STATUS: Draft
+TITLE: Reference test for MB03SD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB03SD.f with input MB03SD.dat and compare the output against MB03SD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB03SD
+
+[REQUIREMENT]
+UID: TP-MB03UD
+STATUS: Draft
+TITLE: Reference test for MB03UD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB03UD.f with input MB03UD.dat and compare the output against MB03UD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB03UD
+
+[REQUIREMENT]
+UID: TP-MB03VD
+STATUS: Draft
+TITLE: Reference test for MB03VD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB03VD.f with input MB03VD.dat and compare the output against MB03VD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB03VD
+
+[REQUIREMENT]
+UID: TP-MB03WD
+STATUS: Draft
+TITLE: Reference test for MB03WD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB03WD.f with input MB03WD.dat and compare the output against MB03WD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB03WD
+
+[REQUIREMENT]
+UID: TP-MB04DY
+STATUS: Draft
+TITLE: Reference test for MB04DY
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB04DY.f with input MB04DY.dat and compare the output against MB04DY.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB04DY
+
+[REQUIREMENT]
+UID: TP-MB04GD
+STATUS: Draft
+TITLE: Reference test for MB04GD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB04GD.f with input MB04GD.dat and compare the output against MB04GD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB04GD
+
+[REQUIREMENT]
+UID: TP-MB04MD
+STATUS: Draft
+TITLE: Reference test for MB04MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB04MD.f with input MB04MD.dat and compare the output against MB04MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB04MD
+
+[REQUIREMENT]
+UID: TP-MB04OD
+STATUS: Draft
+TITLE: Reference test for MB04OD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB04OD.f with input MB04OD.dat and compare the output against MB04OD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB04OD
+
+[REQUIREMENT]
+UID: TP-MB04UD
+STATUS: Draft
+TITLE: Reference test for MB04UD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB04UD.f with input MB04UD.dat and compare the output against MB04UD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB04UD
+
+[REQUIREMENT]
+UID: TP-MB04VD
+STATUS: Draft
+TITLE: Reference test for MB04VD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB04VD.f with input MB04VD.dat and compare the output against MB04VD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB04VD
+
+[REQUIREMENT]
+UID: TP-MB04XD
+STATUS: Draft
+TITLE: Reference test for MB04XD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB04XD.f with input MB04XD.dat and compare the output against MB04XD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB04XD
+
+[REQUIREMENT]
+UID: TP-MB04YD
+STATUS: Draft
+TITLE: Reference test for MB04YD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB04YD.f with input MB04YD.dat and compare the output against MB04YD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB04YD
+
+[REQUIREMENT]
+UID: TP-MB04ZD
+STATUS: Draft
+TITLE: Reference test for MB04ZD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB04ZD.f with input MB04ZD.dat and compare the output against MB04ZD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB04ZD
+
+[REQUIREMENT]
+UID: TP-MB05MD
+STATUS: Draft
+TITLE: Reference test for MB05MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB05MD.f with input MB05MD.dat and compare the output against MB05MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB05MD
+
+[REQUIREMENT]
+UID: TP-MB05ND
+STATUS: Draft
+TITLE: Reference test for MB05ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB05ND.f with input MB05ND.dat and compare the output against MB05ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB05ND
+
+[REQUIREMENT]
+UID: TP-MB05OD
+STATUS: Draft
+TITLE: Reference test for MB05OD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMB05OD.f with input MB05OD.dat and compare the output against MB05OD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MB05OD
+
+[REQUIREMENT]
+UID: TP-MC01MD
+STATUS: Draft
+TITLE: Reference test for MC01MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMC01MD.f with input MC01MD.dat and compare the output against MC01MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MC01MD
+
+[REQUIREMENT]
+UID: TP-MC01ND
+STATUS: Draft
+TITLE: Reference test for MC01ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMC01ND.f with input MC01ND.dat and compare the output against MC01ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MC01ND
+
+[REQUIREMENT]
+UID: TP-MC01OD
+STATUS: Draft
+TITLE: Reference test for MC01OD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMC01OD.f with input MC01OD.dat and compare the output against MC01OD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MC01OD
+
+[REQUIREMENT]
+UID: TP-MC01PD
+STATUS: Draft
+TITLE: Reference test for MC01PD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMC01PD.f with input MC01PD.dat and compare the output against MC01PD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MC01PD
+
+[REQUIREMENT]
+UID: TP-MC01QD
+STATUS: Draft
+TITLE: Reference test for MC01QD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMC01QD.f with input MC01QD.dat and compare the output against MC01QD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MC01QD
+
+[REQUIREMENT]
+UID: TP-MC01RD
+STATUS: Draft
+TITLE: Reference test for MC01RD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMC01RD.f with input MC01RD.dat and compare the output against MC01RD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MC01RD
+
+[REQUIREMENT]
+UID: TP-MC01SD
+STATUS: Draft
+TITLE: Reference test for MC01SD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMC01SD.f with input MC01SD.dat and compare the output against MC01SD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MC01SD
+
+[REQUIREMENT]
+UID: TP-MC01TD
+STATUS: Draft
+TITLE: Reference test for MC01TD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMC01TD.f with input MC01TD.dat and compare the output against MC01TD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MC01TD
+
+[REQUIREMENT]
+UID: TP-MC01VD
+STATUS: Draft
+TITLE: Reference test for MC01VD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMC01VD.f with input MC01VD.dat and compare the output against MC01VD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MC01VD
+
+[REQUIREMENT]
+UID: TP-MC01WD
+STATUS: Draft
+TITLE: Reference test for MC01WD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMC01WD.f with input MC01WD.dat and compare the output against MC01WD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MC01WD
+
+[REQUIREMENT]
+UID: TP-MC03MD
+STATUS: Draft
+TITLE: Reference test for MC03MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMC03MD.f with input MC03MD.dat and compare the output against MC03MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MC03MD
+
+[REQUIREMENT]
+UID: TP-MC03ND
+STATUS: Draft
+TITLE: Reference test for MC03ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMC03ND.f with input MC03ND.dat and compare the output against MC03ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MC03ND
+
+[REQUIREMENT]
+UID: TP-MD03AD
+STATUS: Draft
+TITLE: Reference test for MD03AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMD03AD.f with input MD03AD.dat and compare the output against MD03AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MD03AD
+
+[REQUIREMENT]
+UID: TP-MD03BD
+STATUS: Draft
+TITLE: Reference test for MD03BD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TMD03BD.f with input MD03BD.dat and compare the output against MD03BD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-MD03BD
+
+[REQUIREMENT]
+UID: TP-SB01BD
+STATUS: Draft
+TITLE: Reference test for SB01BD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB01BD.f with input SB01BD.dat and compare the output against SB01BD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB01BD
+
+[REQUIREMENT]
+UID: TP-SB01DD
+STATUS: Draft
+TITLE: Reference test for SB01DD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB01DD.f with input SB01DD.dat and compare the output against SB01DD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB01DD
+
+[REQUIREMENT]
+UID: TP-SB01MD
+STATUS: Draft
+TITLE: Reference test for SB01MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB01MD.f with input SB01MD.dat and compare the output against SB01MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB01MD
+
+[REQUIREMENT]
+UID: TP-SB02MD
+STATUS: Draft
+TITLE: Reference test for SB02MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB02MD.f with input SB02MD.dat and compare the output against SB02MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB02MD
+
+[REQUIREMENT]
+UID: TP-SB02ND
+STATUS: Draft
+TITLE: Reference test for SB02ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB02ND.f with input SB02ND.dat and compare the output against SB02ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB02ND
+
+[REQUIREMENT]
+UID: TP-SB02OD
+STATUS: Draft
+TITLE: Reference test for SB02OD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB02OD.f with input SB02OD.dat and compare the output against SB02OD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB02OD
+
+[REQUIREMENT]
+UID: TP-SB02PD
+STATUS: Draft
+TITLE: Reference test for SB02PD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB02PD.f with input SB02PD.dat and compare the output against SB02PD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB02PD
+
+[REQUIREMENT]
+UID: TP-SB02QD
+STATUS: Draft
+TITLE: Reference test for SB02QD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB02QD.f with input SB02QD.dat and compare the output against SB02QD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB02QD
+
+[REQUIREMENT]
+UID: TP-SB02RD
+STATUS: Draft
+TITLE: Reference test for SB02RD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB02RD.f with input SB02RD.dat and compare the output against SB02RD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB02RD
+
+[REQUIREMENT]
+UID: TP-SB02SD
+STATUS: Draft
+TITLE: Reference test for SB02SD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB02SD.f with input SB02SD.dat and compare the output against SB02SD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB02SD
+
+[REQUIREMENT]
+UID: TP-SB03MD
+STATUS: Draft
+TITLE: Reference test for SB03MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB03MD.f with input SB03MD.dat and compare the output against SB03MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB03MD
+
+[REQUIREMENT]
+UID: TP-SB03OD
+STATUS: Draft
+TITLE: Reference test for SB03OD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB03OD.f with input SB03OD.dat and compare the output against SB03OD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB03OD
+
+[REQUIREMENT]
+UID: TP-SB03QD
+STATUS: Draft
+TITLE: Reference test for SB03QD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB03QD.f with input SB03QD.dat and compare the output against SB03QD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB03QD
+
+[REQUIREMENT]
+UID: TP-SB03SD
+STATUS: Draft
+TITLE: Reference test for SB03SD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB03SD.f with input SB03SD.dat and compare the output against SB03SD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB03SD
+
+[REQUIREMENT]
+UID: TP-SB03TD
+STATUS: Draft
+TITLE: Reference test for SB03TD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB03TD.f with input SB03TD.dat and compare the output against SB03TD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB03TD
+
+[REQUIREMENT]
+UID: TP-SB03UD
+STATUS: Draft
+TITLE: Reference test for SB03UD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB03UD.f with input SB03UD.dat and compare the output against SB03UD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB03UD
+
+[REQUIREMENT]
+UID: TP-SB04MD
+STATUS: Draft
+TITLE: Reference test for SB04MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB04MD.f with input SB04MD.dat and compare the output against SB04MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB04MD
+
+[REQUIREMENT]
+UID: TP-SB04ND
+STATUS: Draft
+TITLE: Reference test for SB04ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB04ND.f with input SB04ND.dat and compare the output against SB04ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB04ND
+
+[REQUIREMENT]
+UID: TP-SB04OD
+STATUS: Draft
+TITLE: Reference test for SB04OD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB04OD.f with input SB04OD.dat and compare the output against SB04OD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB04OD
+
+[REQUIREMENT]
+UID: TP-SB04PD
+STATUS: Draft
+TITLE: Reference test for SB04PD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB04PD.f with input SB04PD.dat and compare the output against SB04PD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB04PD
+
+[REQUIREMENT]
+UID: TP-SB04QD
+STATUS: Draft
+TITLE: Reference test for SB04QD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB04QD.f with input SB04QD.dat and compare the output against SB04QD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB04QD
+
+[REQUIREMENT]
+UID: TP-SB04RD
+STATUS: Draft
+TITLE: Reference test for SB04RD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB04RD.f with input SB04RD.dat and compare the output against SB04RD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB04RD
+
+[REQUIREMENT]
+UID: TP-SB06ND
+STATUS: Draft
+TITLE: Reference test for SB06ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB06ND.f with input SB06ND.dat and compare the output against SB06ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB06ND
+
+[REQUIREMENT]
+UID: TP-SB08CD
+STATUS: Draft
+TITLE: Reference test for SB08CD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB08CD.f with input SB08CD.dat and compare the output against SB08CD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB08CD
+
+[REQUIREMENT]
+UID: TP-SB08DD
+STATUS: Draft
+TITLE: Reference test for SB08DD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB08DD.f with input SB08DD.dat and compare the output against SB08DD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB08DD
+
+[REQUIREMENT]
+UID: TP-SB08ED
+STATUS: Draft
+TITLE: Reference test for SB08ED
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB08ED.f with input SB08ED.dat and compare the output against SB08ED.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB08ED
+
+[REQUIREMENT]
+UID: TP-SB08FD
+STATUS: Draft
+TITLE: Reference test for SB08FD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB08FD.f with input SB08FD.dat and compare the output against SB08FD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB08FD
+
+[REQUIREMENT]
+UID: TP-SB08MD
+STATUS: Draft
+TITLE: Reference test for SB08MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB08MD.f with input SB08MD.dat and compare the output against SB08MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB08MD
+
+[REQUIREMENT]
+UID: TP-SB08ND
+STATUS: Draft
+TITLE: Reference test for SB08ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB08ND.f with input SB08ND.dat and compare the output against SB08ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB08ND
+
+[REQUIREMENT]
+UID: TP-SB09MD
+STATUS: Draft
+TITLE: Reference test for SB09MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB09MD.f with input SB09MD.dat and compare the output against SB09MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB09MD
+
+[REQUIREMENT]
+UID: TP-SB10DD
+STATUS: Draft
+TITLE: Reference test for SB10DD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB10DD.f with input SB10DD.dat and compare the output against SB10DD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB10DD
+
+[REQUIREMENT]
+UID: TP-SB10ED
+STATUS: Draft
+TITLE: Reference test for SB10ED
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB10ED.f with input SB10ED.dat and compare the output against SB10ED.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB10ED
+
+[REQUIREMENT]
+UID: TP-SB10FD
+STATUS: Draft
+TITLE: Reference test for SB10FD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB10FD.f with input SB10FD.dat and compare the output against SB10FD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB10FD
+
+[REQUIREMENT]
+UID: TP-SB10HD
+STATUS: Draft
+TITLE: Reference test for SB10HD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB10HD.f with input SB10HD.dat and compare the output against SB10HD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB10HD
+
+[REQUIREMENT]
+UID: TP-SB10ID
+STATUS: Draft
+TITLE: Reference test for SB10ID
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB10ID.f with input SB10ID.dat and compare the output against SB10ID.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB10ID
+
+[REQUIREMENT]
+UID: TP-SB10KD
+STATUS: Draft
+TITLE: Reference test for SB10KD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB10KD.f with input SB10KD.dat and compare the output against SB10KD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB10KD
+
+[REQUIREMENT]
+UID: TP-SB10ZD
+STATUS: Draft
+TITLE: Reference test for SB10ZD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB10ZD.f with input SB10ZD.dat and compare the output against SB10ZD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB10ZD
+
+[REQUIREMENT]
+UID: TP-SB16AD
+STATUS: Draft
+TITLE: Reference test for SB16AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB16AD.f with input SB16AD.dat and compare the output against SB16AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB16AD
+
+[REQUIREMENT]
+UID: TP-SB16BD
+STATUS: Draft
+TITLE: Reference test for SB16BD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB16BD.f with input SB16BD.dat and compare the output against SB16BD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB16BD
+
+[REQUIREMENT]
+UID: TP-SB16CD
+STATUS: Draft
+TITLE: Reference test for SB16CD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSB16CD.f with input SB16CD.dat and compare the output against SB16CD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SB16CD
+
+[REQUIREMENT]
+UID: TP-SG02AD
+STATUS: Draft
+TITLE: Reference test for SG02AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSG02AD.f with input SG02AD.dat and compare the output against SG02AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SG02AD
+
+[REQUIREMENT]
+UID: TP-SG03AD
+STATUS: Draft
+TITLE: Reference test for SG03AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSG03AD.f with input SG03AD.dat and compare the output against SG03AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SG03AD
+
+[REQUIREMENT]
+UID: TP-SG03BD
+STATUS: Draft
+TITLE: Reference test for SG03BD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TSG03BD.f with input SG03BD.dat and compare the output against SG03BD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-SG03BD
+
+[REQUIREMENT]
+UID: TP-TB01ID
+STATUS: Draft
+TITLE: Reference test for TB01ID
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTB01ID.f with input TB01ID.dat and compare the output against TB01ID.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TB01ID
+
+[REQUIREMENT]
+UID: TP-TB01KD
+STATUS: Draft
+TITLE: Reference test for TB01KD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTB01KD.f with input TB01KD.dat and compare the output against TB01KD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TB01KD
+
+[REQUIREMENT]
+UID: TP-TB01LD
+STATUS: Draft
+TITLE: Reference test for TB01LD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTB01LD.f with input TB01LD.dat and compare the output against TB01LD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TB01LD
+
+[REQUIREMENT]
+UID: TP-TB01MD
+STATUS: Draft
+TITLE: Reference test for TB01MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTB01MD.f with input TB01MD.dat and compare the output against TB01MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TB01MD
+
+[REQUIREMENT]
+UID: TP-TB01ND
+STATUS: Draft
+TITLE: Reference test for TB01ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTB01ND.f with input TB01ND.dat and compare the output against TB01ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TB01ND
+
+[REQUIREMENT]
+UID: TP-TB01PD
+STATUS: Draft
+TITLE: Reference test for TB01PD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTB01PD.f with input TB01PD.dat and compare the output against TB01PD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TB01PD
+
+[REQUIREMENT]
+UID: TP-TB01TD
+STATUS: Draft
+TITLE: Reference test for TB01TD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTB01TD.f with input TB01TD.dat and compare the output against TB01TD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TB01TD
+
+[REQUIREMENT]
+UID: TP-TB01UD
+STATUS: Draft
+TITLE: Reference test for TB01UD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTB01UD.f with input TB01UD.dat and compare the output against TB01UD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TB01UD
+
+[REQUIREMENT]
+UID: TP-TB01WD
+STATUS: Draft
+TITLE: Reference test for TB01WD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTB01WD.f with input TB01WD.dat and compare the output against TB01WD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TB01WD
+
+[REQUIREMENT]
+UID: TP-TB01ZD
+STATUS: Draft
+TITLE: Reference test for TB01ZD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTB01ZD.f with input TB01ZD.dat and compare the output against TB01ZD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TB01ZD
+
+[REQUIREMENT]
+UID: TP-TB03AD
+STATUS: Draft
+TITLE: Reference test for TB03AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTB03AD.f with input TB03AD.dat and compare the output against TB03AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TB03AD
+
+[REQUIREMENT]
+UID: TP-TB04AD
+STATUS: Draft
+TITLE: Reference test for TB04AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTB04AD.f with input TB04AD.dat and compare the output against TB04AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TB04AD
+
+[REQUIREMENT]
+UID: TP-TB04BD
+STATUS: Draft
+TITLE: Reference test for TB04BD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTB04BD.f with input TB04BD.dat and compare the output against TB04BD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TB04BD
+
+[REQUIREMENT]
+UID: TP-TB04CD
+STATUS: Draft
+TITLE: Reference test for TB04CD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTB04CD.f with input TB04CD.dat and compare the output against TB04CD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TB04CD
+
+[REQUIREMENT]
+UID: TP-TB05AD
+STATUS: Draft
+TITLE: Reference test for TB05AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTB05AD.f with input TB05AD.dat and compare the output against TB05AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TB05AD
+
+[REQUIREMENT]
+UID: TP-TC01OD
+STATUS: Draft
+TITLE: Reference test for TC01OD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTC01OD.f with input TC01OD.dat and compare the output against TC01OD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TC01OD
+
+[REQUIREMENT]
+UID: TP-TC04AD
+STATUS: Draft
+TITLE: Reference test for TC04AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTC04AD.f with input TC04AD.dat and compare the output against TC04AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TC04AD
+
+[REQUIREMENT]
+UID: TP-TC05AD
+STATUS: Draft
+TITLE: Reference test for TC05AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTC05AD.f with input TC05AD.dat and compare the output against TC05AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TC05AD
+
+[REQUIREMENT]
+UID: TP-TD03AD
+STATUS: Draft
+TITLE: Reference test for TD03AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTD03AD.f with input TD03AD.dat and compare the output against TD03AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TD03AD
+
+[REQUIREMENT]
+UID: TP-TD04AD
+STATUS: Draft
+TITLE: Reference test for TD04AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTD04AD.f with input TD04AD.dat and compare the output against TD04AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TD04AD
+
+[REQUIREMENT]
+UID: TP-TD05AD
+STATUS: Draft
+TITLE: Reference test for TD05AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTD05AD.f with input TD05AD.dat and compare the output against TD05AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TD05AD
+
+[REQUIREMENT]
+UID: TP-TF01MD
+STATUS: Draft
+TITLE: Reference test for TF01MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTF01MD.f with input TF01MD.dat and compare the output against TF01MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TF01MD
+
+[REQUIREMENT]
+UID: TP-TF01ND
+STATUS: Draft
+TITLE: Reference test for TF01ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTF01ND.f with input TF01ND.dat and compare the output against TF01ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TF01ND
+
+[REQUIREMENT]
+UID: TP-TF01OD
+STATUS: Draft
+TITLE: Reference test for TF01OD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTF01OD.f with input TF01OD.dat and compare the output against TF01OD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TF01OD
+
+[REQUIREMENT]
+UID: TP-TF01PD
+STATUS: Draft
+TITLE: Reference test for TF01PD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTF01PD.f with input TF01PD.dat and compare the output against TF01PD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TF01PD
+
+[REQUIREMENT]
+UID: TP-TF01QD
+STATUS: Draft
+TITLE: Reference test for TF01QD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTF01QD.f with input TF01QD.dat and compare the output against TF01QD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TF01QD
+
+[REQUIREMENT]
+UID: TP-TF01RD
+STATUS: Draft
+TITLE: Reference test for TF01RD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTF01RD.f with input TF01RD.dat and compare the output against TF01RD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TF01RD
+
+[REQUIREMENT]
+UID: TP-TG01AD
+STATUS: Draft
+TITLE: Reference test for TG01AD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTG01AD.f with input TG01AD.dat and compare the output against TG01AD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TG01AD
+
+[REQUIREMENT]
+UID: TP-TG01CD
+STATUS: Draft
+TITLE: Reference test for TG01CD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTG01CD.f with input TG01CD.dat and compare the output against TG01CD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TG01CD
+
+[REQUIREMENT]
+UID: TP-TG01DD
+STATUS: Draft
+TITLE: Reference test for TG01DD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTG01DD.f with input TG01DD.dat and compare the output against TG01DD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TG01DD
+
+[REQUIREMENT]
+UID: TP-TG01ED
+STATUS: Draft
+TITLE: Reference test for TG01ED
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTG01ED.f with input TG01ED.dat and compare the output against TG01ED.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TG01ED
+
+[REQUIREMENT]
+UID: TP-TG01FD
+STATUS: Draft
+TITLE: Reference test for TG01FD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTG01FD.f with input TG01FD.dat and compare the output against TG01FD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TG01FD
+
+[REQUIREMENT]
+UID: TP-TG01HD
+STATUS: Draft
+TITLE: Reference test for TG01HD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTG01HD.f with input TG01HD.dat and compare the output against TG01HD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TG01HD
+
+[REQUIREMENT]
+UID: TP-TG01ID
+STATUS: Draft
+TITLE: Reference test for TG01ID
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTG01ID.f with input TG01ID.dat and compare the output against TG01ID.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TG01ID
+
+[REQUIREMENT]
+UID: TP-TG01JD
+STATUS: Draft
+TITLE: Reference test for TG01JD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TTG01JD.f with input TG01JD.dat and compare the output against TG01JD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-TG01JD
+
+[REQUIREMENT]
+UID: TP-UD01BD
+STATUS: Draft
+TITLE: Reference test for UD01BD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TUD01BD.f with input UD01BD.dat and compare the output against UD01BD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-UD01BD
+
+[REQUIREMENT]
+UID: TP-UD01CD
+STATUS: Draft
+TITLE: Reference test for UD01CD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TUD01CD.f with input UD01CD.dat and compare the output against UD01CD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-UD01CD
+
+[REQUIREMENT]
+UID: TP-UD01DD
+STATUS: Draft
+TITLE: Reference test for UD01DD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TUD01DD.f with input UD01DD.dat and compare the output against UD01DD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-UD01DD
+
+[REQUIREMENT]
+UID: TP-UD01MD
+STATUS: Draft
+TITLE: Reference test for UD01MD
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TUD01MD.f with input UD01MD.dat and compare the output against UD01MD.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-UD01MD
+
+[REQUIREMENT]
+UID: TP-UD01ND
+STATUS: Draft
+TITLE: Reference test for UD01ND
+STATEMENT: >>>
+An automated Rust test SHALL run the example of slicot/examples/TUD01ND.f with input UD01ND.dat and compare the output against UD01ND.res within the tolerance of SRS-003.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SSS-UD01ND
