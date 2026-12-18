@@ -48,7 +48,7 @@ pub fn dgecon(norm: Norm, lu: MatRef<'_, f64>, anorm: f64) -> f64 {
         }
     };
     let one = norm == Norm::One;
-    let ainvnm = dlacn2(n, |x, t| solve(x, t != one));
+    let ainvnm = dlacn2(n, |x, t| solve(x, t == one));
     if ainvnm != 0.0 { (1.0 / ainvnm) / anorm } else { 0.0 }
 }
 
@@ -69,8 +69,8 @@ mod tests {
         let a = mat![[1.0, 2.0], [3.0, 4.0]];
         let mut lu = a.clone();
         dgetrf(lu.as_mut());
-        // ||A||_1 = 6, ||inv(A)||_1 = 3.
+        // ||A||_1 = 6, ||inv(A)||_1 = 3.5 (LAPACK's estimate is exact here).
         let r = dgecon(Norm::One, lu.as_ref(), 6.0);
-        assert!((r - 1.0 / 18.0).abs() < 1e-15);
+        assert!((r - 1.0 / 21.0).abs() < 1e-15);
     }
 }
