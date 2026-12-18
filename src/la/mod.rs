@@ -5,6 +5,7 @@
 pub mod aux;
 pub mod dgeqp3;
 pub mod dlarfg;
+pub mod dormqr;
 pub mod level1;
 pub mod level2;
 pub mod level3;
