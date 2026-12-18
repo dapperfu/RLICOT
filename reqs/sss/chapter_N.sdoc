@@ -1,0 +1,488 @@
+[DOCUMENT]
+TITLE: SLICOT Chapter N: Nonlinear Systems - Rust Port
+
+[REQUIREMENT]
+UID: SSS-NF01AD
+STATUS: Draft
+TITLE: Port NF01AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine NF01AD (slicot/src/NF01AD.f) that satisfies the following purpose::
+
+    To calculate the output y of the Wiener system
+
+       x(t+1) = A*x(t) + B*u(t)
+       z(t)   = C*x(t) + D*u(t),
+
+       y(t)   = f(z(t),wb(1:L)),
+
+    where t = 1, 2, ..., NSMP, and f is a nonlinear function,
+    evaluated by the SLICOT Library routine NF01AY. The parameter
+    vector X is partitioned as X = ( wb(1), ..., wb(L), theta ),
+    where wb(i), i = 1:L, correspond to the nonlinear part, theta
+    corresponds to the linear part, and the notation is fully
+    described below.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-NF01AY
+STATUS: Draft
+TITLE: Port NF01AY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine NF01AY (slicot/src/NF01AY.f) that satisfies the following purpose::
+
+    To calculate the output of a set of neural networks with the
+    structure
+
+            - tanh(w1'*z+b1) -
+          /      :             \
+        z ---    :           --- sum(ws(i)*...)+ b(n+1)  --- y,
+          \      :             /
+            - tanh(wn'*z+bn) -
+
+    given the input z and the parameter vectors wi, ws, and b,
+    where z, w1, ..., wn are vectors of length NZ, ws is a vector
+    of length n, b(1), ..., b(n+1) are scalars, and n is called the
+    number of neurons in the hidden layer, or just number of neurons.
+    Such a network is used for each L output variables.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-NF01BA
+STATUS: Draft
+TITLE: Port NF01BA
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine NF01BA (slicot/src/NF01BA.f) that satisfies the following purpose::
+
+    See source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-NF01BB
+STATUS: Draft
+TITLE: Port NF01BB
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine NF01BB (slicot/src/NF01BB.f) that satisfies the following purpose::
+
+    See source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-NF01BD
+STATUS: Draft
+TITLE: Port NF01BD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine NF01BD (slicot/src/NF01BD.f) that satisfies the following purpose::
+
+    To calculate the Jacobian dy/dX of the Wiener system
+
+       x(t+1) = A*x(t) + B*u(t)
+       z(t)   = C*x(t) + D*u(t),
+
+       y(t,i) = sum( ws(k, i)*f(w(k, i)*z(t) + b(k,i)) ) + b(k+1,i),
+
+    where t = 1, 2, ...,  NSMP,
+          i = 1, 2, ...,  L,
+          k = 1, 2, ...,  NN.
+
+    NN is arbitrary eligible and has to be provided in IPAR(2), and
+    X = ( wb(1), ..., wb(L), theta ) is described below.
+
+    Denoting y(j) = y(1:NSMP,j), the Jacobian J has the block form
+
+      dy(1)/dwb(1)       0         .....       0         dy(1)/dtheta
+           0        dy(2)/dwb(2)   .....       0         dy(2)/dtheta
+         .....         .....       .....     .....          .....
+           0           .....         0    dy(L)/dwb(L)   dy(L)/dtheta
+
+    but it will be returned without the zero blocks, in the form
+
+    dy(1)/dwb(1)    dy(1)/dtheta
+                 ...
+    dy(L)/dwb(L)    dy(L)/dtheta.
+
+    dy(i)/dwb(i) depends on f and is calculated by the routine NF01BY;
+    dy(i)/dtheta is computed by a forward-difference approximation.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-NF01BE
+STATUS: Draft
+TITLE: Port NF01BE
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine NF01BE (slicot/src/NF01BE.f) that satisfies the following purpose::
+
+    See source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-NF01BF
+STATUS: Draft
+TITLE: Port NF01BF
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine NF01BF (slicot/src/NF01BF.f) that satisfies the following purpose::
+
+    See source.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-NF01BP
+STATUS: Draft
+TITLE: Port NF01BP
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine NF01BP (slicot/src/NF01BP.f) that satisfies the following purpose::
+
+    To determine a value for the Levenberg-Marquardt parameter PAR
+    such that if x solves the system
+
+          J*x = b ,     sqrt(PAR)*D*x = 0 ,
+
+    in the least squares sense, where J is an m-by-n matrix, D is an
+    n-by-n nonsingular diagonal matrix, and b is an m-vector, and if
+    DELTA is a positive number, DXNORM is the Euclidean norm of D*x,
+    then either PAR is zero and
+
+          ( DXNORM - DELTA ) .LE. 0.1*DELTA ,
+
+    or PAR is positive and
+
+          ABS( DXNORM - DELTA ) .LE. 0.1*DELTA .
+
+    The matrix J is the current Jacobian matrix of a nonlinear least
+    squares problem, provided in a compressed form by SLICOT Library
+    routine NF01BD. It is assumed that a block QR factorization, with
+    column pivoting, of J is available, that is, J*P = Q*R, where P is
+    a permutation matrix, Q has orthogonal columns, and R is an upper
+    triangular matrix with diagonal elements of nonincreasing
+    magnitude for each block, as returned by SLICOT Library
+    routine NF01BS. The routine NF01BP needs the upper triangle of R
+    in compressed form, the permutation matrix P, and the first
+    n components of Q'*b (' denotes the transpose). On output,
+    NF01BP also provides a compressed representation of an upper
+    triangular matrix S, such that
+
+          P'*(J'*J + PAR*D*D)*P = S'*S .
+
+    Matrix S is used in the solution process. The matrix R has the
+    following structure
+
+        /   R_1    0    ..   0   |   L_1   \
+        |    0    R_2   ..   0   |   L_2   |
+        |    :     :    ..   :   |    :    | ,
+        |    0     0    ..  R_l  |   L_l   |
+        \    0     0    ..   0   |  R_l+1  /
+
+    where the submatrices R_k, k = 1:l, have the same order BSN,
+    and R_k, k = 1:l+1, are square and upper triangular. This matrix
+    is stored in the compressed form
+
+             /   R_1  |   L_1   \
+             |   R_2  |   L_2   |
+      Rc =   |    :   |    :    | ,
+             |   R_l  |   L_l   |
+             \    X   |  R_l+1  /
+
+    where the submatrix X is irrelevant. The matrix S has the same
+    structure as R, and its diagonal blocks are denoted by S_k,
+    k = 1:l+1.
+
+    If l <= 1, then the full upper triangle of the matrix R is stored.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-NF01BQ
+STATUS: Draft
+TITLE: Port NF01BQ
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine NF01BQ (slicot/src/NF01BQ.f) that satisfies the following purpose::
+
+    To determine a vector x which solves the system of linear
+    equations
+
+          J*x = b ,     D*x = 0 ,
+
+    in the least squares sense, where J is an m-by-n matrix,
+    D is an n-by-n diagonal matrix, and b is an m-vector. The matrix J
+    is the current Jacobian of a nonlinear least squares problem,
+    provided in a compressed form by SLICOT Library routine NF01BD.
+    It is assumed that a block QR factorization, with column pivoting,
+    of J is available, that is, J*P = Q*R, where P is a permutation
+    matrix, Q has orthogonal columns, and R is an upper triangular
+    matrix with diagonal elements of nonincreasing magnitude for each
+    block, as returned by SLICOT Library routine NF01BS. The routine
+    NF01BQ needs the upper triangle of R in compressed form, the
+    permutation matrix P, and the first n components of Q'*b
+    (' denotes the transpose). The system J*x = b, D*x = 0, is then
+    equivalent to
+
+          R*z = Q'*b ,  P'*D*P*z = 0 ,                             (1)
+
+    where x = P*z. If this system does not have full rank, then an
+    approximate least squares solution is obtained (see METHOD).
+    On output, NF01BQ also provides an upper triangular matrix S
+    such that
+
+          P'*(J'*J + D*D)*P = S'*S .
+
+    The system (1) is equivalent to S*z = c , where c contains the
+    first n components of the vector obtained by applying to
+    [ (Q'*b)'  0 ]' the transformations which triangularized
+    [ R'  P'*D*P ]', getting S.
+
+    The matrix R has the following structure
+
+        /   R_1    0    ..   0   |   L_1   \
+        |    0    R_2   ..   0   |   L_2   |
+        |    :     :    ..   :   |    :    | ,
+        |    0     0    ..  R_l  |   L_l   |
+        \    0     0    ..   0   |  R_l+1  /
+
+    where the submatrices R_k, k = 1:l, have the same order BSN,
+    and R_k, k = 1:l+1, are square and upper triangular. This matrix
+    is stored in the compressed form
+
+             /   R_1  |   L_1   \
+             |   R_2  |   L_2   |
+      Rc =   |    :   |    :    | ,
+             |   R_l  |   L_l   |
+             \    X   |  R_l+1  /
+
+    where the submatrix X is irrelevant. The matrix S has the same
+    structure as R, and its diagonal blocks are denoted by S_k,
+    k = 1:l+1.
+
+    If l <= 1, then the full upper triangle of the matrix R is stored.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-NF01BR
+STATUS: Draft
+TITLE: Port NF01BR
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine NF01BR (slicot/src/NF01BR.f) that satisfies the following purpose::
+
+    To solve one of the systems of linear equations
+
+          R*x = b ,  or  R'*x = b ,
+
+    in the least squares sense, where R is an n-by-n block upper
+    triangular matrix, with the structure
+
+        /   R_1    0    ..   0   |   L_1   \
+        |    0    R_2   ..   0   |   L_2   |
+        |    :     :    ..   :   |    :    | ,
+        |    0     0    ..  R_l  |   L_l   |
+        \    0     0    ..   0   |  R_l+1  /
+
+    with the upper triangular submatrices R_k, k = 1:l+1, square, and
+    the first l of the same order, BSN. The diagonal elements of each
+    block R_k have nonincreasing magnitude. The matrix R is stored in
+    the compressed form, as returned by SLICOT Library routine NF01BS,
+
+             /   R_1  |   L_1   \
+             |   R_2  |   L_2   |
+      Rc =   |    :   |    :    | ,
+             |   R_l  |   L_l   |
+             \    X   |  R_l+1  /
+
+    where the submatrix X is irrelevant. If the matrix R does not have
+    full rank, then a least squares solution is obtained. If l <= 1,
+    then R is an upper triangular matrix and its full upper triangle
+    is stored.
+
+    Optionally, the transpose of the matrix R can be stored in the
+    strict lower triangles of the submatrices R_k, k = 1:l+1, and in
+    the arrays SDIAG and S, as described at the parameter UPLO below.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-NF01BS
+STATUS: Draft
+TITLE: Port NF01BS
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine NF01BS (slicot/src/NF01BS.f) that satisfies the following purpose::
+
+    To compute the QR factorization of the Jacobian matrix J, as
+    received in compressed form from SLICOT Library routine NF01BD,
+
+           /  dy(1)/dwb(1)  |  dy(1)/ dtheta  \
+      Jc = |       :        |       :         | ,
+           \  dy(L)/dwb(L)  |  dy(L)/ dtheta  /
+
+    and to apply the transformation Q on the error vector e (in-situ).
+    The factorization is J*P = Q*R, where Q is a matrix with
+    orthogonal columns, P a permutation matrix, and R an upper
+    trapezoidal matrix with diagonal elements of nonincreasing
+    magnitude for each block column (see below). The 1-norm of the
+    scaled gradient is also returned.
+
+    Actually, the Jacobian J has the block form
+
+      dy(1)/dwb(1)       0         .....       0        dy(1)/dtheta
+           0        dy(2)/dwb(2)   .....       0        dy(2)/dtheta
+         .....         .....       .....     .....         .....
+           0           .....         0    dy(L)/dwb(L)  dy(L)/dtheta
+
+    but the zero blocks are omitted. The diagonal blocks have the
+    same size and correspond to the nonlinear part. The last block
+    column corresponds to the linear part. It is assumed that the
+    Jacobian matrix has at least as many rows as columns. The linear
+    or nonlinear parts can be empty. If L <= 1, the Jacobian is
+    represented as a full matrix.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-NF01BU
+STATUS: Draft
+TITLE: Port NF01BU
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine NF01BU (slicot/src/NF01BU.f) that satisfies the following purpose::
+
+    To compute the matrix J'*J + c*I, for the Jacobian J as received
+    from SLICOT Library routine NF01BD:
+
+         /  dy(1)/dwb(1)  |  dy(1)/dtheta  \
+    Jc = |       :        |       :        | .
+         \  dy(L)/dwb(L)  |  dy(L)/dtheta  /
+
+    This is a compressed representation of the actual structure
+
+        /   J_1    0    ..   0   |  L_1  \
+        |    0    J_2   ..   0   |  L_2  |
+    J = |    :     :    ..   :   |   :   | .
+        |    :     :    ..   :   |   :   |
+        \    0     0    ..  J_L  |  L_L  /
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-NF01BV
+STATUS: Draft
+TITLE: Port NF01BV
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine NF01BV (slicot/src/NF01BV.f) that satisfies the following purpose::
+
+    To compute the matrix J'*J + c*I, for the Jacobian J as received
+    from SLICOT Library routine NF01BY, for one output variable.
+
+    NOTE: this routine must have the same arguments as SLICOT Library
+    routine NF01BU.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-NF01BW
+STATUS: Draft
+TITLE: Port NF01BW
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine NF01BW (slicot/src/NF01BW.f) that satisfies the following purpose::
+
+    To compute the matrix-vector product x <-- (J'*J + c*I)*x, for the
+    Jacobian J as received from SLICOT Library routine NF01BD:
+
+         /  dy(1)/dwb(1)  |  dy(1)/dtheta  \
+    Jc = |       :        |       :        | .
+         \  dy(L)/dwb(L)  |  dy(L)/dtheta  /
+
+    This is a compressed representation of the actual structure
+
+        /   J_1    0    ..   0   |  L_1  \
+        |    0    J_2   ..   0   |  L_2  |
+    J = |    :     :    ..   :   |   :   | .
+        |    :     :    ..   :   |   :   |
+        \    0     0    ..  J_L  |  L_L  /
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-NF01BX
+STATUS: Draft
+TITLE: Port NF01BX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine NF01BX (slicot/src/NF01BX.f) that satisfies the following purpose::
+
+    To compute (J'*J + c*I)*x, where J is an m-by-n real matrix, c is
+    a real scalar, I is the n-by-n identity matrix, and x is a real
+    n-vector.
+
+    NOTE: this routine must have the same arguments as SLICOT Library
+    routine NF01BW.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-NF01BY
+STATUS: Draft
+TITLE: Port NF01BY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine NF01BY (slicot/src/NF01BY.f) that satisfies the following purpose::
+
+    To compute the Jacobian of the error function for a neural network
+    of the structure
+
+            - tanh(w1*z+b1) -
+          /      :            \
+        z ---    :          --- sum(ws(i)*...)+ b(n+1)  --- y,
+          \      :            /
+            - tanh(wn*z+bn) -
+
+    for the single-output case. The Jacobian has the form
+
+               d e(1)  / d WB(1)   ...    d e(1)  / d WB(NWB)
+        J =            :                          :           ,
+             d e(NSMP) / d WB(1)   ...  d e(NSMP) / d WB(NWB)
+
+    where e(z) is the error function, WB is the set of weights and
+    biases of the network (for the considered output), and NWB is
+    the number of elements of this set, NWB = IPAR(1)*(NZ+2)+1
+    (see below).
+
+    In the multi-output case, this routine should be called for each
+    output.
+
+    NOTE: this routine must have the same arguments as SLICOT Library
+    routine NF01BD.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
