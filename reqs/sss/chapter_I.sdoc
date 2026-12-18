@@ -1,0 +1,405 @@
+[DOCUMENT]
+TITLE: SLICOT Chapter I: Identification - Rust Port
+
+[REQUIREMENT]
+UID: SSS-IB01AD
+STATUS: Draft
+TITLE: Port IB01AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine IB01AD (slicot/src/IB01AD.f) that satisfies the following purpose::
+
+    To preprocess the input-output data for estimating the matrices
+    of a linear time-invariant dynamical system and to find an
+    estimate of the system order. The input-output data can,
+    optionally, be processed sequentially.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-IB01BD
+STATUS: Draft
+TITLE: Port IB01BD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine IB01BD (slicot/src/IB01BD.f) that satisfies the following purpose::
+
+    To estimate the system matrices A, C, B, and D, the noise
+    covariance matrices Q, Ry, and S, and the Kalman gain matrix K
+    of a linear time-invariant state space model, using the
+    processed triangular factor R of the concatenated block Hankel
+    matrices, provided by SLICOT Library routine IB01AD.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-IB01CD
+STATUS: Draft
+TITLE: Port IB01CD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine IB01CD (slicot/src/IB01CD.f) that satisfies the following purpose::
+
+    To estimate the initial state and, optionally, the system matrices
+    B  and  D  of a linear time-invariant (LTI) discrete-time system,
+    given the system matrices  (A,B,C,D),  or (when  B  and  D  are
+    estimated) only the matrix pair  (A,C),  and the input and output
+    trajectories of the system. The model structure is :
+
+          x(k+1) = Ax(k) + Bu(k),   k >= 0,
+          y(k)   = Cx(k) + Du(k),
+
+    where  x(k)  is the  n-dimensional state vector (at time k),
+           u(k)  is the  m-dimensional input vector,
+           y(k)  is the  l-dimensional output vector,
+    and  A, B, C, and D  are real matrices of appropriate dimensions.
+    The input-output data can internally be processed sequentially.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-IB01MD
+STATUS: Draft
+TITLE: Port IB01MD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine IB01MD (slicot/src/IB01MD.f) that satisfies the following purpose::
+
+    To construct an upper triangular factor  R  of the concatenated
+    block Hankel matrices using input-output data.  The input-output
+    data can, optionally, be processed sequentially.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-IB01MY
+STATUS: Draft
+TITLE: Port IB01MY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine IB01MY (slicot/src/IB01MY.f) that satisfies the following purpose::
+
+    To construct an upper triangular factor  R  of the concatenated
+    block Hankel matrices using input-output data, via a fast QR
+    algorithm based on displacement rank.  The input-output data can,
+    optionally, be processed sequentially.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-IB01ND
+STATUS: Draft
+TITLE: Port IB01ND
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine IB01ND (slicot/src/IB01ND.f) that satisfies the following purpose::
+
+    To find the singular value decomposition (SVD) giving the system
+    order, using the triangular factor of the concatenated block
+    Hankel matrices. Related preliminary calculations needed for
+    computing the system matrices are also performed.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-IB01OD
+STATUS: Draft
+TITLE: Port IB01OD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine IB01OD (slicot/src/IB01OD.f) that satisfies the following purpose::
+
+    To estimate the system order, based on the singular values of the
+    relevant part of the triangular factor of the concatenated block
+    Hankel matrices.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-IB01OY
+STATUS: Draft
+TITLE: Port IB01OY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine IB01OY (slicot/src/IB01OY.f) that satisfies the following purpose::
+
+    To ask for user's confirmation of the system order found by
+    SLICOT Library routine IB01OD. This routine may be modified,
+    but its interface must be preserved.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-IB01PD
+STATUS: Draft
+TITLE: Port IB01PD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine IB01PD (slicot/src/IB01PD.f) that satisfies the following purpose::
+
+    To estimate the matrices A, C, B, and D of a linear time-invariant
+    (LTI) state space model, using the singular value decomposition
+    information provided by other routines. Optionally, the system and
+    noise covariance matrices, needed for the Kalman gain, are also
+    determined.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-IB01PX
+STATUS: Draft
+TITLE: Port IB01PX
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine IB01PX (slicot/src/IB01PX.f) that satisfies the following purpose::
+
+    To build and solve the least squares problem  T*X = Kv,  and
+    estimate the matrices B and D of a linear time-invariant (LTI)
+    state space model, using the solution  X,  and the singular
+    value decomposition information and other intermediate results,
+    provided by other routines.
+
+    The matrix  T  is computed as a sum of Kronecker products,
+
+       T = T + kron(Uf(:,(i-1)*m+1:i*m),N_i),  for i = 1 : s,
+
+    (with  T  initialized by zero), where  Uf  is the triangular
+    factor of the QR factorization of the future input part (see
+    SLICOT Library routine IB01ND),  N_i  is given by the i-th block
+    row of the matrix
+
+           [ Q_11  Q_12  ...  Q_1,s-2  Q_1,s-1  Q_1s ]   [ I_L  0  ]
+           [ Q_12  Q_13  ...  Q_1,s-1    Q_1s    0   ]   [         ]
+       N = [ Q_13  Q_14  ...    Q_1s      0      0   ] * [         ],
+           [  :     :            :        :      :   ]   [         ]
+           [ Q_1s   0    ...     0        0      0   ]   [  0  GaL ]
+
+    and where
+
+              [   -L_1|1    ]          [ M_i-1 - L_1|i ]
+       Q_11 = [             ],  Q_1i = [               ],  i = 2:s,
+              [ I_L - L_2|1 ]          [     -L_2|i    ]
+
+    are  (n+L)-by-L  matrices, and  GaL  is built from the first  n
+    relevant singular vectors,  GaL = Un(1:L(s-1),1:n),  computed
+    by IB01ND.
+
+    The vector  Kv  is vec(K), with the matrix  K  defined by
+
+       K = [ K_1  K_2  K_3  ...  K_s ],
+
+    where  K_i = K(:,(i-1)*m+1:i*m),  i = 1:s,  is  (n+L)-by-m.
+    The given matrices are  Uf,  GaL,  and
+
+           [ L_1|1  ...  L_1|s ]
+       L = [                   ],   (n+L)-by-L*s,
+           [ L_2|1  ...  L_2|s ]
+
+       M = [ M_1  ...  M_s-1 ],      n-by-L*(s-1),  and
+       K,                            (n+L)-by-m*s.
+
+    Matrix  M  is the pseudoinverse of the matrix  GaL,  computed by
+    SLICOT Library routine IB01PD.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-IB01PY
+STATUS: Draft
+TITLE: Port IB01PY
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine IB01PY (slicot/src/IB01PY.f) that satisfies the following purpose::
+
+    1. To compute the triangular  (QR)  factor of the  p-by-L*s
+    structured matrix  Q,
+
+        [ Q_1s  Q_1,s-1  Q_1,s-2  ...  Q_12  Q_11 ]
+        [  0      Q_1s   Q_1,s-1  ...  Q_13  Q_12 ]
+    Q = [  0       0       Q_1s   ...  Q_14  Q_13 ],
+        [  :       :        :           :     :   ]
+        [  0       0        0     ...   0    Q_1s ]
+
+    and apply the transformations to the p-by-m matrix  Kexpand,
+
+              [ K_1 ]
+              [ K_2 ]
+    Kexpand = [ K_3 ],
+              [  :  ]
+              [ K_s ]
+
+    where, for MOESP approach (METH = 'M'), p = s*(L*s-n), and
+    Q_1i = u2(L*(i-1)+1:L*i,:)'  is  (Ls-n)-by-L,  for  i = 1:s,
+    u2 = Un(1:L*s,n+1:L*s),  K_i = K(:,(i-1)*m+1:i*m)  (i = 1:s)
+    is  (Ls-n)-by-m, and for N4SID approach (METH = 'N'), p = s*(n+L),
+    and
+
+              [   -L_1|1    ]          [ M_i-1 - L_1|i ]
+       Q_11 = [             ],  Q_1i = [               ],  i = 2:s,
+              [ I_L - L_2|1 ]          [     -L_2|i    ]
+
+    are  (n+L)-by-L  matrices, and
+    K_i = K(:,(i-1)*m+1:i*m),  i = 1:s,  is  (n+L)-by-m.
+    The given matrices are:
+    For  METH = 'M',  u2 = Un(1:L*s,n+1:L*s),
+                      K(1:Ls-n,1:m*s);
+
+                          [ L_1|1  ...  L_1|s ]
+    For  METH = 'N',  L = [                   ],   (n+L)-by-L*s,
+                          [ L_2|1  ...  L_2|s ]
+
+                      M = [ M_1  ...  M_s-1 ],  n-by-L*(s-1),  and
+                      K,                        (n+L)-by-m*s.
+                      Matrix M is the pseudoinverse of the matrix GaL,
+                      built from the first  n  relevant singular
+                      vectors,  GaL = Un(1:L(s-1),1:n),  and computed
+                      by SLICOT Library routine IB01PD for METH = 'N'.
+
+    Matrix  Q  is triangularized  (in  R),  exploiting its structure,
+    and the transformations are applied from the left to  Kexpand.
+
+    2. To estimate the matrices B and D of a linear time-invariant
+    (LTI) state space model, using the factor  R,  transformed matrix
+    Kexpand, and the singular value decomposition information provided
+    by other routines.
+
+    IB01PY  routine is intended for speed and efficient use of the
+    memory space. It is generally not recommended for  METH = 'N',  as
+    IB01PX  routine can produce more accurate results.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-IB01QD
+STATUS: Draft
+TITLE: Port IB01QD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine IB01QD (slicot/src/IB01QD.f) that satisfies the following purpose::
+
+    To estimate the initial state and the system matrices  B  and  D
+    of a linear time-invariant (LTI) discrete-time system, given the
+    matrix pair  (A,C)  and the input and output trajectories of the
+    system. The model structure is :
+
+          x(k+1) = Ax(k) + Bu(k),   k >= 0,
+          y(k)   = Cx(k) + Du(k),
+
+    where  x(k)  is the  n-dimensional state vector (at time k),
+           u(k)  is the  m-dimensional input vector,
+           y(k)  is the  l-dimensional output vector,
+    and  A, B, C, and D  are real matrices of appropriate dimensions.
+    Matrix  A  is assumed to be in a real Schur form.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-IB01RD
+STATUS: Draft
+TITLE: Port IB01RD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine IB01RD (slicot/src/IB01RD.f) that satisfies the following purpose::
+
+    To estimate the initial state of a linear time-invariant (LTI)
+    discrete-time system, given the system matrices  (A,B,C,D)  and
+    the input and output trajectories of the system. The model
+    structure is :
+
+          x(k+1) = Ax(k) + Bu(k),   k >= 0,
+          y(k)   = Cx(k) + Du(k),
+
+    where  x(k)  is the  n-dimensional state vector (at time k),
+           u(k)  is the  m-dimensional input vector,
+           y(k)  is the  l-dimensional output vector,
+    and  A, B, C, and D  are real matrices of appropriate dimensions.
+    Matrix  A  is assumed to be in a real Schur form.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-IB03AD
+STATUS: Draft
+TITLE: Port IB03AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine IB03AD (slicot/src/IB03AD.f) that satisfies the following purpose::
+
+    To compute a set of parameters for approximating a Wiener system
+    in a least-squares sense, using a neural network approach and a
+    Levenberg-Marquardt algorithm. Conjugate gradients (CG) or
+    Cholesky algorithms are used to solve linear systems of equations.
+    The Wiener system is represented as
+
+       x(t+1) = A*x(t) + B*u(t)
+       z(t)   = C*x(t) + D*u(t),
+
+       y(t)   = f(z(t),wb(1:L)),
+
+    where t = 1, 2, ..., NSMP, and f is a nonlinear function,
+    evaluated by the SLICOT Library routine NF01AY. The parameter
+    vector X is partitioned as X = ( wb(1), ..., wb(L), theta ),
+    where wb(i), i = 1 : L, correspond to the nonlinear part, and
+    theta corresponds to the linear part. See SLICOT Library routine
+    NF01AD for further details.
+
+    The sum of squares of the error functions, defined by
+
+       e(t) = y(t) - Y(t),  t = 1, 2, ..., NSMP,
+
+    is minimized, where Y(t) is the measured output vector. The
+    functions and their Jacobian matrices are evaluated by SLICOT
+    Library routine NF01BB (the FCN routine in the call of MD03AD).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-IB03BD
+STATUS: Draft
+TITLE: Port IB03BD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine IB03BD (slicot/src/IB03BD.f) that satisfies the following purpose::
+
+    To compute a set of parameters for approximating a Wiener system
+    in a least-squares sense, using a neural network approach and a
+    MINPACK-like Levenberg-Marquardt algorithm. The Wiener system
+    consists of a linear part and a static nonlinearity, and it is
+    represented as
+
+       x(t+1) = A*x(t) + B*u(t)
+       z(t)   = C*x(t) + D*u(t),
+
+       y(t)   = f(z(t),wb(1:L)),
+
+    where t = 1, 2, ..., NSMP, and f is a nonlinear function,
+    evaluated by the SLICOT Library routine NF01AY. The parameter
+    vector X is partitioned as X = ( wb(1), ..., wb(L), theta ),
+    where theta corresponds to the linear part, and wb(i), i = 1 : L,
+    correspond to the nonlinear part. See SLICOT Library routine
+    NF01AD for further details.
+
+    The sum of squares of the error functions, defined by
+
+       e(t) = y(t) - Y(t),  t = 1, 2, ..., NSMP,
+
+    is minimized, where Y(t) is the measured output vector. The
+    functions and their Jacobian matrices are evaluated by SLICOT
+    Library routine NF01BF (the FCN routine in the call of MD03BD).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
