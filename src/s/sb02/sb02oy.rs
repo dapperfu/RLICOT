@@ -5,7 +5,7 @@ use crate::error::{Error, Result};
 use crate::la::aux::EPS;
 use crate::la::dgeqlf::dgeqlf;
 use crate::la::dormql::dormql;
-use crate::la::dtrcon::dtrcon;
+use crate::la::dtrcon::{dtrcon, Norm};
 use crate::types::{Diag, Dico, Side, Trans, Uplo};
 use faer::{Mat, MatRef};
 
@@ -251,7 +251,7 @@ pub fn sb02oy(
     dormql(Side::Left, Trans::Yes, right.as_ref(), &tau, left.as_mut());
     dormql(Side::Left, Trans::Yes, right.as_ref(), &tau, bf.as_mut());
     let toldef = if tol <= 0.0 { EPS } else { tol };
-    let rcond = dtrcon(Uplo::Lower, Diag::NonUnit, af.as_ref().submatrix(n2, n2, m, m));
+    let rcond = dtrcon(Norm::One, Uplo::Lower, Diag::NonUnit, af.as_ref().submatrix(n2, n2, m, m));
     if rcond <= toldef {
         return Err(Error::Computation { info: 1, reason: "the extended matrix pencil is singular" });
     }

@@ -4,7 +4,7 @@
 
 use crate::error::{Error, Result};
 use crate::la::dlartg::dlartg;
-use crate::la::dtrcon::dtrcon;
+use crate::la::dtrcon::{dtrcon, Norm};
 use crate::la::dtrsv::dtrsv;
 use crate::types::{Diag, Trans, Uplo};
 use faer::{ColMut, Mat, MatRef};
@@ -118,7 +118,7 @@ pub fn sb04ry(rc: RowCol, ul: Uplo, a: MatRef<'_, f64>, lambda: f64, mut d: ColM
             }
         }
     }
-    let rcond = dtrcon(ul, Diag::NonUnit, w.as_ref());
+    let rcond = dtrcon(Norm::One, ul, Diag::NonUnit, w.as_ref());
     if rcond <= tol {
         return Err(Error::Computation { info: 1, reason: "the Hessenberg matrix is numerically singular" });
     }

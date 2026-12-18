@@ -4,7 +4,7 @@
 use crate::error::{Error, Result};
 use crate::la::dlartg::dlartg;
 use crate::la::drot::drot;
-use crate::la::dtrcon::dtrcon;
+use crate::la::dtrcon::{dtrcon, Norm};
 use crate::la::dtrsv::dtrsv;
 use crate::types::{Diag, Trans, Uplo};
 use faer::{ColMut, Mat, MatRef};
@@ -146,7 +146,7 @@ pub fn sb04rx(
         }
     }
 
-    let rcond = dtrcon(uplo, Diag::NonUnit, w.as_ref());
+    let rcond = dtrcon(Norm::One, uplo, Diag::NonUnit, w.as_ref());
     if rcond <= tol {
         return Err(Error::Computation { info: 1, reason: "quasi-Hessenberg matrix is numerically singular" });
     }

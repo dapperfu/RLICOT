@@ -4,7 +4,7 @@
 
 use crate::error::{Error, Result};
 use crate::la::dgelsy::dgelsy;
-use crate::la::dtrcon::dtrcon;
+use crate::la::dtrcon::{dtrcon, Norm};
 use crate::m::mb01::mb01vd;
 use crate::types::{Diag, Trans, Uplo};
 use faer::{Col, Mat, MatMut, MatRef};
@@ -145,7 +145,7 @@ pub fn ib01px(
     }
     let toll = if tol > 0.0 { tol } else { (mkron * nkron) as f64 * f64::EPSILON };
     let (rank, _) = dgelsy(r.as_mut(), xv.as_mut(), toll)?;
-    let rcond = dtrcon(Uplo::Upper, Diag::NonUnit, r.as_ref().submatrix(0, 0, nkron, nkron));
+    let rcond = dtrcon(Norm::One, Uplo::Upper, Diag::NonUnit, r.as_ref().submatrix(0, 0, nkron, nkron));
     let iwarn = if rank < nkron { 4 } else { 0 };
     let x = Col::from_fn(nkron, |i| xv[(i, 0)]);
     let d = withd.then(|| Mat::from_fn(l, m, |i, j| x[j * npl + i]));
