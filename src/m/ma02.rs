@@ -267,9 +267,9 @@ mod tests_ma02ed {
     }
 }
 
-/// MA02FD: hyperbolic plane rotation `(c, s)` such that
-/// `[c -s; -s c] / c^2 * [x1; x2] = [x1'; 0]` with `x1' = c * x1`.
-/// `x1` is overwritten by `x1'`. Fails (INFO = 1) when `|x2| >= |x1|`
+/// MA02FD: modified hyperbolic plane rotation `(c, s)`, `c^2 + s^2 = 1`, with
+/// `y1 = x1/c - (s/c)*x2 = sqrt(x1^2 - x2^2)` and `-s*y1 + c*x2 = 0`.
+/// `x1` is overwritten by `y1`. Fails (INFO = 1) when `|x2| >= |x1|`
 /// and not both are zero (SSS-MA02FD).
 pub fn ma02fd(x1: &mut f64, x2: f64) -> Result<(f64, f64)> {
     if (*x1 != 0.0 || x2 != 0.0) && x2.abs() >= x1.abs() {
