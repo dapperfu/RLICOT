@@ -1,0 +1,163 @@
+[DOCUMENT]
+TITLE: SLICOT Chapter B: Benchmark and Test Problems - Rust Port
+
+[REQUIREMENT]
+UID: SSS-BB01AD
+STATUS: Draft
+TITLE: Port BB01AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine BB01AD (slicot/src/BB01AD.f) that satisfies the following purpose::
+
+    To generate the benchmark examples for the numerical solution of
+    continuous-time algebraic Riccati equations (CAREs) of the form
+
+      0 = Q + A'X + XA - XGX
+
+    corresponding to the Hamiltonian matrix
+
+           (  A   G  )
+       H = (       T ).
+           (  Q  -A  )
+
+    A,G,Q,X are real N-by-N matrices, Q and G are symmetric and may
+    be given in factored form
+
+                  -1 T                         T
+     (I)   G = B R  B  ,           (II)   Q = C W C .
+
+    Here, C is P-by-N, W P-by-P, B N-by-M, and R M-by-M, where W
+    and R are symmetric. In linear-quadratic optimal control problems,
+    usually W is positive semidefinite and R positive definite.  The
+    factorized form can be used if the CARE is solved using the
+    deflating subspaces of the extended Hamiltonian pencil
+
+                 (  A   0   B  )       (  I   0   0  )
+                 (       T     )       (             )
+       H - s K = (  Q   A   0  )  -  s (  0  -I   0  ) ,
+                 (       T     )       (             )
+                 (  0   B   R  )       (  0   0   0  )
+
+    where I and 0 denote the identity and zero matrix, respectively,
+    of appropriate dimensions.
+
+    NOTE: the formulation of the CARE and the related matrix (pencils)
+          used here does not include CAREs as they arise in robust
+          control (H_infinity optimization).
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-BB02AD
+STATUS: Draft
+TITLE: Port BB02AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine BB02AD (slicot/src/BB02AD.f) that satisfies the following purpose::
+
+    To generate the benchmark examples for the numerical solution of
+    discrete-time algebraic Riccati equations (DAREs) of the form
+
+           T                T               T    -1  T       T
+    0  =  A X A  -  X  -  (A X B + S) (R + B X B)  (B X A + S )  +  Q
+
+    as presented in [1]. Here, A,Q,X are real N-by-N matrices, B,S are
+    N-by-M, and R is M-by-M. The matrices Q and R are symmetric and Q
+    may be given in factored form
+
+                  T
+    (I)    Q  =  C Q0 C .
+
+    Here, C is P-by-N and Q0 is P-by-P. If R is nonsingular and S = 0,
+    the DARE can be rewritten equivalently as
+
+                 T             -1
+    0  =  X  -  A X (I_n + G X)  A  -  Q,
+
+    where I_n is the N-by-N identity matrix and
+
+                  -1  T
+    (II)   G = B R   B .
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-BB03AD
+STATUS: Draft
+TITLE: Port BB03AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine BB03AD (slicot/src/BB03AD.f) that satisfies the following purpose::
+
+    To generate benchmark examples of (generalized) continuous-time
+    Lyapunov equations
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-BB04AD
+STATUS: Draft
+TITLE: Port BB04AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine BB04AD (slicot/src/BB04AD.f) that satisfies the following purpose::
+
+    To generate benchmark examples of (generalized) discrete-time
+    Lyapunov equations
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-BD01AD
+STATUS: Draft
+TITLE: Port BD01AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine BD01AD (slicot/src/BD01AD.f) that satisfies the following purpose::
+
+    To generate benchmark examples for time-invariant,
+    continuous-time dynamical systems
+
+        .
+      E x(t) = A x(t) + B u(t)
+
+        y(t) = C x(t) + D u(t)
+
+    E, A are real N-by-N matrices, B is N-by-M, C is P-by-N, and
+    D is P-by-M. In many examples, E is the identity matrix and D is
+    the zero matrix.
+
+    This routine is an implementation of the benchmark library
+    CTDSX (Version 1.0) described in [1].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
+
+[REQUIREMENT]
+UID: SSS-BD02AD
+STATUS: Draft
+TITLE: Port BD02AD
+STATEMENT: >>>
+RLICOT SHALL provide a Rust implementation of SLICOT routine BD02AD (slicot/src/BD02AD.f) that satisfies the following purpose::
+
+    To generate benchmark examples for time-invariant,
+    discrete-time dynamical systems
+
+      E x_k+1 = A x_k + B u_k
+
+          y_k = C x_k + D u_k
+
+    E, A are real N-by-N matrices, B is N-by-M, C is P-by-N, and
+    D is P-by-M. In many examples, E is the identity matrix and D is
+    the zero matrix.
+
+    This routine is an implementation of the benchmark library
+    DTDSX (Version 1.0) described in [1].
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: SRS-001
