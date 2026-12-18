@@ -6,6 +6,12 @@ use faer::{ColMut, ColRef, MatRef};
 use std::borrow::Cow;
 
 /// DGEMV: `y = alpha * op(a) * x + beta * y`.
+///
+/// Purpose: General matrix-vector product for the SLICOT ports.
+/// Rationale: Loops follow reference BLAS DGEMV: no-transpose as column AXPYs, transpose as
+/// column dot products, so `a` is always read down contiguous columns.
+/// Constraints: Forming the transposed view and walking it by columns read `a` along rows (strided).
+/// Reference: plans/20261218_184054_column-order-blas-level2.md
 pub fn dgemv(
     trans: Trans,
     alpha: f64,
@@ -14,9 +20,9 @@ pub fn dgemv(
     beta: f64,
     mut y: ColMut<'_, f64>,
 ) {
-    let a = if trans == Trans::Yes { a.transpose() } else { a };
-    assert_eq!(a.nrows(), y.nrows());
-    assert_eq!(a.ncols(), x.nrows());
+    let (rows, cols) = if trans == Trans::Yes { (a.ncols(), a.nrows()) } else { (a.nrows(), a.ncols()) };
+    assert_eq!(rows, y.nrows());
+    assert_eq!(cols, x.nrows());
     if beta == 0.0 {
         y.fill(0.0);
     } else if beta != 1.0 {
@@ -27,10 +33,20 @@ pub fn dgemv(
     if alpha == 0.0 {
         return;
     }
-    for j in 0..a.ncols() {
-        let t = alpha * x[j];
-        for i in 0..a.nrows() {
-            y[i] += t * a[(i, j)];
+    let x: Vec<f64> = x.iter().copied().collect();
+    if trans == Trans::No {
+        with_slice(y, |y| {
+            for (j, &xj) in x.iter().enumerate() {
+                let t = alpha * xj;
+                for (yi, ai) in y.iter_mut().zip(column(a, j).iter()) {
+                    *yi += t * ai;
+                }
+            }
+        });
+    } else {
+        for j in 0..a.ncols() {
+            let t: f64 = column(a, j).iter().zip(&x).map(|(ai, xi)| ai * xi).sum();
+            y[j] += alpha * t;
         }
     }
 }
