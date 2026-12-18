@@ -5,3 +5,9 @@ edition = "2024"
 
 [dependencies]
 faer = { version = "0.24.4", default-features = false, features = ["std"] }
+
+# rlicot-ref links the Fortran SLICOT reference and needs gfortran, so it is
+# built only on request: `cargo test -p rlicot-ref`, `cargo bench -p rlicot-ref`.
+[workspace]
+members = [".", "rlicot-ref"]
+default-members = ["."]
