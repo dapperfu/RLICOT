@@ -139,7 +139,14 @@ nav a { margin-right: 1rem; }
 """
 
 
-def build(data, names):
+def failures(criterion):
+    """{routine: reason} written by tools/bench_all.py for routines that timed out or failed."""
+    f = criterion / "bench_all_failures.txt"
+    lines = f.read_text().splitlines() if f.exists() else []
+    return dict(line.split(": ", 1) for line in lines if ": " in line)
+
+
+def build(data, names, failed):
     every = sorted(names | set(data))
     by_chapter = {}
     for name in every:
@@ -172,6 +179,8 @@ def build(data, names):
         out.append("<table><tr><th>Routine</th><th>Sizes</th><th>Geo-mean Rust/Fortran</th></tr>")
         for name in by_chapter[chapter]:
             sizes = ", ".join(map(str, ratios(data.get(name, {})))) or "no data"
+            if name in failed:
+                sizes += f" ({html.escape(failed[name])})"
             out.append(f'<tr><td><a href="#{name}">{name}</a></td><td>{sizes}</td>{ratio_cell(summary[name])}</tr>')
         out.append("</table>")
 
@@ -181,6 +190,8 @@ def build(data, names):
             entry = data.get(name, {})
             rust, fort = entry.get("rust", {}), entry.get("fortran", {})
             out.append(f'<h3 id="{name}">{name.upper()}</h3>')
+            if name in failed:
+                out.append(f"<p><b>Run incomplete:</b> {html.escape(failed[name])}; sizes without a row were not measured.</p>")
             sizes = sorted(set(rust) | set(fort))
             if not sizes:
                 out.append("<p>No data: this routine was not benchmarked in this run.</p>")
@@ -215,7 +226,7 @@ def main():
     ap.add_argument("--criterion", type=pathlib.Path, default=target / "criterion")
     args = ap.parse_args()
     data = load(args.criterion)
-    (DOCS / "benchmark.html").write_text(build(data, case_names()))
+    (DOCS / "benchmark.html").write_text(build(data, case_names(), failures(args.criterion)))
     link_index()
     print(f"docs/benchmark.html: {len(data)} routines with data from {args.criterion}")
 
