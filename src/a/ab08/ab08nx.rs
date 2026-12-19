@@ -118,7 +118,6 @@ pub fn ab08nx(
         }
         iz += 1;
         if nu == 0 {
-            mu = sig;
             *ro = 0;
         } else {
             let i1 = nu + sig;
