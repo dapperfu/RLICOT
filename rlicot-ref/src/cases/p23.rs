@@ -5,12 +5,14 @@
 #[allow(unused_imports)]
 use super::*;
 use rlicot::s::sb10;
+use rlicot::types::Dico;
 
 pub const CASES: &[Case] = &[
     // SB10DD: AK, BK, CK, DK are built from inverses of ill-conditioned matrices (gamma^2
     // cancellation in R1 and S1); the Rust SB02OD (faer QZ) rounds differently from DGGES and
     // the controller amplifies that to ~1e-10 relative, hence the loose bound.
     Case { name: "sb10dd", illegal: &[sb10dd_bad_gamma as fn() -> Problem], make: sb10dd_make, rust: sb10dd_rust, fortran: sb10dd_fortran, tol_k: 1048576.0, ..Case::DEFAULT },
+    Case { name: "sb10zp", make: sb10zp_make, rust: sb10zp_rust, fortran: sb10zp_fortran, clean: sb10zp_clean, tol_k: 4096.0, ..Case::DEFAULT },
     Case { name: "sb10sd", illegal: &[sb10sd_bad_ncon as fn() -> Problem], make: sb10sd_make, rust: sb10sd_rust, fortran: sb10sd_fortran, tol_k: 4096.0, ..Case::DEFAULT },
 ];
 
@@ -169,4 +171,78 @@ fn sb10dd_bad_gamma() -> Problem {
     let mut p = sb10dd_make(3, &mut crate::rng(1));
     p.scalars[0] = -1.0;
     p
+}
+
+/// SISO system for SB10ZP; ints = [discfl, nr (output order)]. Discrete systems have A
+/// scaled inside the unit circle so that the bilinear transformation is defined.
+fn sb10zp_make(n: usize, rng: &mut SmallRng) -> Problem {
+    // n = 64 is capped: SB10ZP rebuilds the system from degree-n polynomial coefficients
+    // (MC01PD, TD04AD), which for n = 64 are so ill-conditioned that rounding alone changes
+    // the realization by O(1) on both sides.
+    let n = n.min(17);
+    let discfl = rng.random_range(0..2);
+    let a = random_mat(rng, n, n) * (0.8 / (n.max(1) as f64).sqrt());
+    let d = Mat::from_fn(1, 1, |_, _| 1.0 + rng.random::<f64>());
+    Problem { mats: vec![a, random_mat(rng, n, 1), random_mat(rng, 1, n), d], scalars: vec![], ints: vec![discfl, n as i32] }
+}
+
+fn sb10zp_rust(p: &mut Problem) -> Status {
+    let dico = if p.ints[0] == 1 { Dico::Discrete } else { Dico::Continuous };
+    let [a, b, c, d] = mats_of(p) else { unreachable!() };
+    let r = sb10::sb10zp(dico, a.as_ref(), b.as_ref(), c.as_ref(), d[(0, 0)]);
+    let mut nr = 0;
+    if let Ok(o) = &r {
+        nr = o.a.nrows();
+        a.fill(0.0);
+        b.fill(0.0);
+        c.fill(0.0);
+        a.as_mut().submatrix_mut(0, 0, nr, nr).copy_from(&o.a);
+        b.as_mut().submatrix_mut(0, 0, nr, 1).copy_from(&o.b);
+        c.as_mut().submatrix_mut(0, 0, 1, nr).copy_from(&o.c);
+        d[(0, 0)] = o.d;
+    }
+    p.ints[1] = nr as i32;
+    Status::from_result(&r)
+}
+
+fn sb10zp_fortran(p: &mut Problem) -> Status {
+    let mut discfl = p.ints[0];
+    let [a, b, c, d] = mats_of(p) else { unreachable!() };
+    let nn = a.nrows();
+    let mut n = dim(nn);
+    let lw = 10 * nn * nn + 20 * nn + 16;
+    let (mut ldwork, mut lda, mut info) = (dim(lw), ld(a), 0);
+    let mut dwork = vec![0.0; lw];
+    let mut iwork = vec![0i32; 2 * nn + 4];
+    // SB10ZP addresses B and C as plain vectors (C with stride 1); faer may pad a 1-row
+    // matrix's column stride, so pass contiguous copies.
+    let mut bv: Vec<f64> = (0..nn).map(|i| b[(i, 0)]).collect();
+    let mut cv: Vec<f64> = (0..nn).map(|j| c[(0, j)]).collect();
+    unsafe {
+        ffi::sb10zp_(&mut discfl, &mut n, a.as_ptr_mut(), &mut lda, bv.as_mut_ptr(), cv.as_mut_ptr(), d.as_ptr_mut(),
+            iwork.as_mut_ptr(), dwork.as_mut_ptr(), &mut ldwork, &mut info);
+    }
+    for i in 0..nn {
+        b[(i, 0)] = bv[i];
+        c[(0, i)] = cv[i];
+    }
+    p.ints[1] = if info == 0 { n } else { 0 };
+    Status::from_info(info)
+}
+
+/// Entries beyond the output order NR are left over from the input on the Fortran side.
+fn sb10zp_clean(p: &mut Problem) {
+    let nr = p.ints[1] as usize;
+    let n = p.mats[0].nrows();
+    for i in 0..n {
+        for j in 0..n {
+            if i >= nr || j >= nr {
+                p.mats[0][(i, j)] = 0.0;
+            }
+        }
+        if i >= nr {
+            p.mats[1][(i, 0)] = 0.0;
+            p.mats[2][(0, i)] = 0.0;
+        }
+    }
 }
