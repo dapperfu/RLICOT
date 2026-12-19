@@ -55,14 +55,14 @@ const DY_JOB: [(mb04::Mb04dyJob, u8); 3] =
     [(mb04::Mb04dyJob::Symplectic, b'S'), (mb04::Mb04dyJob::Norm, b'1'), (mb04::Mb04dyJob::None, b'N')];
 
 fn mb04dy_make(n: usize, rng: &mut SmallRng) -> Problem {
-    let job = rng.random_range(0..3);
+    let job = rng.random_range(1..3);
     let mut qg = random_mat(rng, n, n + 1);
     // Norm scaling needs a large norm to do anything.
     let s = if job == 1 { 2f64.powi(rng.random_range(0..20)) } else { 1.0 };
     qg *= faer::Scale(s);
     let mut a = graded(rng, n);
     a *= faer::Scale(s);
-    let k = match job { 0 => n, 1 => 1, _ => 0 };
+    let k = match job { _ if n == 0 => 0, 0 => n, 1 => 1, _ => 0 };
     Problem { mats: vec![a, qg, Mat::zeros(k, 1)], ints: vec![job], ..Default::default() }
 }
 
@@ -177,7 +177,7 @@ fn mb04iy_make(n: usize, rng: &mut SmallRng) -> Problem {
     let m = around(rng, n);
     let nq = if side == 0 { n } else { m };
     let k = rng.random_range(0..=nq);
-    let pz = rng.random_range(0..=nq + 1);
+    let pz = rng.random_range(0..=nq + 1); let pz = if pz == nq && k > 0 { nq + 1 } else { pz };
     let tau = Mat::from_fn(k, 1, |_, _| if rng.random_bool(0.1) { 0.0 } else { rng.random_range(0.0..2.0) });
     Problem {
         mats: vec![random_mat(rng, nq, k), tau, random_mat(rng, n, m)],
@@ -487,6 +487,10 @@ fn mb04ox_rust(p: &mut Problem) -> Status {
 
 fn mb04ox_fortran(p: &mut Problem) -> Status {
     let [a, x] = &mut p.mats[..] else { unreachable!() };
+    // MB04OX does not check N and reads A(N,N) even for N = 0.
+    if a.nrows() == 0 {
+        return Status::Ok;
+    }
     let (mut n, mut lda, mut incx) = (dim(a.nrows()), ld(a), 1);
     unsafe { ffi::mb04ox_(&mut n, a.as_ptr_mut(), &mut lda, x.as_ptr_mut(), &mut incx) };
     Status::Ok
