@@ -19,6 +19,8 @@ pub const CASES: &[Case] = &[
     Case { name: "tb01vy", sizes: CUBIC_SIZES, illegal: &[tb01vy_bad_theta], make: tb01vy_make, rust: tb01vy_rust, fortran: tb01vy_fortran, ..Case::DEFAULT },
     Case { name: "tb01wd", sizes: CUBIC_SIZES, illegal: &[tb01wd_bad_u], make: tb01wd_make, rust: tb01wd_rust, fortran: tb01wd_fortran, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "tb01ud", sizes: CUBIC_SIZES, illegal: &[tb01ud_bad_b], make: tb01ud_make, rust: tb01ud_rust, fortran: tb01ud_fortran, clean: controllable_clean, tol_k: 64.0, ..Case::DEFAULT },
+    // No illegal input: every Rust shape error is invisible to Fortran (B has no leading dimension; C is checked only by LDC >= P).
+    Case { name: "tb01zd", sizes: CUBIC_SIZES, make: tb01zd_make, rust: tb01zd_rust, fortran: tb01zd_fortran, clean: controllable_clean, tol_k: 64.0, ..Case::DEFAULT },
 ];
 
 /// Random sizes 0..=3 for the input/output counts.
@@ -498,4 +500,39 @@ fn tb01ud_bad_b() -> Problem {
     let mut ints = vec![0, 0, 0];
     ints.extend([0; BAD_N]);
     Problem { mats: vec![ones(BAD_N, BAD_N), ones(SHORT, 2), ones(2, BAD_N), Mat::zeros(0, 0), Mat::zeros(BAD_N, 1)], scalars: vec![0.0], ints }
+}
+
+fn tb01zd_make(n: usize, rng: &mut SmallRng) -> Problem {
+    controllable_make(n, 1, rng)
+}
+
+fn tb01zd_rust(p: &mut Problem) -> Status {
+    let jobz = pick(&JOBZ, p.ints[0]).0;
+    let [a, b, c, z, tau] = &mut p.mats[..] else { unreachable!() };
+    let r = tb01::tb01zd(jobz, a.as_mut(), b.col_mut(0), c.as_mut(), p.scalars[0]);
+    if let Ok(o) = &r {
+        *z = o.z.clone();
+        tau.col_as_slice_mut(0).copy_from_slice(&o.tau);
+        p.ints[1] = o.ncont as i32;
+    }
+    Status::from_result(&r)
+}
+
+fn tb01zd_fortran(p: &mut Problem) -> Status {
+    let jobz = pick(&JOBZ, p.ints[0]).1;
+    let mut tol = p.scalars[0];
+    let [a, b, c, z, tau] = &mut p.mats[..] else { unreachable!() };
+    let (n, pp) = (a.nrows(), c.nrows());
+    let (mut nn, mut ppp, mut info, mut ncont) = (dim(n), dim(pp), 0, 0);
+    let (mut lda, mut ldc) = (ld(a), ld(c));
+    let mut zdummy = [0.0];
+    let (zptr, mut ldz) = if z.nrows() == 0 { (zdummy.as_mut_ptr(), 1) } else { (z.as_ptr_mut(), ld(z)) };
+    let mut ldwork = dim((n + pp) * 64 + 1);
+    let mut dwork = vec![0.0; ldwork as usize];
+    unsafe {
+        ffi::tb01zd_(&jobz, &mut nn, &mut ppp, a.as_ptr_mut(), &mut lda, b.as_ptr_mut(), c.as_ptr_mut(), &mut ldc, &mut ncont,
+            zptr, &mut ldz, tau.as_ptr_mut(), &mut tol, dwork.as_mut_ptr(), &mut ldwork, &mut info, 1);
+    }
+    p.ints[1] = ncont;
+    Status::from_info(info)
 }
