@@ -3,6 +3,7 @@
 mod ab09ax;
 mod ab09bx;
 mod ab09dd;
+mod ab09hd;
 mod ab09hy;
 mod ab09ix;
 mod ab09iy;
@@ -13,6 +14,7 @@ mod ab09kx;
 pub use ab09ax::*;
 pub use ab09bx::*;
 pub use ab09dd::*;
+pub use ab09hd::*;
 pub use ab09hy::*;
 pub use ab09ix::*;
 pub use ab09iy::*;
