@@ -5,6 +5,7 @@
 use crate::a::ab04::ab04md;
 use crate::d::dg01::{dg01md, FourierDir};
 use crate::error::{Error, Result};
+use crate::la::aux::EPS;
 use crate::la::dgelsy::dgelsy;
 use crate::s::sb10::sb10zp;
 use crate::types::Dico;
@@ -54,7 +55,7 @@ pub fn sb10yd(discfl: Dico, flag: bool, rfrdat: &[f64], ifrdat: &[f64], omega: &
     if n + 1 > lendat {
         return Err(Error::IllegalArgument("N"));
     }
-    let tolb = f64::EPSILON;
+    let tolb = EPS;
     let toll = if tol <= 0.0 { 4.0 * (lendat * n) as f64 * tolb } else { tol };
 
     // Frequencies on [0, pi]: bilinear map for continuous data.
