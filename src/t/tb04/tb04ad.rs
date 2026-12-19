@@ -75,8 +75,8 @@ pub fn tb04ad(
     if m.max(p).max(n) == 0 {
         return Ok(Tb04ad {
             nr: 0,
-            index: vec![],
-            dcoeff: Mat::zeros(0, 1),
+            index: vec![0; porm],
+            dcoeff: Mat::zeros(porm, 1),
             ucoeff: vec![Mat::zeros(p, m)],
             nblk: vec![],
         });
