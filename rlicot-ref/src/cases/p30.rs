@@ -4,8 +4,6 @@
 
 #[allow(unused_imports)]
 use super::*;
-use faer::c64;
-use faer::linalg::solvers::Solve;
 use rlicot::s::sb10;
 
 pub const CASES: &[Case] = &[
@@ -26,7 +24,6 @@ pub const CASES: &[Case] = &[
         make: sb10yd_make,
         rust: sb10yd_rust,
         fortran: sb10yd_fortran,
-        clean: sb10yd_clean,
         tol_k: 65536.0,
         ..Case::DEFAULT
     },
@@ -192,36 +189,6 @@ fn sb10yd_fortran(p: &mut Problem) -> Status {
     }
     p.ints[2] = nr as i32;
     Status::from_info(info)
-}
-
-/// The fit solves a least-squares problem in polynomial-coefficient (Vandermonde) form,
-/// whose conditioning grows quickly with the order: the coefficients themselves differ
-/// between the two sides by up to ~1e-5 relative from rounding in DGELSY alone (the Rust
-/// DGELSY uses exact SVD rank tests and an LQ step instead of DLAIC1/DTZRZF). The
-/// realization is therefore compared through its well-conditioned frequency response
-/// G at the data frequencies (s = j*omega, or z = exp(j*omega) for discrete systems),
-/// which replaces A, B, C, D (A gets Re G, B gets Im G in its first column).
-fn sb10yd_clean(p: &mut Problem) {
-    let nr = p.ints[2] as usize;
-    let discrete = p.ints[0] == 1;
-    let l = p.mats[2].nrows();
-    let (a, b, c, d) = (&p.mats[3], &p.mats[4], &p.mats[5], p.mats[6][(0, 0)]);
-    let mut g = Mat::<f64>::zeros(l, 2);
-    for k in 0..l {
-        let w = p.mats[2][(k, 0)];
-        let s = if discrete { c64::new(w.cos(), w.sin()) } else { c64::new(0.0, w) };
-        let m = Mat::<c64>::from_fn(nr, nr, |i, j| if i == j { s } else { c64::new(0.0, 0.0) } - c64::new(a[(i, j)], 0.0));
-        let rhs = Mat::<c64>::from_fn(nr, 1, |i, _| c64::new(b[(i, 0)], 0.0));
-        let x = if nr > 0 { m.partial_piv_lu().solve(&rhs) } else { rhs };
-        let mut gk = c64::new(d, 0.0);
-        for i in 0..nr {
-            gk += x[(i, 0)] * c[(0, i)];
-        }
-        g[(k, 0)] = gk.re;
-        g[(k, 1)] = gk.im;
-    }
-    p.mats.truncate(3);
-    p.mats.push(g);
 }
 
 /// Decreasing OMEGA.
