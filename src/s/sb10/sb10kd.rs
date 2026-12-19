@@ -8,7 +8,7 @@ use crate::la::dlansy::dlansy;
 use crate::la::dlapy2::dlapy2;
 use crate::la::dpotrf::dpotrf;
 use crate::la::dpotrs::dpotrs;
-use crate::la::dsycon::dsycon;
+use crate::la::dsycon_est::dsycon_est;
 use crate::la::dsyev::dsyev;
 use crate::la::dsytrf::dsytrf;
 use crate::la::dsytrs::dsytrs;
@@ -159,7 +159,7 @@ pub fn sb10kd(a: MatRef<'_, f64>, b: MatRef<'_, f64>, c: MatRef<'_, f64>, factor
     if info.is_some() {
         return Err(err(5, "Rx + Bx'*X*Bx is singular"));
     }
-    out.rcond[3] = dsycon(Uplo::Upper, rbx.as_ref(), &ipiv, rnorm);
+    out.rcond[3] = dsycon_est(Uplo::Upper, rbx.as_ref(), &ipiv, rnorm);
     dsytrs(Uplo::Upper, rbx.as_ref(), &ipiv, f.as_mut());
 
     let mut btx = mul(ye, no, 1.0, b, x.as_ref());
