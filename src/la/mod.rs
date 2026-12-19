@@ -76,6 +76,7 @@ pub mod dsytrf;
 pub mod dsytrs;
 pub mod dtgex2;
 pub mod dtgsen;
+pub mod dtgsy2;
 pub mod dtgsyl;
 pub mod dtrcon;
 pub mod dtrevc;

@@ -11,7 +11,7 @@ use faer::{ColMut, Mat, MatRef};
 
 /// Processing direction of SB04RX (Fortran RC).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Rc {
+pub enum Sb04rxRc {
     /// 'R': row transformations are applied.
     Row,
     /// 'C': column transformations are applied.
@@ -25,13 +25,13 @@ pub enum Rc {
 /// right-hand sides stored row-wise) is overwritten by the solution.
 ///
 /// The system is reduced to triangular form by Givens rotations (rows for
-/// `Rc::Row`, columns for `Rc::Column`). If the reciprocal 1-norm condition
+/// `Sb04rxRc::Row`, columns for `Sb04rxRc::Column`). If the reciprocal 1-norm condition
 /// estimate of the triangular factor is `<= tol`, the matrix is treated as
 /// singular: `Error::Computation` (INFO = 1) is returned and the solve is
 /// not done (`d` then holds the rotated right-hand side).
 #[allow(clippy::too_many_arguments)]
 pub fn sb04rx(
-    rc: Rc,
+    rc: Sb04rxRc,
     uplo: Uplo,
     a: MatRef<'_, f64>,
     lambd1: f64,
@@ -99,15 +99,15 @@ pub fn sb04rx(
     };
 
     let trans = match rc {
-        Rc::Row => Trans::No,
-        Rc::Column => Trans::Yes,
+        Sb04rxRc::Row => Trans::No,
+        Sb04rxRc::Column => Trans::Yes,
     };
     for j in 1..m2 {
         let mj = m2 - j;
         let first = j % 2 == 1 && j + 2 < m2;
         let second = j + 1 < m2;
         match (uplo, rc) {
-            (Uplo::Upper, Rc::Row) => {
+            (Uplo::Upper, Sb04rxRc::Row) => {
                 if first {
                     step(&mut w, d, true, (j + 2, j), (j + 3, j), j + 1, mj);
                 }
@@ -116,7 +116,7 @@ pub fn sb04rx(
                 }
                 step(&mut w, d, true, (j, j), (j + 1, j), j + 1, mj);
             }
-            (Uplo::Upper, Rc::Column) => {
+            (Uplo::Upper, Sb04rxRc::Column) => {
                 if first {
                     step(&mut w, d, false, (mj + 1, mj - 1), (mj + 1, mj - 2), 1, mj);
                 }
@@ -125,7 +125,7 @@ pub fn sb04rx(
                 }
                 step(&mut w, d, false, (mj + 1, mj + 1), (mj + 1, mj), 1, mj);
             }
-            (Uplo::Lower, Rc::Row) => {
+            (Uplo::Lower, Sb04rxRc::Row) => {
                 if first {
                     step(&mut w, d, true, (mj - 1, mj + 1), (mj - 2, mj + 1), 1, mj);
                 }
@@ -134,7 +134,7 @@ pub fn sb04rx(
                 }
                 step(&mut w, d, true, (mj + 1, mj + 1), (mj, mj + 1), 1, mj);
             }
-            (Uplo::Lower, Rc::Column) => {
+            (Uplo::Lower, Sb04rxRc::Column) => {
                 if first {
                     step(&mut w, d, false, (j, j + 2), (j, j + 3), j + 1, mj);
                 }
@@ -175,12 +175,12 @@ mod tests {
         let b: Vec<f64> = (0..8).map(|i| i as f64 - 3.0).collect();
         for uplo in [Uplo::Upper, Uplo::Lower] {
             let a = if uplo == Uplo::Upper { up.clone() } else { up.transpose().to_owned() };
-            for rc in [Rc::Row, Rc::Column] {
+            for rc in [Sb04rxRc::Row, Sb04rxRc::Column] {
                 let mut d = b.clone();
                 sb04rx(rc, uplo, a.as_ref(), l[0], l[1], l[2], l[3], &mut d, 1e-12).unwrap();
                 // Row processing solves M x = b, column processing solves M^T x = b.
                 let mm = dense(&a, l);
-                let op = if rc == Rc::Row { mm } else { mm.transpose().to_owned() };
+                let op = if rc == Sb04rxRc::Row { mm } else { mm.transpose().to_owned() };
                 for i in 0..8 {
                     let r: f64 = (0..8).map(|k| op[(i, k)] * d[k]).sum::<f64>() - b[i];
                     assert!(r.abs() < 1e-12, "{uplo:?} {rc:?} {i} {r}");
@@ -194,14 +194,14 @@ mod tests {
         // A = -I and L = I make I + kron(A, L) zero.
         let a = mat![[-1.0, 0.0], [0.0, -1.0]];
         let mut d = vec![1.0; 4];
-        let r = sb04rx(Rc::Row, Uplo::Upper, a.as_ref(), 1.0, 0.0, 0.0, 1.0, &mut d, 1e-10);
+        let r = sb04rx(Sb04rxRc::Row, Uplo::Upper, a.as_ref(), 1.0, 0.0, 0.0, 1.0, &mut d, 1e-10);
         assert!(matches!(r, Err(Error::Computation { info: 1, .. })));
         let mut short = vec![0.0; 3];
         assert_eq!(
-            sb04rx(Rc::Row, Uplo::Upper, a.as_ref(), 1.0, 0.0, 0.0, 1.0, &mut short, 0.0),
+            sb04rx(Sb04rxRc::Row, Uplo::Upper, a.as_ref(), 1.0, 0.0, 0.0, 1.0, &mut short, 0.0),
             Err(Error::IllegalArgument("D"))
         );
         let z = Mat::<f64>::zeros(0, 0);
-        assert_eq!(sb04rx(Rc::Column, Uplo::Lower, z.as_ref(), 1.0, 0.0, 0.0, 1.0, &mut [], 0.0), Ok(()));
+        assert_eq!(sb04rx(Sb04rxRc::Column, Uplo::Lower, z.as_ref(), 1.0, 0.0, 0.0, 1.0, &mut [], 0.0), Ok(()));
     }
 }
