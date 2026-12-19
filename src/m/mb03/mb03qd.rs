@@ -91,6 +91,11 @@ pub fn mb03qd(
             if r.failed {
                 return Err(Error::Computation { info: 2, reason: "two adjacent blocks are too close to swap" });
             }
+            /* Reference: plans/20261218_173616_complete-slicot-port.md
+             * Rationale: DTREXC's IFST and ILST are in/out; the Fortran passes L and NUP
+             * themselves, so they take the adjusted block start and final position. */
+            l = r.ifst + 1;
+            nup = r.ilst + 1;
             nup -= 1;
             l -= 1;
         } else {
