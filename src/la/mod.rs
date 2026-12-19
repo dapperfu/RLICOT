@@ -26,6 +26,7 @@ pub mod dgetri;
 pub mod dgetrs;
 pub mod dgges;
 pub mod dlacn2;
+pub mod dladiv;
 pub mod dlaexc;
 pub mod dlaic1;
 pub mod dlamch;
