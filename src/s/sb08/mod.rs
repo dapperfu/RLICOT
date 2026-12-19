@@ -1,5 +1,6 @@
 //! SB08 routines.
 
+mod sb08cd;
 mod sb08dd;
 mod sb08fd;
 mod sb08gd;
@@ -8,6 +9,7 @@ mod sb08md;
 mod sb08my;
 mod sb08nd;
 mod sb08ny;
+pub use sb08cd::*;
 pub use sb08dd::*;
 pub use sb08fd::*;
 pub use sb08gd::*;
