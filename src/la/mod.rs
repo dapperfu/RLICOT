@@ -33,6 +33,7 @@ pub mod dlange;
 pub mod dlansy;
 pub mod dlantr;
 pub mod dlanv2;
+pub mod dlapy2;
 pub mod dlapy3;
 pub mod dlaqge;
 pub mod dlarf;
