@@ -1,5 +1,6 @@
 //! NF01 routines.
 
+mod nf01ad;
 mod nf01ay;
 mod nf01ba;
 mod nf01be;
@@ -7,6 +8,7 @@ mod nf01bv;
 mod nf01bw;
 mod nf01bx;
 mod nf01by;
+pub use nf01ad::*;
 pub use nf01ay::*;
 pub use nf01ba::*;
 pub use nf01be::*;
