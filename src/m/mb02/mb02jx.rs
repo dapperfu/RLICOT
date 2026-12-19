@@ -226,8 +226,9 @@ pub fn mb02jx(
     }
     // DWORK(1..): [A2 part (K-RRDF cols) | R(L+1:NL, 1:RRNK) | transposed T blocks (K cols)], ld (N-1)*L.
     let kmr = k.saturating_sub(rrdf);
-    let mut gm = Mat::<f64>::zeros(nm1l, kmr + rrnk + k + 2 * l + 2);
-    let g = Fl::new(&mut gm);
+    // Exact leading dimension (N-1)*L: offsets below move across columns.
+    let mut gv = vec![0.0f64; nm1l * (kmr + rrnk + k + 2 * l + 2)];
+    let g = Fl { p: gv.as_mut_ptr(), ld: nm1l };
     for j in 1..=kmr {
         for ii in 1..=nm1l {
             g.set(ii, j, tr[(rrdf + j - 1, ii - 1)]);
@@ -261,8 +262,8 @@ pub fn mb02jx(
         pdw += l;
     }
     // Q workspace regions DWORK(PDQ), DWORK(PNQ), ld M*K.
-    let mut wm = Mat::<f64>::zeros(mk, if compq { kmr + rrnk + k + 2 * l + 2 } else { 1 });
-    let w = Fl::new(&mut wm);
+    let mut wv = vec![0.0f64; mk * if compq { kmr + rrnk + k + 2 * l + 2 } else { 1 }];
+    let w = Fl { p: wv.as_mut_ptr(), ld: mk };
     let mut pdq = 1usize;
     let mut pnq = pdq + mk * kmr;
     if compq {
