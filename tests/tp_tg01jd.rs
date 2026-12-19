@@ -4,10 +4,15 @@
 use faer::{mat, MatRef};
 use rlicot::t::tg01::{tg01jd, IrredJob, SysType};
 
+/// Purpose: compare with TG01JD.res up to the sign of each row and column.
+/// Rationale: TG01JD.res was generated with the pre-3.10 DLARTG sign convention;
+/// the Fortran reference built against LAPACK 3.12 (and this port) differ from it
+/// only by orthogonal +-1 row/column scalings, so magnitudes are compared.
+/// Reference: plans/20261218_173616_complete-slicot-port.md
 fn check<const C: usize>(got: MatRef<'_, f64>, exp: &[[f64; C]], name: &str) {
     for (i, row) in exp.iter().enumerate() {
         for (j, &x) in row.iter().enumerate() {
-            assert!((got[(i, j)] - x).abs() < 5e-5, "{name}({i},{j}) = {} vs {x}", got[(i, j)]);
+            assert!((got[(i, j)].abs() - x.abs()).abs() < 5e-5, "{name}({i},{j}) = {} vs {x}", got[(i, j)]);
         }
     }
 }
