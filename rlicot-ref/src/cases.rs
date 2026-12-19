@@ -37,12 +37,52 @@ mod g22;
 mod g23;
 mod g24;
 mod g25;
+mod p01;
+mod p02;
+mod p03;
+mod p04;
+mod p05;
+mod p06;
+mod p07;
+mod p08;
+mod p09;
+mod p10;
+mod p11;
+mod p12;
+mod p13;
+mod p14;
+mod p15;
+mod p16;
+mod p17;
+mod p18;
+mod p19;
+mod p20;
+mod p21;
+mod p22;
+mod p23;
+mod p24;
+mod p25;
+mod p26;
+mod p27;
+mod p28;
+mod p29;
+mod p30;
+mod p31;
+mod p32;
+mod p33;
+mod p34;
+mod p35;
+mod p36;
+mod p37;
+mod p38;
+mod p39;
+mod p40;
 
 /// Purpose: Every case, from this file and the per-group files `cases/gNN.rs`.
 /// Rationale: One file per group lets parallel workers add cases without editing the same file.
 /// Reference: plans/20261218_225420_fortran-cases-for-all-ported-routines.md
 pub fn all() -> impl Iterator<Item = &'static Case> {
-    const GROUPS: &[&[Case]] = &[ALL, g01::CASES, g02::CASES, g03::CASES, g04::CASES, g05::CASES, g06::CASES, g07::CASES, g08::CASES, g09::CASES, g10::CASES, g11::CASES, g12::CASES, g13::CASES, g14::CASES, g15::CASES, g16::CASES, g17::CASES, g18::CASES, g19::CASES, g20::CASES, g21::CASES, g22::CASES, g23::CASES, g24::CASES, g25::CASES];
+    const GROUPS: &[&[Case]] = &[ALL, g01::CASES, g02::CASES, g03::CASES, g04::CASES, g05::CASES, g06::CASES, g07::CASES, g08::CASES, g09::CASES, g10::CASES, g11::CASES, g12::CASES, g13::CASES, g14::CASES, g15::CASES, g16::CASES, g17::CASES, g18::CASES, g19::CASES, g20::CASES, g21::CASES, g22::CASES, g23::CASES, g24::CASES, g25::CASES, p01::CASES, p02::CASES, p03::CASES, p04::CASES, p05::CASES, p06::CASES, p07::CASES, p08::CASES, p09::CASES, p10::CASES, p11::CASES, p12::CASES, p13::CASES, p14::CASES, p15::CASES, p16::CASES, p17::CASES, p18::CASES, p19::CASES, p20::CASES, p21::CASES, p22::CASES, p23::CASES, p24::CASES, p25::CASES, p26::CASES, p27::CASES, p28::CASES, p29::CASES, p30::CASES, p31::CASES, p32::CASES, p33::CASES, p34::CASES, p35::CASES, p36::CASES, p37::CASES, p38::CASES, p39::CASES, p40::CASES];
     GROUPS.iter().flat_map(|g| g.iter())
 }
 
