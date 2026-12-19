@@ -3,7 +3,7 @@
 
 #[allow(unused_imports)]
 use super::*;
-use rlicot::i::ib01::{self, Ib01mdAlg, Ib01mdState, Ib01myBatch, Ib01myConct, Ib01rdJob, Meth};
+use rlicot::i::ib01::{self, Ib01mdAlg, Ib01mdState, Ib01myBatch, Ib01myConct, Ib01qdJob, Ib01qdJobx0, Ib01rdJob, Meth};
 
 pub const CASES: &[Case] = &[Case {
     name: "ib01md",
@@ -23,6 +23,15 @@ pub const CASES: &[Case] = &[Case {
     illegal: &[ib01rd_bad_tol],
     rust: ib01rd_rust,
     fortran: ib01rd_fortran,
+    ..Case::DEFAULT
+}, Case {
+    name: "ib01qd",
+    sizes: &[8, 64, 256],
+    tol_k: 1e4,
+    make: ib01qd_make,
+    illegal: &[ib01qd_bad_nsmp],
+    rust: ib01qd_rust,
+    fortran: ib01qd_fortran,
     ..Case::DEFAULT
 }];
 
@@ -152,7 +161,7 @@ fn ib01rd_make(n: usize, rng: &mut SmallRng) -> Problem {
             random_mat(rng, nsmp, l),
             Mat::zeros(ns, 1),
         ],
-        scalars: vec![if rng.random_range(0..2) == 0 { 0.0 } else { 1e-8 }, 0.0],
+        scalars: vec![[0.0, 1e-8, 0.5][rng.random_range(0..3)], 0.0],
         ints: vec![rng.random_range(0..2), 0],
     }
 }
@@ -210,6 +219,95 @@ fn ib01rd_fortran(p: &mut Problem) -> Status {
         }
         p.scalars[1] = dwork[1];
         p.ints[1] = iwarn;
+    }
+    Status::from_info(info)
+}
+
+// ---- IB01QD: mats = [A, C, U, Y, X0, B, D]; scalars = [tol, rcond, rcondu]; ints = [jobx0, job, iwarn] ----
+
+fn ib01qd_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let ns = n % 4;
+    let m = rng.random_range(0..3);
+    let l = 1 + rng.random_range(0..2);
+    let nsmp = (ns + 1) * (m + 1) + 2 + 2 * n;
+    Problem {
+        mats: vec![
+            schur_stable(rng, ns),
+            random_mat(rng, l, ns),
+            random_mat(rng, nsmp, m),
+            random_mat(rng, nsmp, l),
+            Mat::zeros(ns, 1),
+            Mat::zeros(ns, m),
+            Mat::zeros(l, m),
+        ],
+        scalars: vec![[0.0, 1e-8, 0.5][rng.random_range(0..3)], 0.0, 0.0],
+        ints: vec![rng.random_range(0..2), rng.random_range(0..2), 0],
+    }
+}
+
+fn ib01qd_bad_nsmp() -> Problem {
+    let mut p = ib01qd_make(9, &mut crate::rng(3));
+    p.mats[2] = Mat::zeros(1, 1);
+    p.mats[3] = Mat::zeros(1, 1);
+    p.mats[6] = Mat::zeros(1, 1);
+    p.mats[5] = Mat::zeros(p.mats[0].nrows(), 1);
+    p
+}
+
+fn ib01qd_rust(p: &mut Problem) -> Status {
+    let jobx0 = if p.ints[0] == 0 { Ib01qdJobx0::Compute } else { Ib01qdJobx0::Zero };
+    let job = if p.ints[1] == 0 { Ib01qdJob::B } else { Ib01qdJob::D };
+    let [a, c, u, y, x0, b, d] = &mut p.mats[..] else { unreachable!() };
+    match ib01::ib01qd(jobx0, job, a.as_ref(), c.as_ref(), u.as_ref(), y.as_ref(), p.scalars[0]) {
+        Ok(o) => {
+            for i in 0..x0.nrows() {
+                x0[(i, 0)] = o.x0[i];
+            }
+            b.copy_from(&o.b);
+            if let Some(dd) = o.d {
+                d.copy_from(&dd);
+            }
+            p.scalars[1] = o.rcond;
+            p.scalars[2] = o.rcondu.unwrap_or(0.0);
+            p.ints[2] = o.iwarn;
+            Status::Ok
+        }
+        Err(e) => Status::from_result::<()>(&Err(e)),
+    }
+}
+
+fn ib01qd_fortran(p: &mut Problem) -> Status {
+    let jobx0 = if p.ints[0] == 0 { b'X' } else { b'N' };
+    let job = if p.ints[1] == 0 { b'B' } else { b'D' };
+    let withd = p.ints[1] == 1;
+    let [a, c, u, y, x0, b, d] = &mut p.mats[..] else { unreachable!() };
+    let (n, m, l, nsmp) = (a.nrows(), u.ncols(), y.ncols(), y.nrows());
+    let (mut aa, mut cc, mut uu, mut yy, mut bb, mut dd) = (padded(a), padded(c), padded(u), padded(y), padded(b), padded(d));
+    let mut x = vec![0.0; n.max(1)];
+    let mut tol = p.scalars[0];
+    let ncol = n * m + n + 1;
+    let mut ldwork = dim(nsmp * l * (ncol + 1) + 4 * ncol * ncol + 2 * n * n * m + 8 * (n + m + ncol) + l * n + 2 * m * m + 64 * (ncol + m) + 10);
+    let mut dwork = vec![0.0; ldwork as usize];
+    let mut iwork = vec![0i32; ncol + m + 1];
+    let (mut iwarn, mut info) = (0, 0);
+    let (mut nn, mut mm, mut ll, mut ns) = (dim(n), dim(m), dim(l), dim(nsmp));
+    let (mut lda, mut ldc, mut ldu, mut ldy, mut ldb, mut ldd) = (ld(&aa), ld(&cc), ld(&uu), ld(&yy), ld(&bb), ld(&dd));
+    unsafe {
+        ffi::ib01qd_(&jobx0, &job, &mut nn, &mut mm, &mut ll, &mut ns, aa.as_ptr_mut(), &mut lda, cc.as_ptr_mut(), &mut ldc, uu.as_ptr_mut(),
+            &mut ldu, yy.as_ptr_mut(), &mut ldy, x.as_mut_ptr(), bb.as_ptr_mut(), &mut ldb, dd.as_ptr_mut(), &mut ldd, &mut tol,
+            iwork.as_mut_ptr(), dwork.as_mut_ptr(), &mut ldwork, &mut iwarn, &mut info, 1, 1);
+    }
+    if info == 0 {
+        for i in 0..n {
+            x0[(i, 0)] = x[i];
+        }
+        b.copy_from(bb.as_ref().submatrix(0, 0, n, m));
+        if withd {
+            d.copy_from(dd.as_ref().submatrix(0, 0, l, m));
+        }
+        p.scalars[1] = dwork[1];
+        p.scalars[2] = if withd && m > 0 { dwork[2] } else { 0.0 };
+        p.ints[2] = iwarn;
     }
     Status::from_info(info)
 }
