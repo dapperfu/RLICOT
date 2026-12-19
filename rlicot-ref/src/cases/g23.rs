@@ -13,6 +13,7 @@ pub const CASES: &[Case] = &[
     Case { name: "tb01md", sizes: CUBIC_SIZES, illegal: &[tb01mn_bad_u], make: tb01md_make, rust: tb01md_rust, fortran: tb01md_fortran, tol_k: 16.0, ..Case::DEFAULT },
     Case { name: "tb01nd", sizes: CUBIC_SIZES, illegal: &[tb01mn_bad_u], make: tb01nd_make, rust: tb01nd_rust, fortran: tb01nd_fortran, tol_k: 16.0, ..Case::DEFAULT },
     Case { name: "tb01yd", illegal: &[tb01yd_bad_b], make: tb01yd_make, rust: tb01yd_rust, fortran: tb01yd_fortran, bitwise: true, ..Case::DEFAULT },
+    Case { name: "tb01xd", illegal: &[tb01xd_bad_kl], make: tb01xd_make, rust: tb01xd_rust, fortran: tb01xd_fortran, clean: tb01xd_clean, bitwise: true, ..Case::DEFAULT },
 ];
 
 /// Random sizes 0..=3 for the input/output counts.
@@ -164,4 +165,52 @@ fn tb01yd_fortran(p: &mut Problem) -> Status {
 /// B must have 9 rows but has 8: Rust "B", Fortran LDB < N (INFO = -6).
 fn tb01yd_bad_b() -> Problem {
     Problem { mats: vec![ones(BAD_N, BAD_N), ones(SHORT, 2), ones(2, BAD_N)], ..Default::default() }
+}
+
+// ---- TB01XD: pertransposed dual system. mats = [A, B (n x mx), C (mx x n), D (mx x mx)]; ints = [jobd, m, p, kl, ku] ----
+
+const JOBD: [(tb01::JobD, u8); 2] = [(tb01::JobD::WithD, b'D'), (tb01::JobD::ZeroD, b'Z')];
+
+fn tb01xd_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let (m, p) = (small(rng), small(rng));
+    let mx = m.max(p);
+    let top = n.saturating_sub(1) as i32;
+    let ints = vec![rng.random_range(0..2), m as i32, p as i32, rng.random_range(0..=top), rng.random_range(0..=top)];
+    Problem { mats: vec![random_mat(rng, n, n), random_mat(rng, n, mx), random_mat(rng, mx, n), random_mat(rng, mx, mx)], ints, ..Default::default() }
+}
+
+fn tb01xd_rust(p: &mut Problem) -> Status {
+    let jobd = pick(&JOBD, p.ints[0]).0;
+    let [m, pp, kl, ku] = [1, 2, 3, 4].map(|k| p.ints[k] as usize);
+    let [a, b, c, d] = &mut p.mats[..] else { unreachable!() };
+    Status::from_result(&tb01::tb01xd(jobd, m, pp, kl, ku, a.as_mut(), b.as_mut(), c.as_mut(), d.as_mut()))
+}
+
+fn tb01xd_fortran(p: &mut Problem) -> Status {
+    let jobd = pick(&JOBD, p.ints[0]).1;
+    let [mut m, mut pp, mut kl, mut ku] = [1, 2, 3, 4].map(|k| p.ints[k]);
+    let [a, b, c, d] = &mut p.mats[..] else { unreachable!() };
+    let (mut n, mut info) = (dim(a.nrows()), 0);
+    let (mut lda, mut ldb, mut ldc, mut ldd) = (ld(a), ld(b), ld(c), ld(d));
+    unsafe {
+        ffi::tb01xd_(&jobd, &mut n, &mut m, &mut pp, &mut kl, &mut ku, a.as_ptr_mut(), &mut lda, b.as_ptr_mut(), &mut ldb,
+            c.as_ptr_mut(), &mut ldc, d.as_ptr_mut(), &mut ldd, &mut info, 1);
+    }
+    Status::from_info(info)
+}
+
+/// Outputs: the band of A, P C' (n x p) in B, B' P (m x n) in C, D' (m x p) in D when jobd = 'D'.
+fn tb01xd_clean(p: &mut Problem) {
+    let [m, pp, kl, ku] = [1, 2, 3, 4].map(|k| p.ints[k] as usize);
+    let with_d = p.ints[0] == 0;
+    let [a, b, c, d] = &mut p.mats[..] else { unreachable!() };
+    keep_band(a, kl, ku);
+    *b = b.subcols(0, pp).to_owned();
+    *c = c.subrows(0, m).to_owned();
+    *d = if with_d { d.submatrix(0, 0, m, pp).to_owned() } else { Mat::zeros(0, 0) };
+}
+
+/// KL = N: Rust "KL", Fortran INFO = -5.
+fn tb01xd_bad_kl() -> Problem {
+    Problem { mats: vec![ones(BAD_N, BAD_N), ones(BAD_N, 2), ones(2, BAD_N), ones(2, 2)], ints: vec![0, 2, 2, BAD_N as i32, 0], ..Default::default() }
 }
