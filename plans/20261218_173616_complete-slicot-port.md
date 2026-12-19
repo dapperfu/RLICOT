@@ -85,3 +85,23 @@ Bottom-up by call graph, generated from the Fortran CALL statements
 - [ ] DE, DF, DG, DK, UD
 - [x] BB, BD
 - [ ] All TP reference tests from `slicot/examples`
+
+## Follow-up: port the remaining 112 routines and their example tests
+
+Request: rewrite all Fortran example tests (`slicot/examples/T*.f`) in Rust.
+123 of 193 exist as `tests/tp_*.rs`. Of the other 70, MB04OD and MD03BD test
+ported routines; 68 test drivers with no port. The user chose to port them.
+`tools/port_order.py --todo` lists 112 unported routines in 5 dependency levels.
+
+Answers (defaults from the questions above still apply): parallel agents, one
+wave per dependency level, merged into `main` between waves; each agent ports
+its routines, writes the TP test when an example exists, and adds comparison
+cases to its own `rlicot-ref/src/cases/pNN.rs`.
+
+- [ ] TP tests for MB04OD and MD03BD
+- [ ] Wave 0 (40 routines, no unported callees)
+- [ ] Wave 1 (22)
+- [ ] Wave 2 (17)
+- [ ] Wave 3 (20)
+- [ ] Wave 4 (13)
+- [ ] Coverage, comparison and all TP tests pass on `main`
