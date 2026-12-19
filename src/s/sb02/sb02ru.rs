@@ -3,17 +3,9 @@
 
 use crate::error::{Error, Result};
 use crate::m::mb02::{mb02pd, Equed, Fact};
+use crate::s::sb02::Hinv;
 use crate::types::{Dico, Trans, Uplo};
 use faer::{Mat, MatRef};
-
-/// Which discrete-time symplectic matrix is built (Fortran HINV).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Hinv {
-    /// 'D': the matrix (2).
-    Direct,
-    /// 'I': the inverse matrix (3).
-    Inverse,
-}
 
 /// Result of SB02RU.
 #[derive(Debug, Clone)]
