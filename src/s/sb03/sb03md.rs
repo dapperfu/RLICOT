@@ -7,7 +7,7 @@ use super::sb03my::sb03my;
 use crate::error::{Error, Result};
 use crate::la::aux::PRECISION;
 use crate::la::dgees::dgees;
-use crate::la::dlacn2::dlacn2;
+use crate::la::dlacon::dlacon;
 use crate::m::mb01::mb01rd;
 use crate::types::{Dico, Trans, Uplo};
 use faer::{Mat, MatMut};
@@ -72,7 +72,7 @@ fn frob_hess(a: faer::MatRef<'_, f64>) -> f64 {
 ///
 /// Purpose: Bartels-Stewart Lyapunov solver with condition estimate.
 /// Rationale: Same steps as the Fortran: DGEES, `U'CU` by MB01RD, SB03MY/SB03MX,
-/// back-transform, and DLACON (here DLACN2 with a callback) for the separation.
+/// back-transform, and DLACON (with a callback) for the separation.
 /// Assumptions: For `Factored`, entries of `a` below the subdiagonal are not referenced.
 /// Reference: Req: SSS-SB03MD, plans/20261218_173616_complete-slicot-port.md
 pub fn sb03md(
@@ -140,7 +140,7 @@ pub fn sb03md(
         let notra = if trana == Trans::No { Trans::Yes } else { Trans::No };
         let mut scalef = 1.0;
         let ar = a.as_ref();
-        let est = dlacn2(n * n, |x, t| {
+        let est = dlacon(n * n, |x, t| {
             let tr = if t { notra } else { trana };
             let w = MatMut::from_column_major_slice_mut(x, n, n);
             // IERR is ignored by the Fortran.
