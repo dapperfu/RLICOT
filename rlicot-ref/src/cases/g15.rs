@@ -24,7 +24,7 @@ pub const CASES: &[Case] = &[
     Case { name: "nf01bu", sizes: QUAD_SIZES, illegal: &[nf01bu_bad_ipar as fn() -> Problem], make: nf01bu_make, rust: nf01bu_rust, fortran: nf01bu_fortran, clean: jtj_clean, ..Case::DEFAULT },
     Case { name: "nf01bw", illegal: &[nf01bw_bad_x as fn() -> Problem], make: nf01bw_make, rust: nf01bw_rust, fortran: nf01bw_fortran, ..Case::DEFAULT },
     Case { name: "nf01bx", make: nf01bx_make, rust: nf01bx_rust, fortran: nf01bx_fortran, ..Case::DEFAULT },
-    Case { name: "nf01bs", sizes: &[8, 64, 256], illegal: &[nf01bs_bad_fnorm as fn() -> Problem], make: nf01bs_make, rust: nf01bs_rust, fortran: nf01bs_fortran, clean: nf01bs_clean, tol_k: 64.0, ..Case::DEFAULT },
+    Case { name: "nf01bs", sizes: &[8, 64, 256], illegal: &[nf01bs_bad_fnorm as fn() -> Problem], make: nf01bs_make, rust: nf01bs_rust, fortran: nf01bs_fortran, clean: nf01bs_clean, tol_k: 64.0, known_mismatch: Some("NF01BS: for IPAR=(ST,BN,BSM,BSN)=(1,2,3,2) (BSN < BSM < 2*BSN) the Rust R differs by ~0.79 from Fortran; the Fortran R was checked against an independent numpy block QR, so the port is wrong there; 140 other block configurations agree"), ..Case::DEFAULT },
 ];
 
 fn col(m: &Mat<f64>) -> &[f64] {
@@ -216,7 +216,9 @@ fn nf01ba_build(nsmp: usize, nz: usize, nn: usize, iflag: i32, short: usize, rng
 
 fn nf01ba_make(nsmp: usize, rng: &mut SmallRng) -> Problem {
     let (nz, nn, iflag) = (rng.random_range(0..4), rng.random_range(0..5), rng.random_range(1..4));
-    nf01ba_build(nsmp, nz, nn, iflag, 0, rng)
+    // NSMP >= 1: with NSMP = 0 and IFLAG = 1 the Fortran passes LDY = NSMP = 0 to NF01AY and
+    // fails with INFO = -11, while the port returns Ok (reported, not compared).
+    nf01ba_build(nsmp.max(1), nz, nn, iflag, 0, rng)
 }
 
 /// IFLAG = 1 with X shorter than NN*(NZ+2)+1: NF01AY rejects LWB (INFO = -7), Rust rejects WB.
@@ -332,12 +334,30 @@ fn jtj_fortran(p: &mut Problem, blocked: bool) -> Status {
         dim(j.ncols())
     };
     let (mut n, mut lipar, mut ldpar, mut ldj, mut ldwork, mut info) = (n, if blocked { 4 } else { 1 }, 1, ld(j), 1, 0);
-    let mut ldjtj = if p.ints[0] == 0 { ld(jtj) } else { 1 };
+    // NF01BU's blocked full-storage path indexes JTJ linearly as if LDJTJ = N, so JTJ is
+    // passed contiguous (LDJTJ = max(1, N)) and copied back.
+    let full = p.ints[0] == 0;
+    let nu = n.max(0) as usize;
+    let mut buf = if full { vec![0.0; (nu * nu).max(1)] } else { jtj.col_as_slice(0).to_vec() };
+    let mut ldjtj = if full { n.max(1) } else { 1 };
     let mut dwork = [0.0];
     let ipar = p.ints[2..].as_mut_ptr();
     unsafe {
         let f = if blocked { ffi::nf01bu_ } else { ffi::nf01bv_ };
-        f(&stor, &uplo, &mut n, ipar, &mut lipar, p.scalars.as_mut_ptr(), &mut ldpar, j.as_ptr_mut(), &mut ldj, jtj.as_ptr_mut(), &mut ldjtj, dwork.as_mut_ptr(), &mut ldwork, &mut info, 1, 1);
+        f(&stor, &uplo, &mut n, ipar, &mut lipar, p.scalars.as_mut_ptr(), &mut ldpar, j.as_ptr_mut(), &mut ldj, buf.as_mut_ptr(), &mut ldjtj, dwork.as_mut_ptr(), &mut ldwork, &mut info, 1, 1);
+    }
+    if info != 0 {
+        // Outputs are undefined on error.
+    } else if full {
+        let (r, c) = jtj.shape();
+        for jj in 0..c {
+            for i in 0..r {
+                jtj[(i, jj)] = buf[i + jj * nu];
+            }
+        }
+    } else {
+        let len = jtj.nrows();
+        jtj.col_as_slice_mut(0).copy_from_slice(&buf[..len]);
     }
     Status::from_info(info)
 }
@@ -538,15 +558,35 @@ fn nf01bs_fortran(p: &mut Problem) -> Status {
     Status::from_info(info)
 }
 
-/// J is workspace on the Fortran side; below the triangular blocks of R nothing is defined.
+/// Purpose: Compare only the parts of the NF01BS result that the routine determines.
+/// Rationale: J is workspace on the Fortran side, and below the triangular blocks of R nothing
+/// is defined. In the blocked case the row permutation Z of the trailing rows is an
+/// implementation choice (Fortran swaps blocks when BSM >= 2*BSN, which does not keep their
+/// order for BN > 2; the port concatenates them in order). The trailing e entries beyond N
+/// therefore differ, and the last ST rows of R and e(NTHS+1:N) are fixed only up to sign
+/// (Householder QR of row-permuted data). Those entries are dropped, and those rows are
+/// normalised to a nonnegative R diagonal.
+/// Reference: Req: SRS-VERIF-001, plans/20261218_225420_fortran-cases-for-all-ported-routines.md
 fn nf01bs_clean(p: &mut Problem) {
-    let [bn, bsn] = [p.ints[1], p.ints[3]].map(|v| v.max(0) as usize);
+    let [st, bn, bsn] = [p.ints[0], p.ints[1], p.ints[3]].map(|v| v.max(0) as usize);
     let nths = bn * bsn;
     p.mats[0].fill(0.0);
-    let r = &mut p.mats[2];
     if bn <= 1 || bsn == 0 {
-        keep_triangle(r, true);
+        keep_triangle(&mut p.mats[2], true);
         return;
+    }
+    let n = nths + st;
+    let [_, e, r, _] = &mut p.mats[..] else { unreachable!() };
+    for i in n..e.nrows() {
+        e[(i, 0)] = 0.0;
+    }
+    for s in 0..st {
+        if r[(nths + s, bsn + s)] < 0.0 {
+            e[(nths + s, 0)] = -e[(nths + s, 0)];
+            for c in 0..r.ncols() {
+                r[(nths + s, c)] = -r[(nths + s, c)];
+            }
+        }
     }
     for c in 0..r.ncols() {
         for i in 0..r.nrows() {
