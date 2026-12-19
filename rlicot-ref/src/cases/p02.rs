@@ -3,7 +3,7 @@
 
 #[allow(unused_imports)]
 use super::*;
-use rlicot::m::mb02::RankCond;
+use rlicot::m::mb02::{self, JdJob, RankCond};
 use rlicot::m::mb04::{self, JobQz, Mb04vdMode};
 use rlicot::m::mb05::{self, Mb05myBalance};
 use rlicot::m::md03;
@@ -470,10 +470,93 @@ fn md03by_bad_delta() -> Problem {
     p
 }
 
+
+// The hyperbolic (Schur) steps amplify rounding differences (Householder and
+// norm routines are not bitwise identical to reference LAPACK), hence tol_k 2048
+// (worst seen: 1.2e-12 in Q for a 6x6 T, n=5 seed=18).
+// ---- MB02JX: low rank block Toeplitz QR. mats = [TC, TR, Q, R]; ints = [job, k, l, m, n | rnk, jpvt..]; scalars = [tol1, tol2] ----
+
+fn mb02jx_make(s: usize, rng: &mut SmallRng) -> Problem {
+    let (k, l) = (1 + s % 3, 1 + (s / 2) % 3);
+    let (m, n) = (1 + s / 3, 1 + s / 4);
+    let tc = random_mat(rng, m * k, l);
+    let tr = random_mat(rng, k, (n - 1) * l);
+    Problem { mats: vec![tc, tr], ints: vec![rng.random_range(0..2), k as i32, l as i32, m as i32, n as i32], scalars: vec![] }
+}
+
+fn mb02jx_rust(p: &mut Problem) -> Status {
+    let (k, l, m, n) = (p.ints[1] as usize, p.ints[2] as usize, p.ints[3] as usize, p.ints[4] as usize);
+    let job = if p.ints[0] == 0 { JdJob::Q } else { JdJob::R };
+    let r = mb02::mb02jx(job, k, l, m, n, p.mats[0].as_ref(), p.mats[1].as_ref(), -1.0, -1.0);
+    let st = Status::from_result(&r);
+    if let Ok(o) = r {
+        p.ints.push(o.rnk as i32);
+        p.ints.extend(o.jpvt.iter().map(|&j| j as i32 + 1));
+        p.mats.push(o.q.unwrap_or_else(|| Mat::zeros(0, 0)));
+        p.mats.push(o.r);
+        p.scalars = vec![o.tol1, o.tol2];
+    }
+    st
+}
+
+fn mb02jx_fortran(p: &mut Problem) -> Status {
+    let (k, l, m, n) = (p.ints[1] as usize, p.ints[2] as usize, p.ints[3] as usize, p.ints[4] as usize);
+    let compq = p.ints[0] == 0;
+    let (mk, nl) = (m * k, n * l);
+    let cols = mk.min(nl) + 3 * l + 2 * k + 2;
+    let mut q = Mat::<f64>::zeros(mk.max(1), cols);
+    let mut r = Mat::<f64>::zeros(nl.max(1), cols);
+    let mut jpvt = vec![0i32; mk.min(nl) + l + 1];
+    let nm1l = n.saturating_sub(1) * l;
+    let need = if compq { (mk + nm1l) * (l + 2 * k) + 9 * l + mk.max(nm1l) } else { (nm1l * (l + 2 * k + 1) + 9 * l).max(mk * (l + 1) + l) };
+    let mut ldwork = dim(need.max(3) * 2 + 64);
+    let mut dwork = vec![0.0; ldwork as usize];
+    let [tc, tr] = &mut p.mats[..] else { unreachable!() };
+    let (mut kk, mut ll, mut mm, mut nn) = (k as i32, l as i32, m as i32, n as i32);
+    let (mut ldtc, mut ldtr, mut ldq, mut ldr) = (ld(tc), ld(tr).max(dim(k.max(1))), ld(&q), ld(&r));
+    let (mut rnk, mut tol1, mut tol2, mut info) = (0, -1.0, -1.0, 0);
+    let job = if compq { b'Q' } else { b'R' };
+    unsafe {
+        ffi::mb02jx_(
+            &job,
+            &mut kk,
+            &mut ll,
+            &mut mm,
+            &mut nn,
+            tc.as_ptr_mut(),
+            &mut ldtc,
+            tr.as_ptr_mut(),
+            &mut ldtr,
+            &mut rnk,
+            q.as_ptr_mut(),
+            &mut ldq,
+            r.as_ptr_mut(),
+            &mut ldr,
+            jpvt.as_mut_ptr(),
+            &mut tol1,
+            &mut tol2,
+            dwork.as_mut_ptr(),
+            &mut ldwork,
+            &mut info,
+            1,
+        );
+    }
+    if info == 0 {
+        let rk = rnk as usize;
+        p.ints.push(rnk);
+        p.ints.extend(&jpvt[..mk.min(nl)]);
+        p.mats.push(if compq { q.submatrix(0, 0, mk, rk).to_owned() } else { Mat::zeros(0, 0) });
+        p.mats.push(r.submatrix(0, 0, nl, rk).to_owned());
+        p.scalars = vec![dwork[1], dwork[2]];
+    }
+    Status::from_info(info)
+}
+
 pub const CASES: &[Case] = &[
     Case { name: "mb04vd", sizes: &[8, 64], make: mb04vd_make, rust: mb04vd_rust, fortran: mb04vd_fortran, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "mb04tx", sizes: &[8, 64], make: mb04tx_make, rust: mb04tx_rust, fortran: mb04tx_fortran, tol_k: 16.0, ..Case::DEFAULT },
     Case { name: "mb04yd", illegal: &[mb04yd_bad_rank], make: mb04yd_make, rust: mb04yd_rust, fortran: mb04yd_fortran, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "mb05my", sizes: &[8, 64], make: mb05my_make, rust: mb05my_rust, fortran: mb05my_fortran, clean: mb05my_clean, tol_k: 64.0, ..Case::DEFAULT },
+    Case { name: "mb02jx", sizes: &[8, 64], make: mb02jx_make, rust: mb02jx_rust, fortran: mb02jx_fortran, tol_k: 2048.0, ..Case::DEFAULT },
     Case { name: "md03by", illegal: &[md03by_bad_delta], make: md03by_make, rust: md03by_rust, fortran: md03by_fortran, tol_k: 64.0, ..Case::DEFAULT },
 ];
