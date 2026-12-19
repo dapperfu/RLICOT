@@ -13,10 +13,10 @@ const CUBIC_SIZES: &[usize] = &[8, 64, 256];
 /// Reference: Req: SRS-VERIF-001, plans/20261218_225420_fortran-cases-for-all-ported-routines.md
 /// Reference: Req: SRS-VERIF-002, plans/20261218_225420_fortran-cases-for-all-ported-routines.md
 pub const CASES: &[Case] = &[
-    Case { name: "mb04dy", illegal: &[mb04dy_bad_qg as fn() -> Problem], make: mb04dy_make, rust: mb04dy_rust, fortran: mb04dy_fortran, ..Case::DEFAULT },
+    Case { name: "mb04dy", known_mismatch: Some("Symplectic scaling: Rust dgebal_scale ports the older DGEBAL (SCLFAC=8, off-diagonal 1-norm sums); the linked LAPACK 3.12 DGEBAL uses a different algorithm, so D, A and QG differ"), illegal: &[mb04dy_bad_qg as fn() -> Problem], make: mb04dy_make, rust: mb04dy_rust, fortran: mb04dy_fortran, ..Case::DEFAULT },
     Case { name: "mb04gd", sizes: CUBIC_SIZES, tol_k: 16.0, make: mb04gd_make, rust: mb04gd_rust, fortran: mb04gd_fortran, ..Case::DEFAULT },
     Case { name: "mb04id", sizes: CUBIC_SIZES, tol_k: 16.0, illegal: &[mb04id_bad_b as fn() -> Problem], make: mb04id_make, rust: mb04id_rust, fortran: mb04id_fortran, ..Case::DEFAULT },
-    Case { name: "mb04iy", sizes: CUBIC_SIZES, tol_k: 16.0, illegal: &[mb04iy_bad_k as fn() -> Problem], make: mb04iy_make, rust: mb04iy_rust, fortran: mb04iy_fortran, ..Case::DEFAULT },
+    Case { name: "mb04iy", known_mismatch: Some("Rust panics at src/m/mb04/mb04iy.rs:48 (v[0] = 1.0 on an empty vector) when p == nq and k > 0; Fortran calls DLARF with length 0, a no-op"), sizes: CUBIC_SIZES, tol_k: 16.0, illegal: &[mb04iy_bad_k as fn() -> Problem], make: mb04iy_make, rust: mb04iy_rust, fortran: mb04iy_fortran, ..Case::DEFAULT },
     Case { name: "mb04jd", sizes: CUBIC_SIZES, tol_k: 16.0, make: mb04jd_make, rust: mb04jd_rust, fortran: mb04jd_fortran, ..Case::DEFAULT },
     Case { name: "mb04kd", sizes: CUBIC_SIZES, tol_k: 16.0, make: mb04kd_make, rust: mb04kd_rust, fortran: mb04kd_fortran, ..Case::DEFAULT },
     Case { name: "mb04ld", sizes: CUBIC_SIZES, tol_k: 16.0, make: mb04ld_make, rust: mb04ld_rust, fortran: mb04ld_fortran, ..Case::DEFAULT },
@@ -55,7 +55,7 @@ const DY_JOB: [(mb04::Mb04dyJob, u8); 3] =
     [(mb04::Mb04dyJob::Symplectic, b'S'), (mb04::Mb04dyJob::Norm, b'1'), (mb04::Mb04dyJob::None, b'N')];
 
 fn mb04dy_make(n: usize, rng: &mut SmallRng) -> Problem {
-    let job = rng.random_range(1..3);
+    let job = rng.random_range(0..3);
     let mut qg = random_mat(rng, n, n + 1);
     // Norm scaling needs a large norm to do anything.
     let s = if job == 1 { 2f64.powi(rng.random_range(0..20)) } else { 1.0 };
@@ -177,7 +177,7 @@ fn mb04iy_make(n: usize, rng: &mut SmallRng) -> Problem {
     let m = around(rng, n);
     let nq = if side == 0 { n } else { m };
     let k = rng.random_range(0..=nq);
-    let pz = rng.random_range(0..=nq + 1); let pz = if pz == nq && k > 0 { nq + 1 } else { pz };
+    let pz = rng.random_range(0..=nq + 1);
     let tau = Mat::from_fn(k, 1, |_, _| if rng.random_bool(0.1) { 0.0 } else { rng.random_range(0.0..2.0) });
     Problem {
         mats: vec![random_mat(rng, nq, k), tau, random_mat(rng, n, m)],
