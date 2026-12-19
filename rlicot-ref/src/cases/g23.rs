@@ -16,6 +16,7 @@ pub const CASES: &[Case] = &[
     Case { name: "tb01xd", illegal: &[tb01xd_bad_kl], make: tb01xd_make, rust: tb01xd_rust, fortran: tb01xd_fortran, clean: tb01xd_clean, bitwise: true, ..Case::DEFAULT },
     Case { name: "tb01ty", make: tb01ty_make, rust: tb01ty_rust, fortran: tb01ty_fortran, bitwise: true, ..Case::DEFAULT },
     Case { name: "tb01td", sizes: &[8, 64, 256], illegal: &[tb01td_bad_d], make: tb01td_make, rust: tb01td_rust, fortran: tb01td_fortran, ..Case::DEFAULT },
+    Case { name: "tb01vy", sizes: CUBIC_SIZES, illegal: &[tb01vy_bad_theta], make: tb01vy_make, rust: tb01vy_rust, fortran: tb01vy_fortran, ..Case::DEFAULT },
 ];
 
 /// Random sizes 0..=3 for the input/output counts.
@@ -303,6 +304,60 @@ fn tb01td_bad_d() -> Problem {
     Problem {
         mats: vec![ones(5, 5), ones(5, 2), ones(BAD_N, 5), ones(SHORT, 2), Mat::zeros(5, 1), Mat::zeros(2, 1), Mat::zeros(BAD_N, 1)],
         ints: vec![0, 0],
+        ..Default::default()
+    }
+}
+
+// ---- TB01VY: system from output normal form parameters. mats = [theta, A, B, C, D, x0]; ints = [apply] ----
+
+const APPLY: [(tb01::Apply, u8); 2] = [(tb01::Apply::Bijective, b'A'), (tb01::Apply::None, b'N')];
+
+/// With APPLY = 'N' each l-block of the A/C parameters must have norm < 1, so it is scaled to norm <= 1/2.
+fn tb01vy_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let (m, l) = (small(rng), small(rng) + usize::from(rng.random_bool(0.9)));
+    let apply = rng.random_range(0..2);
+    let len = n * (l + m + 1) + l * m;
+    let mut theta = random_mat(rng, len, 1);
+    if apply == 1 {
+        for i in 0..n {
+            let blk = (i * l..(i + 1) * l).map(|k| theta[(k, 0)].powi(2)).sum::<f64>().sqrt();
+            for k in i * l..(i + 1) * l {
+                theta[(k, 0)] *= 0.5 / blk.max(0.5);
+            }
+        }
+    }
+    let mats = vec![theta, Mat::zeros(n, n), Mat::zeros(n, m), Mat::zeros(l, n), Mat::zeros(l, m), Mat::zeros(n, 1)];
+    Problem { mats, ints: vec![apply], ..Default::default() }
+}
+
+fn tb01vy_rust(p: &mut Problem) -> Status {
+    let apply = pick(&APPLY, p.ints[0]).0;
+    let [th, a, b, c, d, x0] = &mut p.mats[..] else { unreachable!() };
+    Status::from_result(&tb01::tb01vy(apply, th.col_as_slice(0), a.as_mut(), b.as_mut(), c.as_mut(), d.as_mut(), x0.col_as_slice_mut(0)))
+}
+
+fn tb01vy_fortran(p: &mut Problem) -> Status {
+    let apply = pick(&APPLY, p.ints[0]).1;
+    let [th, a, b, c, d, x0] = &mut p.mats[..] else { unreachable!() };
+    let (n, l) = (a.nrows(), c.nrows());
+    let (mut nn, mut m, mut ll, mut lt, mut info) = (dim(n), dim(b.ncols()), dim(l), dim(th.nrows()), 0);
+    let (mut lda, mut ldb, mut ldc, mut ldd) = (ld(a), ld(b), ld(c), ld(d));
+    let mut ldwork = dim((n * (n + l + 1)).max(1));
+    let mut dwork = vec![0.0; ldwork as usize];
+    unsafe {
+        ffi::tb01vy_(&apply, &mut nn, &mut m, &mut ll, th.as_ptr_mut(), &mut lt, a.as_ptr_mut(), &mut lda, b.as_ptr_mut(), &mut ldb,
+            c.as_ptr_mut(), &mut ldc, d.as_ptr_mut(), &mut ldd, x0.as_ptr_mut(), dwork.as_mut_ptr(), &mut ldwork, &mut info, 1);
+    }
+    Status::from_info(info)
+}
+
+/// THETA one entry short: Rust "LTHETA", Fortran INFO = -6.
+fn tb01vy_bad_theta() -> Problem {
+    let (n, m, l) = (3, 2, 2);
+    let len = n * (l + m + 1) + l * m - 1;
+    Problem {
+        mats: vec![Mat::zeros(len, 1), Mat::zeros(n, n), Mat::zeros(n, m), Mat::zeros(l, n), Mat::zeros(l, m), Mat::zeros(n, 1)],
+        ints: vec![0],
         ..Default::default()
     }
 }
