@@ -142,7 +142,7 @@ fn rot(x: &mut [f64], y: &mut [f64], cs: f64, sn: f64) {
 
 /// DLAHQR with WANTT = WANTZ = true, ILOZ = ILO, IHIZ = IHI (1-based indices).
 /// Returns the Fortran INFO (0 on success).
-fn lahqr(mut h: MatMut<'_, f64>, ilo: usize, ihi: usize, wr: &mut [f64], wi: &mut [f64], mut z: MatMut<'_, f64>) -> usize {
+pub(crate) fn lahqr(mut h: MatMut<'_, f64>, ilo: usize, ihi: usize, wr: &mut [f64], wi: &mut [f64], mut z: MatMut<'_, f64>) -> usize {
     let n = h.nrows();
     if n == 0 {
         return 0;
