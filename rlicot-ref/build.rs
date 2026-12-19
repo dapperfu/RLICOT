@@ -18,6 +18,14 @@ fn main() {
     if std::env::var_os("RLICOT_REF_CHECK_ONLY").is_some() {
         return; // type-check only (`cargo check`); linking will fail without libslicot.a
     }
+    println!("cargo:rerun-if-env-changed=RLICOT_REF_SLICOT_LIB");
+    if let Some(dir) = std::env::var_os("RLICOT_REF_SLICOT_LIB") {
+        // Prebuilt libslicot.a (e.g. shared by parallel worktrees): link it, skip gfortran.
+        let dir = PathBuf::from(dir);
+        assert!(dir.join("libslicot.a").is_file(), "RLICOT_REF_SLICOT_LIB has no libslicot.a: {}", dir.display());
+        link(&dir);
+        return;
+    }
     let fc = std::env::var("FC").unwrap_or_else(|_| "gfortran".into());
     if Command::new(&fc).arg("--version").output().is_err() {
         panic!("rlicot-ref needs a Fortran compiler: `{fc}` not found. Install gfortran or set FC.");
@@ -51,7 +59,12 @@ fn main() {
     let st = Command::new("ar").arg("crs").arg(&lib).args(objs.into_inner().unwrap()).status().unwrap();
     assert!(st.success(), "ar failed building {}", lib.display());
 
-    println!("cargo:rustc-link-search=native={}", out.display());
+    link(&out);
+}
+
+/// Link libslicot.a from `dir` plus the reference BLAS/LAPACK and gfortran runtimes.
+fn link(dir: &Path) {
+    println!("cargo:rustc-link-search=native={}", dir.display());
     println!("cargo:rustc-link-lib=static=slicot");
     // Versioned sonames: Debian/Ubuntu ship them with the runtime packages,
     // while the unversioned libblas.so/liblapack.so need the -dev packages.
