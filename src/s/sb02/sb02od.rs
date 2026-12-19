@@ -138,7 +138,7 @@ pub fn sb02od(
         scale = if symq { dlansy(Norm::One, uplo, q).sqrt() } else { dlange(Norm::One, q) };
         rnorm = dlansy(Norm::One, uplo, b).sqrt();
         lscl = scale.min(rnorm) > 0.0 && scale != rnorm;
-        let mut mul = |r0: usize, c0: usize, nr: usize, nc: usize, f: f64, m: &mut Mat<f64>| {
+        let mul = |r0: usize, c0: usize, nr: usize, nc: usize, f: f64, m: &mut Mat<f64>| {
             for j in c0..c0 + nc {
                 for i in r0..r0 + nr {
                     m[(i, j)] *= f;
