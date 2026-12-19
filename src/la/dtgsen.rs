@@ -112,4 +112,47 @@ mod tests {
         assert!((&q * &a * z.transpose() - &a0).norm_l2() < 1e-10);
         assert!((&q * &b * z.transpose() - &b0).norm_l2() < 1e-10);
     }
+
+    fn check(n: usize, seed: u64, sel: impl Fn(f64, f64, f64) -> bool + Copy) {
+        use faer::linalg::solvers::DenseSolveCore;
+        let mut st = seed;
+        let mut rnd = || {
+            st = st.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            ((st >> 11) as f64 / (1u64 << 53) as f64) - 0.5
+        };
+        let a0 = Mat::from_fn(n, n, |_, _| rnd());
+        let b0 = Mat::from_fn(n, n, |_, _| rnd());
+        let (mut s, mut t) = (a0.clone(), b0.clone());
+        let mut g = dgges(s.as_mut(), t.as_mut()).unwrap();
+        let select: Vec<bool> = (0..n).map(|i| sel(g.alphar[i], g.alphai[i], g.beta[i])).collect();
+        let want = select.iter().filter(|&&x| x).count();
+        let r = dtgsen(&select, s.as_mut(), t.as_mut(), g.q.as_mut(), g.z.as_mut()).unwrap();
+        assert_eq!(r.m, want);
+        let z = &g.z;
+        assert!((z.transpose() * z - Mat::<f64>::identity(n, n)).norm_max() < 1e-12);
+        for j in 0..n {
+            for i in j + 1..n {
+                assert_eq!(t[(i, j)], 0.0);
+                if i > j + 1 {
+                    assert_eq!(s[(i, j)], 0.0);
+                }
+            }
+        }
+        let q = &b0 * z * t.as_ref().partial_piv_lu().inverse();
+        let res = &a0 * z - &q * &s;
+        assert!(res.norm_max() < 1e-10, "{}", res.norm_max());
+        for i in 0..r.m {
+            assert!(sel(r.alphar[i], r.alphai[i], r.beta[i]));
+        }
+    }
+
+    #[test]
+    fn reorders_random_pairs() {
+        let stable = |ar: f64, ai: f64, b: f64| ar.hypot(ai) < b.abs();
+        let neg = |ar: f64, _ai: f64, b: f64| ar * b < 0.0;
+        for seed in 1..8 {
+            check(6, seed, stable);
+            check(7, seed, neg);
+        }
+    }
 }
