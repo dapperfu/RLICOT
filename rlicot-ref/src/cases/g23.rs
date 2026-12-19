@@ -17,6 +17,7 @@ pub const CASES: &[Case] = &[
     Case { name: "tb01ty", make: tb01ty_make, rust: tb01ty_rust, fortran: tb01ty_fortran, bitwise: true, ..Case::DEFAULT },
     Case { name: "tb01td", sizes: &[8, 64, 256], illegal: &[tb01td_bad_d], make: tb01td_make, rust: tb01td_rust, fortran: tb01td_fortran, ..Case::DEFAULT },
     Case { name: "tb01vy", sizes: CUBIC_SIZES, illegal: &[tb01vy_bad_theta], make: tb01vy_make, rust: tb01vy_rust, fortran: tb01vy_fortran, ..Case::DEFAULT },
+    Case { name: "tb01wd", sizes: CUBIC_SIZES, illegal: &[tb01wd_bad_u], make: tb01wd_make, rust: tb01wd_rust, fortran: tb01wd_fortran, tol_k: 64.0, ..Case::DEFAULT },
 ];
 
 /// Random sizes 0..=3 for the input/output counts.
@@ -358,6 +359,41 @@ fn tb01vy_bad_theta() -> Problem {
     Problem {
         mats: vec![Mat::zeros(len, 1), Mat::zeros(n, n), Mat::zeros(n, m), Mat::zeros(l, n), Mat::zeros(l, m), Mat::zeros(n, 1)],
         ints: vec![0],
+        ..Default::default()
+    }
+}
+
+// ---- TB01WD: real Schur form of A applied to (A, B, C). mats = [A, B, C, U, wr, wi] ----
+
+fn tb01wd_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let (m, p) = (small(rng), small(rng));
+    let mats = vec![random_mat(rng, n, n), random_mat(rng, n, m), random_mat(rng, p, n), Mat::zeros(n, n), Mat::zeros(n, 1), Mat::zeros(n, 1)];
+    Problem { mats, ..Default::default() }
+}
+
+fn tb01wd_rust(p: &mut Problem) -> Status {
+    let [a, b, c, u, wr, wi] = &mut p.mats[..] else { unreachable!() };
+    Status::from_result(&tb01::tb01wd(a.as_mut(), b.as_mut(), c.as_mut(), u.as_mut(), wr.col_as_slice_mut(0), wi.col_as_slice_mut(0)))
+}
+
+fn tb01wd_fortran(p: &mut Problem) -> Status {
+    let [a, b, c, u, wr, wi] = &mut p.mats[..] else { unreachable!() };
+    let n = a.nrows();
+    let (mut nn, mut m, mut pp, mut info) = (dim(n), dim(b.ncols()), dim(c.nrows()), 0);
+    let (mut lda, mut ldb, mut ldc, mut ldu) = (ld(a), ld(b), ld(c), ld(u));
+    let mut ldwork = dim(n * (n + 64).max(3) + 64);
+    let mut dwork = vec![0.0; ldwork as usize];
+    unsafe {
+        ffi::tb01wd_(&mut nn, &mut m, &mut pp, a.as_ptr_mut(), &mut lda, b.as_ptr_mut(), &mut ldb, c.as_ptr_mut(), &mut ldc,
+            u.as_ptr_mut(), &mut ldu, wr.as_ptr_mut(), wi.as_ptr_mut(), dwork.as_mut_ptr(), &mut ldwork, &mut info);
+    }
+    Status::from_info(info)
+}
+
+/// U must be 9 x 9 but is 8 x 8: Rust "U", Fortran LDU < N (INFO = -11).
+fn tb01wd_bad_u() -> Problem {
+    Problem {
+        mats: vec![ones(BAD_N, BAD_N), ones(BAD_N, 2), ones(2, BAD_N), ones(SHORT, SHORT), Mat::zeros(BAD_N, 1), Mat::zeros(BAD_N, 1)],
         ..Default::default()
     }
 }
