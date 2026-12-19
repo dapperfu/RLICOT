@@ -47,7 +47,7 @@ pub fn mb02wd(mut form: Mb02wdForm<'_>, itmax: usize, b: &[f64], x: &mut [f64], 
     let nrm2 = |v: &[f64]| v.iter().map(|t| t * t).sum::<f64>().sqrt();
     let dot = |u: &[f64], v: &[f64]| u.iter().zip(v).map(|(p, q)| p * q).sum::<f64>();
     let toldef = if tol <= 0.0 { n as f64 * f64::EPSILON * 0.5 * nrm2(b) } else { tol };
-    let mut apply = |v: &[f64], out: &mut [f64], form: &mut Mb02wdForm<'_>| -> Result<()> {
+    let apply = |v: &[f64], out: &mut [f64], form: &mut Mb02wdForm<'_>| -> Result<()> {
         match form {
             Mb02wdForm::Matrix(uplo, a) => {
                 dsymv(*uplo, 1.0, *a, ColRef::from_slice(v), 0.0, ColMut::from_slice_mut(out));
