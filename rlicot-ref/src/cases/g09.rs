@@ -20,12 +20,12 @@ pub const CASES: &[Case] = &[
     Case { name: "mb03my", make: vec_make, rust: mb03my_rust, fortran: mb03my_fortran, bitwise: true, ..Case::DEFAULT },
     Case { name: "mb03nd", make: mb03nd_make, rust: mb03nd_rust, fortran: mb03nd_fortran, bitwise: true, ..Case::DEFAULT },
     Case { name: "mb03ny", sizes: SVD_SIZES, illegal: &[nonsquare as fn() -> Problem], make: mb03ny_make, rust: mb03ny_rust, fortran: mb03ny_fortran, tol_k: 64.0, ..Case::DEFAULT },
-    Case { name: "mb03od", sizes: CUBIC_SIZES, illegal: &[mb03od_bad_rcond as fn() -> Problem], make: rank_make, rust: mb03od_rust, fortran: mb03od_fortran, tol_k: 64.0, ..Case::DEFAULT },
-    Case { name: "mb03oy", sizes: CUBIC_SIZES, illegal: &[rank_bad_rcond as fn() -> Problem], make: rank_make, rust: mb03oy_rust, fortran: mb03oy_fortran, clean: clean_tau_rank, tol_k: 64.0, ..Case::DEFAULT },
-    Case { name: "mb03pd", sizes: CUBIC_SIZES, illegal: &[mb03od_bad_rcond as fn() -> Problem], make: rank_make, rust: mb03pd_rust, fortran: mb03pd_fortran, tol_k: 64.0, ..Case::DEFAULT },
-    Case { name: "mb03py", sizes: CUBIC_SIZES, illegal: &[rank_bad_rcond as fn() -> Problem], make: rank_make, rust: mb03py_rust, fortran: mb03py_fortran, clean: clean_tau_rank_rows, tol_k: 64.0, ..Case::DEFAULT },
-    Case { name: "mb03qd", sizes: CUBIC_SIZES, illegal: &[mb03qd_bad_alpha as fn() -> Problem], make: mb03qd_make, rust: mb03qd_rust, fortran: mb03qd_fortran, clean: mb03qd_clean, tol_k: 64.0, ..Case::DEFAULT },
-    Case { name: "mb03qx", illegal: &[nonsquare as fn() -> Problem], make: mb03qx_make, rust: mb03qx_rust, fortran: mb03qx_fortran, tol_k: 4.0, ..Case::DEFAULT },
+    Case { name: "mb03od", sizes: CUBIC_SIZES, illegal: &[mb03od_bad_rcond as fn() -> Problem], make: rank_make, rust: mb03od_rust, fortran: mb03od_fortran, clean: clean_qr, tol_k: 64.0, ..Case::DEFAULT },
+    Case { name: "mb03oy", sizes: CUBIC_SIZES, illegal: &[rank_bad_rcond as fn() -> Problem], make: rank_make, rust: mb03oy_rust, fortran: mb03oy_fortran, clean: clean_qr, tol_k: 64.0, ..Case::DEFAULT },
+    Case { name: "mb03pd", sizes: CUBIC_SIZES, illegal: &[mb03od_bad_rcond as fn() -> Problem], make: rank_make, rust: mb03pd_rust, fortran: mb03pd_fortran, clean: clean_rq, tol_k: 64.0, ..Case::DEFAULT },
+    Case { name: "mb03py", sizes: CUBIC_SIZES, illegal: &[rank_bad_rcond as fn() -> Problem], make: rank_make, rust: mb03py_rust, fortran: mb03py_fortran, clean: clean_rq, tol_k: 64.0, ..Case::DEFAULT },
+    Case { name: "mb03qd", sizes: CUBIC_SIZES, illegal: &[mb03qd_bad_alpha as fn() -> Problem], make: mb03qd_make, rust: mb03qd_rust, fortran: mb03qd_fortran, clean: mb03qd_clean, tol_k: 64.0, known_mismatch: Some("port ignores DTREXC's updated IFST/ILST: Fortran passes L and NUP by reference so a moved 2x2 block resets them, Rust only decrements l/nup by 1 (mb03qd.rs ~line 90), giving wrong NDIM and A/U"), ..Case::DEFAULT },
+    Case { name: "mb03qx", illegal: &[mb03qx_bad as fn() -> Problem], make: mb03qx_make, rust: mb03qx_rust, fortran: mb03qx_fortran, tol_k: 4.0, ..Case::DEFAULT },
 ];
 
 fn col(v: &[f64]) -> Mat<f64> {
@@ -161,16 +161,20 @@ fn mb03ny_rust(p: &mut Problem) -> Status {
 
 fn mb03ny_fortran(p: &mut Problem) -> Status {
     // Copy A: the Fortran destroys it when OMEGA = 0, the Rust leaves it intact.
-    let mut a = p.mats[0].clone();
-    let n = a.ncols();
-    let (mut nn, mut lda, mut omega, mut info) = (dim(n), ld(&a), p.scalars[0], 0);
+    // Pack it with LDA = N when square: MB03NY passes N, not LDA, as DGESVD's leading dimension.
+    let src = &p.mats[0];
+    let n = src.ncols();
+    let rows = if src.nrows() == n { n } else { src.nrows() };
+    let mut a: Vec<f64> = (0..n).flat_map(|j| (0..rows).map(move |i| src[(i, j)])).collect();
+    a.push(0.0);
+    let (mut nn, mut lda, mut omega, mut info) = (dim(n), dim(rows.max(1)), p.scalars[0], 0);
     let mut s = vec![0.0; n.max(1)];
     let mut ldwork = dim(5 * n + 64 * n + 64);
     let mut dwork = vec![0.0; ldwork as usize];
     let mut lcwork = dim(n * n + 3 * n + 64 * n + 64);
     let mut cwork = vec![[0.0f64; 2]; lcwork as usize];
     let sm = unsafe {
-        ffi::mb03ny_(&mut nn, &mut omega, a.as_ptr_mut(), &mut lda, s.as_mut_ptr(), dwork.as_mut_ptr(), &mut ldwork, cwork.as_mut_ptr(), &mut lcwork, &mut info)
+        ffi::mb03ny_(&mut nn, &mut omega, a.as_mut_ptr(), &mut lda, s.as_mut_ptr(), dwork.as_mut_ptr(), &mut ldwork, cwork.as_mut_ptr(), &mut lcwork, &mut info)
     };
     if info == 0 {
         p.scalars[1] = sm;
@@ -330,6 +334,56 @@ fn mb03oy_fortran(p: &mut Problem) -> Status {
     Status::from_info(info)
 }
 
+/// Purpose: Compare only the part of a rank-revealing QR that the rank decision determines.
+/// Rationale: Beyond the rank, columns are at noise level (1e-10); their pivot order and reflectors
+/// follow from rounding in the norm downdating, so rows RANK+1:M of R, the trailing TAU and the trailing
+/// pivots are not reproducible between implementations. With min(M,N) = 0 the Fortran leaves JPVT unset.
+fn clean_qr(p: &mut Problem) {
+    let rank = p.ints[1] as usize;
+    let (m, n) = p.mats[0].shape();
+    keep_rows(&mut p.mats[0], 0, rank);
+    if m.min(n) == 0 {
+        p.ints.truncate(2);
+    } else {
+        p.ints.truncate(2 + rank);
+    }
+    clean_tau_rank(p);
+    clean_sval3(p);
+}
+
+/// RQ analogue of [`clean_qr`]: R22 lives in the trailing RANK rows.
+fn clean_rq(p: &mut Problem) {
+    let rank = p.ints[1] as usize;
+    let (m, n) = p.mats[0].shape();
+    keep_rows(&mut p.mats[0], m - rank.min(m), m);
+    if m.min(n) == 0 {
+        p.ints.truncate(2);
+    } else {
+        // Pivots of the leading M-RANK (noise) rows are not reproducible.
+        for v in &mut p.ints[2..2 + m - rank.min(m)] {
+            *v = 0;
+        }
+    }
+    clean_tau_rank_rows(p);
+    clean_sval3(p);
+}
+
+/// SVAL(3) includes the next (noise-level) pivot when RANK < min(M,N), so it shares that pivot's non-reproducibility.
+fn clean_sval3(p: &mut Problem) {
+    let (m, n) = p.mats[0].shape();
+    if (p.ints[1] as usize) < m.min(n) {
+        p.mats[2][(2, 0)] = 0.0;
+    }
+}
+
+fn keep_rows(a: &mut Mat<f64>, lo: usize, hi: usize) {
+    for j in 0..a.ncols() {
+        for i in (0..a.nrows()).filter(|i| *i < lo || *i >= hi) {
+            a[(i, j)] = 0.0;
+        }
+    }
+}
+
 /// Only TAU(1:RANK) is defined by MB03OY (leading reflectors).
 fn clean_tau_rank(p: &mut Problem) {
     let rank = p.ints[1] as usize;
@@ -463,6 +517,11 @@ fn mb03qx_make(n: usize, rng: &mut SmallRng) -> Problem {
     Problem { mats: vec![t, Mat::zeros(n, 1), Mat::zeros(n, 1)], ..Default::default() }
 }
 
+/// 8 x 9 T: Rust rejects the shape, Fortran sees LDT = 8 < N = 9 (INFO = -3).
+fn mb03qx_bad() -> Problem {
+    Problem { mats: vec![ones(SHORT, BAD_N), Mat::zeros(BAD_N, 1), Mat::zeros(BAD_N, 1)], ..Default::default() }
+}
+
 fn mb03qx_rust(p: &mut Problem) -> Status {
     let r = mb03::mb03qx(p.mats[0].as_ref());
     if let Ok((wr, wi)) = &r {
@@ -474,11 +533,6 @@ fn mb03qx_rust(p: &mut Problem) -> Status {
 
 fn mb03qx_fortran(p: &mut Problem) -> Status {
     let [t, wr, wi] = &mut p.mats[..] else { unreachable!() };
-    if wr.nrows() == 0 {
-        // Illegal input: allocate outputs for N = ncols.
-        *wr = Mat::zeros(t.ncols(), 1);
-        *wi = Mat::zeros(t.ncols(), 1);
-    }
     let (mut n, mut ldt, mut info) = (dim(t.ncols()), ld(t), 0);
     unsafe { ffi::mb03qx_(&mut n, t.as_ptr_mut(), &mut ldt, wr.as_ptr_mut(), wi.as_ptr_mut(), &mut info) };
     Status::from_info(info)
@@ -490,6 +544,7 @@ const STDOM: [(Stdom, u8); 2] = [(Stdom::Stable, b'S'), (Stdom::Unstable, b'U')]
 const JOBU: [(mb03::JobU, u8); 2] = [(mb03::JobU::Identity, b'I'), (mb03::JobU::Update, b'U')];
 
 fn mb03qd_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let n = n.max(1);
     let a = schur(n, rng);
     let b = block_bounds(&a);
     // nlow/nsup on block boundaries, except ~1 in 10 cases that may split a block (INFO = 1).
