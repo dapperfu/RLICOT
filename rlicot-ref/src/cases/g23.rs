@@ -17,6 +17,7 @@ pub const CASES: &[Case] = &[
     Case { name: "tb01xd", illegal: &[tb01xd_bad_kl], make: tb01xd_make, rust: tb01xd_rust, fortran: tb01xd_fortran, clean: tb01xd_clean, bitwise: true, ..Case::DEFAULT },
     Case { name: "tb01ty", make: tb01ty_make, rust: tb01ty_rust, fortran: tb01ty_fortran, bitwise: true, ..Case::DEFAULT },
     Case { name: "tb01td", sizes: &[8, 64, 256], illegal: &[tb01td_bad_d], make: tb01td_make, rust: tb01td_rust, fortran: tb01td_fortran,
+        known_mismatch: Some("Rust dgebal (used by tb01td) is the pre-LAPACK-3.5 algorithm with 1-norm row/column sums; the reference liblapack DGEBAL uses DNRM2 2-norms (confirmed in gdb: dgebal_ calls dnrm2_), so balancing scale factors and A differ"), ..Case::DEFAULT },
     Case { name: "tb01vy", sizes: CUBIC_SIZES, illegal: &[tb01vy_bad_theta], make: tb01vy_make, rust: tb01vy_rust, fortran: tb01vy_fortran, ..Case::DEFAULT },
     Case { name: "tb01wd", sizes: CUBIC_SIZES, illegal: &[tb01wd_bad_u], make: tb01wd_make, rust: tb01wd_rust, fortran: tb01wd_fortran, clean: tb01wd_clean, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "tb01ud", sizes: CUBIC_SIZES, illegal: &[tb01ud_bad_b], make: tb01ud_make, rust: tb01ud_rust, fortran: tb01ud_fortran, clean: controllable_clean, tol_k: 64.0, ..Case::DEFAULT },
