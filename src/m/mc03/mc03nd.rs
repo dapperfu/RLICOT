@@ -36,7 +36,8 @@ pub struct Mc03nd {
 /// then the condensed NULLSP and KER layout.
 /// Constraints: An MB04VD rank failure is returned with its own INFO (1 or 2),
 /// without the Fortran's `+ NBLCKS` offset, which the Rust MB04VD does not
-/// report on error. MC03NY failures keep the Fortran INFO k.
+/// report on error. MC03NY failures keep the Fortran INFO k. When the eps
+/// part has no rows the Fortran uses uninitialised workspace; see below.
 /// Reference: Req: SSS-MC03ND, plans/20261218_173616_complete-slicot-port.md
 pub fn mc03nd(mp: usize, np: usize, p: &[MatRef<'_, f64>], tol: f64) -> Result<Mc03nd> {
     if p.len() < 2 {
@@ -80,13 +81,27 @@ pub fn mc03nd(mp: usize, np: usize, p: &[MatRef<'_, f64>], tol: f64) -> Result<M
     }
     let dk = nblcks as isize - 1;
     let (nra, nca) = (vd.mnei[0], vd.mnei[1]);
-    let v = mc03ny(
-        a.as_mut().submatrix_mut(0, 0, nra, nca),
-        e.as_mut().submatrix_mut(0, 0, nra, nca),
-        &vd.imuk,
-        &vd.inuk,
-    )?;
     let (imuk, inuk) = (&vd.imuk, &vd.inuk);
+    let v = if nra == 0 {
+        /* Purpose: VEPS for an eps part with no rows (all nu(k) = 0).
+         * Rationale: MC03NY returns without writing VEPS when NRA = 0, so the Fortran
+         * reads uninitialised workspace; the pencil is then 0-by-NCA and its basis is the
+         * unit-vector layout MC03NY builds before its update loops, used here.
+         * Reference: plans/20261218_173616_complete-slicot-port.md */
+        let ncv: usize = imuk.iter().enumerate().map(|(i, &m)| (i + 1) * m).sum();
+        let mut v = Mat::<f64>::zeros(nca, ncv);
+        let (mut wr, mut wc) = (0, 0);
+        for (i, &m) in imuk.iter().enumerate() {
+            for d in 0..m {
+                v[(wr + d, wc + d)] = 1.0;
+            }
+            wr += m;
+            wc += (i + 1) * m;
+        }
+        v
+    } else {
+        mc03ny(a.as_mut().submatrix_mut(0, 0, nra, nca), e.as_mut().submatrix_mut(0, 0, nra, nca), imuk, inuk)?
+    };
     // gam, column offsets (Fortran IWORK(1:NBLCKS)) and partial sums of mu
     // (Fortran IWORK(TAIL:)).
     let mut gam = vec![0usize; nblcks];
