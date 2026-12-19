@@ -17,6 +17,10 @@ fn rust_matches_fortran() {
     let only = std::env::var("RLICOT_REF_ONLY").ok();
     let mut failures = Vec::new();
     for case in cases::all().filter(|c| only.as_deref().is_none_or(|o| o == c.name)) {
+        if let Some(why) = case.known_mismatch {
+            eprintln!("skipped {} (known mismatch): {why}", case.name);
+            continue;
+        }
         check_case(case, seeds, &mut failures);
     }
     assert!(failures.is_empty(), "{} mismatches:\n{}", failures.len(), failures.join("\n"));

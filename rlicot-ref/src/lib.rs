@@ -69,6 +69,9 @@ pub struct Case {
     pub fortran: fn(&mut Problem) -> Status,
     /// Zero the output entries the routine leaves unspecified, before comparison only.
     pub clean: fn(&mut Problem),
+    /// A diagnosed Rust/Fortran disagreement not yet fixed in the port. The comparison
+    /// skips the case and prints this note; the benchmark and coverage still include it.
+    pub known_mismatch: Option<&'static str>,
 }
 
 impl Case {
@@ -83,6 +86,7 @@ impl Case {
         rust: |_| Status::Ok,
         fortran: |_| Status::Ok,
         clean: |_| {},
+        known_mismatch: None,
     };
 }
 
