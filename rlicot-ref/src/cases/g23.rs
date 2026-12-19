@@ -3,6 +3,7 @@
 
 #[allow(unused_imports)]
 use super::*;
+use crate::keep_band;
 use rlicot::t::tb01;
 
 /// O(n^3) reductions with an inner rank loop or QR iteration: keep the benchmark short.
@@ -26,11 +27,6 @@ pub const CASES: &[Case] = &[
 /// Random sizes 0..=3 for the input/output counts.
 fn small(rng: &mut SmallRng) -> usize {
     rng.random_range(0..4)
-}
-
-/// Column vector as a Problem matrix.
-fn col(v: &[f64]) -> Mat<f64> {
-    Mat::from_fn(v.len(), 1, |i, _| v[i])
 }
 
 /// `D^-1 X D`-style grading: row/column factors 10^k, k in -3..=3, so balancing has work to do.
@@ -241,7 +237,7 @@ fn tb01ty_make(n: usize, rng: &mut SmallRng) -> Problem {
 }
 
 fn tb01ty_rust(p: &mut Problem) -> Status {
-    let mode = pick(&TY_MODE, p.ints[0]).0;
+    let mode = TY_MODE[p.ints[0] as usize].0;
     let [ioff, joff, nrow, ncol] = [1, 2, 3, 4].map(|k| p.ints[k] as usize);
     let [x, bv] = &mut p.mats[..] else { unreachable!() };
     tb01::tb01ty(mode, ioff, joff, nrow, ncol, p.scalars[0], x.as_mut(), bv.col_as_slice_mut(0));
@@ -249,7 +245,7 @@ fn tb01ty_rust(p: &mut Problem) -> Status {
 }
 
 fn tb01ty_fortran(p: &mut Problem) -> Status {
-    let mut mode = pick(&TY_MODE, p.ints[0]).1;
+    let mut mode = TY_MODE[p.ints[0] as usize].1;
     let [mut ioff, mut joff, mut nrow, mut ncol] = [1, 2, 3, 4].map(|k| p.ints[k]);
     let mut size = p.scalars[0];
     let [x, bv] = &mut p.mats[..] else { unreachable!() };
