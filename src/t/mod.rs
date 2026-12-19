@@ -3,6 +3,7 @@
 pub mod tb01;
 pub mod tb03;
 pub mod tb04;
+pub mod tb05;
 pub mod tc01;
 pub mod td03;
 pub mod td05;
