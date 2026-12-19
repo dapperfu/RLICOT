@@ -26,8 +26,13 @@ pub fn df01md(sico: SinCos, dt: f64, a: &mut [f64]) -> Result<()> {
     let md2 = (n + 1) / 2;
     let pibym = std::f64::consts::PI / m as f64;
     let sine = sico == SinCos::Sine;
-    let mut xr = vec![0.0; md2];
-    let mut xi = vec![0.0; md2];
+    /*
+     * Purpose: Hold DWORK as one buffer, xr then xi, as the Fortran does.
+     * Rationale: The output loops then index it directly, with no per-element branch between xr and xi, so they run faster with the same arithmetic.
+     * Reference: Req: SSS-DF01MD, plans/20261218_173616_complete-slicot-port.md
+     */
+    let mut dwork = vec![0.0; 2 * md2];
+    let (xr, xi) = dwork.split_at_mut(md2);
     let mut a0 = 0.0;
     // Fortran A(k) is a[k-1].
     let mut i2 = 0;
@@ -51,34 +56,24 @@ pub fn df01md(sico: SinCos, dt: f64, a: &mut [f64]) -> Result<()> {
         }
         a0 *= 2.0;
     }
-    dg01nd(FourierDir::Inverse, &mut xr, &mut xi)?;
-    // Fortran DWORK(1..MD2) is xr, DWORK(MD2+1..2*MD2) is xi.
-    let w = |k: usize| if k <= md2 { xr[k - 1] } else { xi[k - md2 - 1] };
+    dg01nd(FourierDir::Inverse, xr, xi)?;
+    // Fortran DWORK(k) is w[k-1].
+    let w = &dwork;
     if sine {
         a[0] = 0.0;
         a[n - 1] = 0.0;
     } else {
-        a[0] = 2.0 * dt * (xr[0] + a0);
-        a[n - 1] = 2.0 * dt * (xr[0] - a0);
+        a[0] = 2.0 * dt * (w[0] + a0);
+        a[n - 1] = 2.0 * dt * (w[0] - a0);
     }
-    let coef = |i: usize, w1: f64, mut w2: f64| {
-        if sine {
-            w2 = -w2;
-        }
+    let sg = if sine { -1.0 } else { 1.0 };
+    // Odd i reads DWORK(MD2+1+i/2) and DWORK(N-i/2); even i reads DWORK(i/2+1) and DWORK(MD2-i/2).
+    for i in 1..m {
+        let (k1, k2) = if i % 2 == 1 { (md2 + i / 2, n - 1 - i / 2) } else { (i / 2, md2 - 1 - i / 2) };
+        let w1 = w[k1];
+        let w2 = sg * w[k2];
         let w3 = 2.0 * (pibym * i as f64).sin();
-        dt * (w1 + w2 - (w1 - w2) / w3)
-    };
-    let (mut ind1, mut ind2) = (md2 + 1, n);
-    for i in (1..m).step_by(2) {
-        a[i] = coef(i, w(ind1), w(ind2));
-        ind1 += 1;
-        ind2 -= 1;
-    }
-    let (mut ind1, mut ind2) = (2, md2 - 1);
-    for i in (2..m - 1).step_by(2) {
-        a[i] = coef(i, w(ind1), w(ind2));
-        ind1 += 1;
-        ind2 -= 1;
+        a[i] = dt * (w1 + w2 - (w1 - w2) / w3);
     }
     Ok(())
 }
