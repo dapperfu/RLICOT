@@ -32,5 +32,5 @@ Defaults (not asked; change on request):
 - [x] Save this plan in `plans/`
 - [x] `tools/bench_report.py` generates `docs/benchmark.html` and the index link
 - [x] Merge p23 and check off wave 2 in `plans/20261218_173616_complete-slicot-port.md`
-- [ ] Run the full benchmark suite with the quick settings
-- [ ] Generate and commit `docs/benchmark.html` and the `docs/index.html` link
+- [x] Run the full benchmark suite with the quick settings
+- [x] Generate and commit `docs/benchmark.html` and the `docs/index.html` link
