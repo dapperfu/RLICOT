@@ -10,6 +10,10 @@ use faer::{Col, Mat, MatMut, MatRef};
 pub struct Tb04ay {
     /// Order of the controllable part computed by TB01UD.
     pub ncont: usize,
+    /// Orders of the diagonal blocks of the staircase A (Fortran NBLK/IWORK(1:N)
+    /// as left by TB01UD): the `indcon` controllable blocks, then `n - ncont`
+    /// when `indcon < n`. TB04AD reads it for TB01XD's lower bandwidth.
+    pub nblk: Vec<usize>,
     /// Degree of the monic denominator of each row (Fortran INDEXD).
     pub indexd: Vec<usize>,
     /// `pwork x (n+1)`: row `i` holds the denominator coefficients, leading first,
@@ -50,7 +54,12 @@ pub fn tb04ay(
     if d.nrows() != pwork || d.ncols() != mwork {
         return Err(Error::IllegalArgument("D"));
     }
-    let ncont = tb01ud(JobZ::None, a.as_mut(), b.as_mut(), c.as_mut(), tol2)?.ncont;
+    let ud = tb01ud(JobZ::None, a.as_mut(), b.as_mut(), c.as_mut(), tol2)?;
+    let ncont = ud.ncont;
+    let mut nblk = ud.nblk;
+    if nblk.len() < n {
+        nblk.push(n - ncont);
+    }
     let mut indexd = vec![0usize; pwork];
     let mut dcoeff = Mat::<f64>::zeros(pwork, n + 1);
     let mut ucoeff = vec![Mat::<f64>::zeros(pwork, mwork); n + 1];
@@ -146,7 +155,7 @@ pub fn tb04ay(
             }
         }
     }
-    Ok(Tb04ay { ncont, indexd, dcoeff, ucoeff })
+    Ok(Tb04ay { ncont, nblk, indexd, dcoeff, ucoeff })
 }
 
 #[cfg(test)]
