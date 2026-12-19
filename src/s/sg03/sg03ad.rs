@@ -3,7 +3,7 @@
 
 use crate::error::{Error, Result};
 use crate::la::dgges::dgges;
-use crate::la::dlacn2::dlacn2;
+use crate::la::dlacon::dlacon;
 use crate::la::dlamch::{dlamch, Mach};
 use crate::la::dnrm2::dnrm2;
 use crate::m::mb01::mb01rd;
@@ -64,7 +64,7 @@ pub struct Sg03ad {
 /// Rationale: Same steps as the Fortran: DGEGS (here [`dgges`] without
 /// ordering, which computes the same decomposition), MB01RD transformations
 /// (the BLAS 2 MB01RW branch for small workspace gives the same result),
-/// SG03AX/SG03AY, and the DLACON (here [`dlacn2`]) separation estimate.
+/// SG03AX/SG03AY, and the DLACON ([`dlacon`]) separation estimate.
 /// Constraints: for FACT = 'N' the Schur basis may differ from LAPACK's (no
 /// balancing), so SEP/FERR are estimates that can differ in late digits.
 /// Reference: Req: SSS-SG03AD, plans/20261218_173616_complete-slicot-port.md
@@ -173,7 +173,7 @@ pub fn sg03ad(
     if job != Sg03adJob::Solution {
         let mut scale1 = 1.0;
         let mut res: Result<()> = Ok(());
-        let est = dlacn2(n * n, |v, transpose| {
+        let est = dlacon(n * n, |v, transpose| {
             let t = if transpose == istran { Trans::No } else { Trans::Yes };
             let mut w = Mat::from_fn(n, n, |i, j| v[i + j * n]);
             match solve(t, w.as_mut()) {
