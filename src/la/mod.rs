@@ -68,6 +68,7 @@ pub mod dtrcon;
 pub mod dtrexc;
 pub mod dtrsm;
 pub mod dtrsv;
+pub mod dtrsyl;
 pub mod dtrtrs;
 pub mod dtzrzf;
 pub mod idamax;
