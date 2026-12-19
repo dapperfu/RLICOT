@@ -29,4 +29,10 @@ mod tests {
         let (p, q) = dladiv(1e300, 1e300, 1e300, 1e300);
         assert!((p - 1.0).abs() < 1e-15 && q.abs() < 1e-15);
     }
+
+    #[test]
+    fn divides_by_imaginary() {
+        let (p, q) = dladiv(2.0, 0.0, 0.0, 1.0);
+        assert!(p.abs() < 1e-15 && (q + 2.0).abs() < 1e-15);
+    }
 }
