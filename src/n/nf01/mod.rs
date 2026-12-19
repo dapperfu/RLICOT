@@ -3,6 +3,7 @@
 mod nf01ad;
 mod nf01ay;
 mod nf01ba;
+mod nf01bd;
 mod nf01be;
 mod nf01bs;
 mod nf01bu;
@@ -13,6 +14,7 @@ mod nf01by;
 pub use nf01ad::*;
 pub use nf01ay::*;
 pub use nf01ba::*;
+pub use nf01bd::*;
 pub use nf01be::*;
 pub use nf01bs::*;
 pub use nf01bu::*;
