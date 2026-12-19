@@ -1,7 +1,7 @@
 # Rust vs Fortran benchmark report page
 
 Run the criterion benchmarks (`rlicot-ref/benches/rust_vs_fortran.rs`) for
-every `Case` and publish the results as `docs/benchmarks.html`: a heading per
+every `Case` and publish the results as `docs/benchmark.html`: a heading per
 routine with a table of size | Rust | Fortran | Rust/Fortran, grouped by
 chapter, with a summary table and machine/build information at the top.
 `docs/index.html` gets a link to it.
@@ -9,7 +9,7 @@ chapter, with a summary table and machine/build information at the top.
 ## Questions
 
 Asked:
-1. Where does the report go? [`docs/benchmarks.html`, styled like the StrictDoc site, linked from `docs/index.html`]
+1. Where does the report go? [`docs/benchmark.html`, linked at the top of the requirements index `docs/index.html` (user changed the name from benchmarks.html mid-task)]
 2. `docs/index.html` is a StrictDoc export that re-exports overwrite. How is the link kept? [The generator inserts it between marker comments and is re-run after a StrictDoc export]
 3. Measurement budget? [Quick: 10 samples, 0.5 s warm-up, 1 s measurement per point]
 4. Wait for wave-2 group p23 (SB10DD/SD/ZP) before the run? [Yes]
@@ -30,7 +30,7 @@ Defaults (not asked; change on request):
 ## TODOs
 
 - [x] Save this plan in `plans/`
-- [ ] `tools/bench_report.py` generates `docs/benchmarks.html` and the index link
+- [ ] `tools/bench_report.py` generates `docs/benchmark.html` and the index link
 - [ ] Merge p23 and check off wave 2 in `plans/20261218_173616_complete-slicot-port.md`
 - [ ] Run the full benchmark suite with the quick settings
-- [ ] Generate and commit `docs/benchmarks.html` and the `docs/index.html` link
+- [ ] Generate and commit `docs/benchmark.html` and the `docs/index.html` link
