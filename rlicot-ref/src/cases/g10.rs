@@ -217,6 +217,7 @@ fn mb03rd_bad_pmax() -> Problem {
 // ---- MB03RX: move a diagonal block. mats = [A, X, WR, WI]; ints = [jobv, kl, ku] (0-based) ----
 
 fn mb03rx_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let n = n.max(1); // KU must index a block, so N >= 1.
     let (a, starts) = schur(rng, n);
     let (wr, wi) = schur_eigs(&a);
     let i = rng.random_range(0..starts.len());
