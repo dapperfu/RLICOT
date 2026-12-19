@@ -42,7 +42,8 @@ fn crossover(m: usize, n: usize) -> usize {
 /// MB04YD, MB04XY back-transformation.
 /// Constraints: Errors: `IllegalArgument` for a rank > min(m,n), for no rank with
 /// `theta < 0`, or wrongly sized arrays; `Computation { info: 1 }` when MB04YD
-/// does not converge. DGEQRF/DGEBRD are the unblocked LAPACK paths, which the
+/// does not converge. The initial QR factorization is only used for m >= n
+/// (the Fortran's m = 1 < n path is broken). DGEQRF/DGEBRD are the unblocked LAPACK paths, which the
 /// reference LAPACK also takes for min(m, n) <= 128.
 /// Reference: Req: SSS-MB04XD, plans/20261218_173616_complete-slicot-port.md
 #[allow(clippy::too_many_arguments)]
@@ -65,7 +66,9 @@ pub fn mb04xd(
     let wantu = jobu != JobUv::None;
     let wantv = jobv != JobUv::None;
     let all = (jobu == JobUv::All && m > n) || (jobv == JobUv::All && m < n);
-    let qr = m >= crossover(m, n);
+    // The Fortran also takes the QR path for m = 1 < n (ILAENV gives 1), where
+    // its zeroing loop runs past row m and corrupts A; the port requires m >= n.
+    let qr = m >= crossover(m, n) && m >= n;
     if rank.is_some_and(|r| r > p) {
         return Err(Error::IllegalArgument("RANK"));
     }
