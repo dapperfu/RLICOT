@@ -65,6 +65,7 @@ pub mod drotg;
 pub mod dsymv;
 pub mod dsyr2;
 pub mod dsytrf;
+pub mod dsytrs;
 pub mod dtrcon;
 pub mod dtrexc;
 pub mod dtrsen;
