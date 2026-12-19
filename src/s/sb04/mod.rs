@@ -1,5 +1,6 @@
 //! SB04 routines.
 
+mod sb04md;
 mod sb04mr;
 mod sb04mu;
 mod sb04mw;
@@ -11,6 +12,7 @@ mod sb04nx;
 mod sb04ny;
 mod sb04px;
 mod sb04py;
+mod sb04qd;
 mod sb04qr;
 mod sb04qu;
 mod sb04qy;
@@ -18,6 +20,7 @@ mod sb04rv;
 mod sb04rw;
 mod sb04rx;
 mod sb04ry;
+pub use sb04md::*;
 pub use sb04mr::*;
 pub use sb04mu::*;
 pub use sb04mw::*;
@@ -29,6 +32,7 @@ pub use sb04nx::*;
 pub use sb04ny::*;
 pub use sb04px::*;
 pub use sb04py::*;
+pub use sb04qd::*;
 pub use sb04qr::*;
 pub use sb04qu::*;
 pub use sb04qy::*;
