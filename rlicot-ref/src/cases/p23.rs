@@ -7,6 +7,10 @@ use super::*;
 use rlicot::s::sb10;
 
 pub const CASES: &[Case] = &[
+    // SB10DD: AK, BK, CK, DK are built from inverses of ill-conditioned matrices (gamma^2
+    // cancellation in R1 and S1); the Rust SB02OD (faer QZ) rounds differently from DGGES and
+    // the controller amplifies that to ~1e-10 relative, hence the loose bound.
+    Case { name: "sb10dd", illegal: &[sb10dd_bad_gamma as fn() -> Problem], make: sb10dd_make, rust: sb10dd_rust, fortran: sb10dd_fortran, tol_k: 1048576.0, ..Case::DEFAULT },
     Case { name: "sb10sd", illegal: &[sb10sd_bad_ncon as fn() -> Problem], make: sb10sd_make, rust: sb10sd_rust, fortran: sb10sd_fortran, tol_k: 4096.0, ..Case::DEFAULT },
 ];
 
@@ -94,5 +98,75 @@ fn sb10sd_fortran(p: &mut Problem) -> Status {
 fn sb10sd_bad_ncon() -> Problem {
     let mut p = sb10sd_make(3, &mut crate::rng(1));
     p.ints[0] = 3;
+    p
+}
+
+/// General plant for SB10DD with a large gamma, A scaled to be Schur stable.
+fn sb10dd_make(n: usize, rng: &mut SmallRng) -> Problem {
+    // n = 64 is capped for the same SB02OD reason as SB10SD.
+    let n = n.min(17);
+    let (m, np, ncon, nmeas) = p23_dims(n);
+    let a = random_mat(rng, n, n) * (0.8 / (n.max(1) as f64).sqrt());
+    let mats = vec![
+        a,
+        random_mat(rng, n, m) * 0.5,
+        random_mat(rng, np, n) * 0.5,
+        random_mat(rng, np, m) * 0.5,
+        Mat::zeros(n, n),
+        Mat::zeros(n, nmeas),
+        Mat::zeros(ncon, n),
+        Mat::zeros(ncon, nmeas),
+        Mat::zeros(n, n),
+        Mat::zeros(n, n),
+    ];
+    Problem { mats, scalars: vec![10.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], ints: vec![ncon as i32, nmeas as i32] }
+}
+
+fn sb10dd_rust(p: &mut Problem) -> Status {
+    let (ncon, nmeas, gamma, tol) = (p.ints[0] as usize, p.ints[1] as usize, p.scalars[0], p.scalars[1]);
+    let [a, b, c, d, ak, bk, ck, dk, x, z] = mats_of(p) else { unreachable!() };
+    let r = sb10::sb10dd(ncon, nmeas, gamma, a.as_ref(), b.as_ref(), c.as_ref(), d.as_ref(), tol);
+    if let Ok(o) = &r {
+        ak.copy_from(&o.ak);
+        bk.copy_from(&o.bk);
+        ck.copy_from(&o.ck);
+        dk.copy_from(&o.dk);
+        x.copy_from(&o.x);
+        z.copy_from(&o.z);
+        p.scalars[2..10].copy_from_slice(&o.rcond);
+    }
+    Status::from_result(&r)
+}
+
+fn sb10dd_fortran(p: &mut Problem) -> Status {
+    let (mut ncon, mut nmeas, mut gamma, mut tol) = (p.ints[0], p.ints[1], p.scalars[0], p.scalars[1]);
+    let [a, b, c, d, ak, bk, ck, dk, x, z] = mats_of(p) else { unreachable!() };
+    let (nn, mm, pp) = (a.nrows(), b.ncols(), c.nrows());
+    let (mut n, mut m, mut np) = (dim(nn), dim(mm), dim(pp));
+    let k = nn + mm + pp;
+    let lw = 4 * (13 * nn * nn + 2 * mm * mm + (8 * nn + 3 * k) * k + 6 * nn + 16 * nn + 23 + 5 * (k + nn) * (k + nn)) + 64;
+    let mut ldwork = dim(lw);
+    let mut dwork = vec![0.0; lw];
+    let mut iwork = vec![0i32; (2 * k).max(nn * nn) + 1];
+    let mut bwork = vec![0i32; 2 * nn + 1];
+    let mut rcond = [0.0; 8];
+    let (mut lda, mut ldb, mut ldc, mut ldd, mut ldak, mut ldbk, mut ldck, mut lddk, mut ldx, mut ldz, mut info) =
+        (ld(a), ld(b), ld(c), ld(d), ld(ak), ld(bk), ld(ck), ld(dk), ld(x), ld(z), 0);
+    unsafe {
+        ffi::sb10dd_(&mut n, &mut m, &mut np, &mut ncon, &mut nmeas, &mut gamma, a.as_ptr_mut(), &mut lda, b.as_ptr_mut(), &mut ldb,
+            c.as_ptr_mut(), &mut ldc, d.as_ptr_mut(), &mut ldd, ak.as_ptr_mut(), &mut ldak, bk.as_ptr_mut(), &mut ldbk,
+            ck.as_ptr_mut(), &mut ldck, dk.as_ptr_mut(), &mut lddk, x.as_ptr_mut(), &mut ldx, z.as_ptr_mut(), &mut ldz,
+            rcond.as_mut_ptr(), &mut tol, iwork.as_mut_ptr(), dwork.as_mut_ptr(), &mut ldwork, bwork.as_mut_ptr(), &mut info);
+    }
+    if info == 0 {
+        p.scalars[2..10].copy_from_slice(&rcond);
+    }
+    Status::from_info(info)
+}
+
+/// GAMMA <= 0 is rejected by both sides.
+fn sb10dd_bad_gamma() -> Problem {
+    let mut p = sb10dd_make(3, &mut crate::rng(1));
+    p.scalars[0] = -1.0;
     p
 }
