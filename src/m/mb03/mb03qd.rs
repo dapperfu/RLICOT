@@ -91,6 +91,12 @@ pub fn mb03qd(
             if r.failed {
                 return Err(Error::Computation { info: 2, reason: "two adjacent blocks are too close to swap" });
             }
+            /* Purpose: DTREXC's IFST and ILST are in/out in the Fortran, where
+             * MB03QD passes L and NUP: a 2x2 block moves L to its first row
+             * and NUP to the block's final first row before both decrement.
+             * Reference: plans/20261218_173616_complete-slicot-port.md */
+            l = r.ifst + 1;
+            nup = r.ilst + 1;
             nup -= 1;
             l -= 1;
         } else {
