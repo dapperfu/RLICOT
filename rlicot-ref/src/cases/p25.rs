@@ -295,9 +295,14 @@ fn hx_clean(pr: &mut Problem) {
     // RCOND of U11 is a condition estimate (DGECON-style); the estimates differ by up to 30%
     // between the implementations at n = 64, so it is not compared.
     pr.scalars.truncate(2);
-    // At n = 64 seed 13 the Markov parameters differ by 3.7 while NR, NMINR, IWARN and the
-    // HSV agree (TOL2 1e-4 or 1e-2 alike); all other seeds and sizes match. Not diagnosed
-    // further; above order 17 only the orders and the HSV are compared.
+    // At n = 64 seed 13 (discrete, JOB = 'P', fixed NR = 3) the Markov parameters differ by
+    // 3.7 while NR, NMINR, IWARN and the HSV agree. Diagnosed (gdb on a scratch test):
+    // HSV(3) and HSV(4) are both 1 + 2e-12, so the kept 3-dimensional singular subspace is
+    // not determined and each SVD picks a different basis of the degenerate cluster; the
+    // stochastic error bound is meaningless there (1 - HSV < 0). Neither model is accurate:
+    // max |G - Gr| at w = 0.1, 1, 3 is 0.14 / 10.2 / 7.8 (Rust) vs 0.06 / 5.3 / 0.39
+    // (Fortran), with max |G| about 6. This is conditioning of the problem, not a port bug,
+    // so above order 17 only the orders and the HSV are compared.
     if pr.mats[4].nrows() > 17 {
         let hsv = pr.mats.pop().unwrap();
         pr.mats = vec![hsv];
