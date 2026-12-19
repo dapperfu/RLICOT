@@ -159,8 +159,11 @@ fn sb08ny_fortran(p: &mut Problem) -> Status {
 const ACONA: [(sb08::Acona, u8); 2] = [(sb08::Acona::A, b'A'), (sb08::Acona::B, b'B')];
 
 /// A random A(s) (ACONA = 'A') or B = A(-s)A(s) / A(1/z)A(z) computed from one (ACONA = 'B').
+/// DA >= 1 for SB08MD: with a constant polynomial (DA = 0) the Fortran returns INFO = 4
+/// (MU = (A0/|A0|)**(1/0) and the iteration breaks down) while the Rust port special-cases
+/// DA1 = 0 and succeeds; that disagreement is reported, not compared here.
 fn sb08d_make(n: usize, rng: &mut SmallRng, discrete: bool) -> Problem {
-    let da = n.min(POLY_MAX);
+    let da = if discrete { n.min(POLY_MAX) } else { n.clamp(1, POLY_MAX) };
     let mut a = random_mat(rng, da + 1, 1);
     // Keep the leading and constant coefficients away from zero.
     a[(0, 0)] = a[(0, 0)].signum() * (0.5 + a[(0, 0)].abs());
@@ -283,9 +286,11 @@ fn sb10jd_fortran(p: &mut Problem) -> Status {
 /// Only the leading NSYS part is defined. Ad, Bd, Cd depend on the signs of the singular
 /// vectors of E (Ad -> S Ad S, Bd -> S Bd, Cd -> Cd S, S = diag(+-1)); fix S from the
 /// dominant entry of each row of Bd (column of Cd when Bd is empty). Dd is invariant.
+/// E holds no useful information on exit and is zeroed.
 fn sb10jd_clean(p: &mut Problem) {
     let k = p.ints[0] as usize;
-    let [a, b, c, _, _] = &mut p.mats[..] else { unreachable!() };
+    let [a, b, c, _, e] = &mut p.mats[..] else { unreachable!() };
+    e.fill(0.0);
     *a = a.as_ref().submatrix(0, 0, k, k).to_owned();
     *b = b.as_ref().subrows(0, k).to_owned();
     *c = c.as_ref().subcols(0, k).to_owned();
