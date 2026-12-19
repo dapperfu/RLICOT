@@ -29,6 +29,7 @@ pub mod dlacn2;
 pub mod dladiv;
 pub mod dlaexc;
 pub mod dlaic1;
+pub mod dlaln2;
 pub mod dlamch;
 pub mod dlange;
 pub mod dlansy;
