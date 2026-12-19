@@ -83,6 +83,7 @@ pub mod dtrsen;
 pub mod dtrsm;
 pub mod dtrsv;
 pub mod dtrsyl;
+pub mod dtrtri;
 pub mod dtrtrs;
 pub mod dtzrzf;
 pub mod idamax;
