@@ -2,5 +2,7 @@
 
 mod tb04bv;
 mod tb04bw;
+mod tb04bx;
 pub use tb04bv::*;
 pub use tb04bw::*;
+pub use tb04bx::*;
