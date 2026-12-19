@@ -622,7 +622,21 @@ fn tb05ad_clean(p: &mut Problem) {
     }
     if !(general && bal >= 2) {
         p.mats.truncate(7);
+        return;
     }
+    // The port's DGEBAL is LAPACK 3.0's (powers of 8, 1-norms, see src/la/dgebal.rs) while
+    // the reference library links a newer LAPACK (powers of 2, 2-norms), so with balancing
+    // the transformed A, B, C, H^-1 B and RCOND may differ by a diagonal scaling by design.
+    // Compare the invariants: G(freq) and the eigenvalue set (sorted; |im| for conjugates).
+    let n = p.mats[0].nrows();
+    let mut ev: Vec<(f64, f64)> = (0..n).map(|k| (p.mats[7][(k, 0)], p.mats[8][(k, 0)].abs())).collect();
+    ev.sort_by(|x, y| x.partial_cmp(y).unwrap());
+    p.mats[7] = Mat::from_fn(n, 1, |k, _| ev[k].0);
+    p.mats[8] = Mat::from_fn(n, 1, |k, _| ev[k].1);
+    for k in [0, 1, 2, 5, 6] {
+        p.mats[k] = Mat::zeros(0, 0);
+    }
+    p.scalars[2] = 0.0;
 }
 
 // ---- SG02AD: descriptor Riccati equation.
@@ -642,12 +656,24 @@ fn sg02ad_make(n: usize, rng: &mut SmallRng) -> Problem {
     let (m, p) = (rng.random_range(1..=n.max(1)), rng.random_range(1..=n.max(1)));
     let jobb_g = ints[1] == 1;
     let (fact_c, fact_d) = (ints[2] == 1 || ints[2] == 3, ints[2] == 2 || ints[2] == 3);
-    let p = if fact_d { p.max(m) } else { p };
-    let a = random_mat(rng, n, n);
-    let mut e = random_mat(rng, n, n);
+    // With FACT = 'C'/'B', P >= N keeps Q = C'C positive definite, so no Hamiltonian
+    // eigenvalue drifts to the stability boundary (where SG02AD warns or fails, INFO = 6).
+    let p = if fact_c { n.max(m) } else if fact_d { p.max(m) } else { p };
+    let mut e = random_mat(rng, n, n) * (1.0 / (n.max(1) as f64).sqrt());
     for i in 0..n {
         e[(i, i)] += 3.0; // nonsingular, well-conditioned E
     }
+    // A stable pencil (shifted left, or contracted inside the unit circle) keeps X and the
+    // system for X well conditioned, so the solution is comparable at every n.
+    let a0 = random_mat(rng, n, n) * (1.0 / (n.max(1) as f64).sqrt());
+    // For SORT = 'U' (anti-stabilizing X) the pencil is mirrored to be anti-stable, for
+    // the same reason.
+    let a = match (ints[0], ints[6]) {
+        (0, 0) => a0 - &e * 1.0,
+        (0, _) => a0 + &e * 1.0,
+        (_, 0) => &e * 0.3 + a0 * 0.3,
+        _ => &e * 3.0 + a0 * 0.5,
+    };
     let b = random_mat(rng, n, m);
     let b = if jobb_g { &b * b.transpose() } else { b };
     let c = random_mat(rng, p, n);
@@ -755,14 +781,41 @@ fn sg02ad_fortran(p: &mut Problem) -> Status {
 /// only for ACC = 'R'; RCONDU and the DWORK values only when N > 0.
 fn sg02ad_clean(p: &mut Problem) {
     let n = p.mats[0].nrows();
+    // S, T, U and the (alpha, beta) scaling are fixed only up to the QZ path (signs,
+    // order inside each deflating subspace): compare X, which they determine, and the
+    // eigenvalue sets of the selected and remaining halves, each sorted (|im| for conjugates).
+    for k in 7..10 {
+        p.mats[k] = Mat::zeros(0, 0);
+    }
+    // Real parts and |imaginary parts| are sorted separately, so near-ties in one do not
+    // reorder the other.
+    let eig = |k: usize, im: bool| {
+        let (ar, ai, b) = (p.mats[10][(k, 0)], p.mats[11][(k, 0)], p.mats[12][(k, 0)]);
+        match (b == 0.0, im) {
+            (true, false) => f64::INFINITY,
+            (true, true) => 0.0,
+            (false, false) => ar / b,
+            (false, true) => (ai / b).abs(),
+        }
+    };
+    let mut re: Vec<f64> = (0..2 * n).map(|k| eig(k, false)).collect();
+    let mut im: Vec<f64> = (0..2 * n).map(|k| eig(k, true)).collect();
+    for v in [&mut re, &mut im] {
+        for half in v.chunks_mut(n.max(1)) {
+            half.sort_by(|x, y| x.partial_cmp(y).unwrap());
+        }
+    }
+    p.mats[10] = Mat::from_fn(2 * n, 1, |k, _| re[k]);
+    p.mats[11] = Mat::from_fn(2 * n, 1, |k, _| im[k]);
+    p.mats.truncate(12);
+    // RCONDU (condition of U11) and DWORK(3) (pivot growth of its LU) depend on the Schur
+    // basis chosen above, so they agree only in magnitude: they are not compared.
+    p.scalars[1] = 0.0;
+    p.scalars[3] = 0.0;
     if p.ints[1] == 1 || n == 0 {
         p.scalars[2] = 0.0;
     }
-    if p.ints[7] == 0 || n == 0 {
-        p.scalars[3] = 0.0;
-    }
     if n == 0 {
-        p.scalars[1] = 0.0;
         p.scalars[4] = 0.0;
     }
 }
