@@ -7,7 +7,7 @@
 use faer::{mat, Mat};
 use rlicot::la::dpotrf::dpotrf;
 use rlicot::la::dtrsm::dtrsm;
-use rlicot::m::mb02::{mb02dd, Job, TypeT};
+use rlicot::m::mb02::{mb02dd, DdJob, TypeT};
 use rlicot::types::{Diag, Side, Trans, Uplo};
 
 fn check(name: &str, got: &Mat<f64>, exp: &[&[f64]], lower: bool) {
@@ -57,7 +57,7 @@ fn tp_mb02dd() {
         r.as_mut().submatrix_mut(k, nk, nk, k).copy_from(&last);
         let t_old = t.as_ref().subcols(0, nk).to_owned();
         mb02dd(
-            Job::All,
+            DdJob::All,
             TypeT::Row,
             k,
             mm,

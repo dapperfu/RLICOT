@@ -12,7 +12,7 @@ use faer::{MatMut, MatRef};
 
 /// Output selection of MB02DD (Fortran JOB).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Job {
+pub enum DdJob {
     /// 'R': update the generator G and compute the new part of R.
     Generator,
     /// 'A': as `Generator`, and also compute the new part of L.
@@ -28,17 +28,17 @@ pub enum Job {
 /// information so that `[T TA]` / `[T; TA]` is the new `t` of a later call.
 /// `t` K-by-N*K / N*K-by-K, the MB02CD transformation information.
 /// `g` 2K-by-(N+M)K / (N+M)K-by-2K, the inverse generator (not referenced for
-/// `Job::CholeskyOnly`). `r` (N+M)K-by-M*K / M*K-by-(N+M)K: on entry rows /
+/// `DdJob::CholeskyOnly`). `r` (N+M)K-by-M*K / M*K-by-(N+M)K: on entry rows /
 /// columns K.. of the first K columns / rows hold the previous last block
 /// column / row of R; on exit the last M*K columns / rows of R.
-/// `l` M*K-by-(N+M)K / (N+M)K-by-M*K, output for `Job::All` only.
+/// `l` M*K-by-(N+M)K / (N+M)K-by-M*K, output for `DdJob::All` only.
 /// `cs` length >= 3(N+M-1)K: entries 0..3(N-1)K are input, the rest output.
 /// Fails with INFO = 1 if the extended matrix is not (numerically) s.p.d.
 /// Purpose: Add M blocks to a Toeplitz factorization without refactoring.
 /// Reference: Req: SSS-MB02DD, plans/20261218_173616_complete-slicot-port.md
 #[allow(clippy::too_many_arguments)]
 pub fn mb02dd(
-    job: Job,
+    job: DdJob,
     typet: TypeT,
     k: usize,
     m: usize,
@@ -66,8 +66,8 @@ pub fn mb02dd(
         );
     }
     let (mut ta, mut g, mut r, mut l) = (ta, g, r, l);
-    let compl = job == Job::All;
-    let compg = compl || job == Job::Generator;
+    let compl = job == DdJob::All;
+    let compg = compl || job == DdJob::Generator;
     let (nk, mk) = (n * k, m * k);
     if ta.nrows() != k || ta.ncols() != mk {
         return Err(Error::IllegalArgument("TA"));
@@ -225,7 +225,7 @@ mod tests {
         r.as_mut().submatrix_mut(k, 0, k, k).copy_from(&u);
         let mut l = Mat::<f64>::zeros(m * k, (1 + m) * k);
         let mut cs = vec![0.0; 3 * m * k];
-        mb02dd(Job::All, TypeT::Row, k, m, 1, ta.as_mut(), u.as_ref(), g.as_mut(), r.as_mut(), l.as_mut(), &mut cs)
+        mb02dd(DdJob::All, TypeT::Row, k, m, 1, ta.as_mut(), u.as_ref(), g.as_mut(), r.as_mut(), l.as_mut(), &mut cs)
             .unwrap();
         let nk = (1 + m) * k;
         let full = Mat::from_fn(nk, nk, |i, j| {
@@ -267,18 +267,18 @@ mod tests {
         let mut cs = vec![0.0; 6];
         let mut csc = vec![0.0; 6];
         let e = Mat::<f64>::zeros(0, 0);
-        mb02dd(Job::CholeskyOnly, TypeT::Row, 1, 2, 1, ta.as_mut(), u.as_ref(), e.clone().as_mut(), r.as_mut(), e.clone().as_mut(), &mut cs)
+        mb02dd(DdJob::CholeskyOnly, TypeT::Row, 1, 2, 1, ta.as_mut(), u.as_ref(), e.clone().as_mut(), r.as_mut(), e.clone().as_mut(), &mut cs)
             .unwrap();
-        mb02dd(Job::CholeskyOnly, TypeT::Col, 1, 2, 1, tac.as_mut(), u.as_ref(), e.clone().as_mut(), rc.as_mut(), e.clone().as_mut(), &mut csc)
+        mb02dd(DdJob::CholeskyOnly, TypeT::Col, 1, 2, 1, tac.as_mut(), u.as_ref(), e.clone().as_mut(), rc.as_mut(), e.clone().as_mut(), &mut csc)
             .unwrap();
         assert_eq!(r.transpose().to_owned(), rc);
         assert_eq!(cs, csc);
         let mut bad = faer::mat![[5.0, 5.0]];
         let mut r = Mat::<f64>::zeros(3, 2);
         r[(1, 0)] = u[(0, 0)];
-        let res = mb02dd(Job::CholeskyOnly, TypeT::Row, 1, 2, 1, bad.as_mut(), u.as_ref(), e.clone().as_mut(), r.as_mut(), e.clone().as_mut(), &mut cs);
+        let res = mb02dd(DdJob::CholeskyOnly, TypeT::Row, 1, 2, 1, bad.as_mut(), u.as_ref(), e.clone().as_mut(), r.as_mut(), e.clone().as_mut(), &mut cs);
         assert!(matches!(res, Err(Error::Computation { info: 1, .. })));
-        let res = mb02dd(Job::CholeskyOnly, TypeT::Row, 1, 2, 1, bad.as_mut(), u.as_ref(), e.clone().as_mut(), r.as_mut(), e.clone().as_mut(), &mut cs[..2]);
+        let res = mb02dd(DdJob::CholeskyOnly, TypeT::Row, 1, 2, 1, bad.as_mut(), u.as_ref(), e.clone().as_mut(), r.as_mut(), e.clone().as_mut(), &mut cs[..2]);
         assert!(matches!(res, Err(Error::IllegalArgument("CS"))));
     }
 }
