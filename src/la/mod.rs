@@ -4,6 +4,7 @@
 
 pub mod aux;
 pub mod dgebal;
+pub mod dgebrd;
 pub mod dgecon;
 pub mod dgeequ;
 pub mod dgees;
