@@ -6,7 +6,7 @@ use super::sb03my::sb03my;
 use crate::error::{Error, Result};
 use crate::la::aux::PRECISION;
 use crate::la::dgees::dgees;
-use crate::la::dlacn2::dlacn2;
+use crate::la::dlacon::dlacon;
 use crate::la::dlange::{norm_of, Norm};
 use crate::m::mb01::mb01rd;
 use crate::types::{Trans, Uplo};
@@ -69,7 +69,7 @@ fn congruence(trans: Trans, u: MatRef<'_, f64>, mut c: MatMut<'_, f64>) -> Resul
 ///
 /// Purpose: Bartels-Stewart Lyapunov solver with a separation estimate.
 /// Rationale: Steps follow the Fortran (DGEES, MB01RD, SB03MY, DLACON as a
-/// DLACN2 callback). The Fortran's later MB01RD call resets INFO, so it
+/// DLACON callback). The Fortran's later MB01RD call resets INFO, so it
 /// never reports INFO = N+1; the port reports it as documented.
 /// Assumptions: for `Factored`, `a` is in Schur canonical form.
 /// Reference: plans/20261218_173616_complete-slicot-port.md
@@ -119,7 +119,7 @@ pub fn sb03rd(
         let notra = if trana == Trans::No { Trans::Yes } else { Trans::No };
         let mut scalef = 1.0;
         let mut err: Option<Error> = None;
-        let est = dlacn2(n * n, |x, kase2| {
+        let est = dlacon(n * n, |x, kase2| {
             let w = MatMut::from_column_major_slice_mut(x, n, n);
             match sb03my(if kase2 { notra } else { trana }, a, w) {
                 Ok((s, _)) => scalef = s,

@@ -4,7 +4,7 @@
 
 use super::sb03qx::{sb03qx_congr, sb03qx_lyap, sb03qx_uplo};
 use crate::error::{Error, Result};
-use crate::la::dlacn2::dlacn2;
+use crate::la::dlacon::dlacon;
 use crate::la::dlamch::{dlamch, Mach};
 use crate::la::level3::dsyr2k;
 use crate::m::ma02::ma02ed;
@@ -92,7 +92,7 @@ pub(crate) fn sb03qy_estimate(
         Ok(())
     };
     if job != Sb03qyJob::Thnorm {
-        let est = dlacn2(n * n, |v, k2| {
+        let est = dlacon(n * n, |v, k2| {
             if let Err(e) = run(false, &mut scale, &mut res.perturbed, v, k2) {
                 err.get_or_insert(e);
             }
@@ -104,7 +104,7 @@ pub(crate) fn sb03qy_estimate(
         }
     }
     if job != Sb03qyJob::Sep {
-        let est = dlacn2(n * n, |v, k2| {
+        let est = dlacon(n * n, |v, k2| {
             if let Err(e) = run(true, &mut scale, &mut res.perturbed, v, k2) {
                 err.get_or_insert(e);
             }
@@ -121,7 +121,7 @@ pub(crate) fn sb03qy_estimate(
 /// solution, N-by-N) is only read when `job` is not [`Sb03qyJob::Sep`].
 ///
 /// Purpose: condition estimation kernel of the Lyapunov estimator SB03TD.
-/// Rationale: DLACON's reverse communication becomes DLACN2 callbacks; the
+/// Rationale: DLACON's reverse communication becomes DLACON callbacks; the
 /// operator steps keep the Fortran order and transposes.
 /// Assumptions: `t` is in Schur canonical form; `u` is orthogonal.
 /// Reference: plans/20261218_173616_complete-slicot-port.md

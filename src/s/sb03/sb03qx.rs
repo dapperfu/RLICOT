@@ -5,7 +5,7 @@
 use super::sb03mx::sb03mx;
 use super::sb03my::sb03my;
 use crate::error::{Error, Result};
-use crate::la::dlacn2::dlacn2;
+use crate::la::dlacon::dlacon;
 use crate::la::dlange::Norm;
 use crate::la::dlansy::dlansy;
 use crate::m::ma02::ma02ed;
@@ -92,8 +92,8 @@ pub(crate) fn sb03qx_estimate(
     let r = r.as_ref();
     let mut scale = 1.0;
     let mut err: Option<Error> = None;
-    // dlacn2 `transpose = true` is the Fortran KASE = 2.
-    let est = dlacn2(n * n, |x, kase2| {
+    // dlacon `transpose = true` is the Fortran KASE = 2.
+    let est = dlacon(n * n, |x, kase2| {
         let mut w = MatMut::from_column_major_slice_mut(x, n, n);
         let uplow = sb03qx_uplo(w.as_ref());
         if kase2 {
@@ -138,7 +138,7 @@ pub(crate) fn sb03qx_estimate(
 /// full symmetric `R`.
 ///
 /// Purpose: forward error estimation for the Lyapunov condition estimator SB03TD.
-/// Rationale: The DLACON reverse-communication loop becomes a DLACN2
+/// Rationale: The DLACON reverse-communication loop becomes a DLACON
 /// callback; the operator steps (R scaling, U congruence, SB03MY solves)
 /// keep the Fortran order. MB01RU's in-place call is replaced by a
 /// separate copy of the operand, which gives the same triangle.
