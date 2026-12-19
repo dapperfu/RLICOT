@@ -14,6 +14,7 @@ pub const CASES: &[Case] = &[
     Case { name: "tb01nd", sizes: CUBIC_SIZES, illegal: &[tb01mn_bad_u], make: tb01nd_make, rust: tb01nd_rust, fortran: tb01nd_fortran, tol_k: 16.0, ..Case::DEFAULT },
     Case { name: "tb01yd", illegal: &[tb01yd_bad_b], make: tb01yd_make, rust: tb01yd_rust, fortran: tb01yd_fortran, bitwise: true, ..Case::DEFAULT },
     Case { name: "tb01xd", illegal: &[tb01xd_bad_kl], make: tb01xd_make, rust: tb01xd_rust, fortran: tb01xd_fortran, clean: tb01xd_clean, bitwise: true, ..Case::DEFAULT },
+    Case { name: "tb01ty", make: tb01ty_make, rust: tb01ty_rust, fortran: tb01ty_fortran, bitwise: true, ..Case::DEFAULT },
 ];
 
 /// Random sizes 0..=3 for the input/output counts.
@@ -213,4 +214,42 @@ fn tb01xd_clean(p: &mut Problem) {
 /// KL = N: Rust "KL", Fortran INFO = -5.
 fn tb01xd_bad_kl() -> Problem {
     Problem { mats: vec![ones(BAD_N, BAD_N), ones(BAD_N, 2), ones(2, BAD_N), ones(2, 2)], ints: vec![0, 2, 2, BAD_N as i32, 0], ..Default::default() }
+}
+
+// ---- TB01TY: power-of-2 balancing of a block. mats = [X, bvect]; scalars = [size]; ints = [mode, ioff, joff, nrow, ncol] ----
+
+const TY_MODE: [(tb01::BalanceMode, i32); 2] = [(tb01::BalanceMode::Columns, 1), (tb01::BalanceMode::Rows, 0)];
+
+fn tb01ty_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let (rows, cols) = (n + 3, n + 2);
+    let mut x = Mat::from_fn(rows, cols, |_, _| rng.random_range(-1.0..1.0) * 10f64.powi(rng.random_range(-8..=8)));
+    // A zero row and column, so the "negligible" branch (scale 1) is taken.
+    let (zr, zc) = (rng.random_range(0..rows), rng.random_range(0..cols));
+    x.row_mut(zr).fill(0.0);
+    x.col_mut(zc).fill(0.0);
+    let (ioff, joff) = (rng.random_range(0..=3), rng.random_range(0..=2));
+    let (nrow, ncol) = (rng.random_range(0..=rows - ioff), rng.random_range(0..=cols - joff));
+    let ints = vec![rng.random_range(0..2), ioff as i32, joff as i32, nrow as i32, ncol as i32];
+    let size = rng.random_range(-3.0..3.0f64) + 3.5;
+    Problem { mats: vec![x, Mat::zeros(rows.max(cols), 1)], scalars: vec![size], ints }
+}
+
+fn tb01ty_rust(p: &mut Problem) -> Status {
+    let mode = pick(&TY_MODE, p.ints[0]).0;
+    let [ioff, joff, nrow, ncol] = [1, 2, 3, 4].map(|k| p.ints[k] as usize);
+    let [x, bv] = &mut p.mats[..] else { unreachable!() };
+    tb01::tb01ty(mode, ioff, joff, nrow, ncol, p.scalars[0], x.as_mut(), bv.col_as_slice_mut(0));
+    Status::Ok
+}
+
+fn tb01ty_fortran(p: &mut Problem) -> Status {
+    let mut mode = pick(&TY_MODE, p.ints[0]).1;
+    let [mut ioff, mut joff, mut nrow, mut ncol] = [1, 2, 3, 4].map(|k| p.ints[k]);
+    let mut size = p.scalars[0];
+    let [x, bv] = &mut p.mats[..] else { unreachable!() };
+    let mut ldx = ld(x);
+    unsafe {
+        ffi::tb01ty_(&mut mode, &mut ioff, &mut joff, &mut nrow, &mut ncol, &mut size, x.as_ptr_mut(), &mut ldx, bv.as_ptr_mut());
+    }
+    Status::Ok
 }
