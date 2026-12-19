@@ -98,9 +98,9 @@ wave per dependency level, merged into `main` between waves; each agent ports
 its routines, writes the TP test when an example exists, and adds comparison
 cases to its own `rlicot-ref/src/cases/pNN.rs`.
 
-- [ ] TP tests for MB04OD and MD03BD
+- [x] TP tests for MB04OD and MD03BD
 - [x] Wave 0 (40 routines, no unported callees): merged; unit, TP, coverage and 20-seed comparison pass on main
-- [ ] Wave 1 (22)
+- [x] Wave 1 (22): merged; unit, TP, coverage and 20-seed comparison pass on main
 - [ ] Wave 2 (17)
 - [ ] Wave 3 (20)
 - [ ] Wave 4 (13)
