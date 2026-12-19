@@ -18,6 +18,7 @@ pub const CASES: &[Case] = &[
     Case { name: "tb01td", sizes: &[8, 64, 256], illegal: &[tb01td_bad_d], make: tb01td_make, rust: tb01td_rust, fortran: tb01td_fortran, ..Case::DEFAULT },
     Case { name: "tb01vy", sizes: CUBIC_SIZES, illegal: &[tb01vy_bad_theta], make: tb01vy_make, rust: tb01vy_rust, fortran: tb01vy_fortran, ..Case::DEFAULT },
     Case { name: "tb01wd", sizes: CUBIC_SIZES, illegal: &[tb01wd_bad_u], make: tb01wd_make, rust: tb01wd_rust, fortran: tb01wd_fortran, tol_k: 64.0, ..Case::DEFAULT },
+    Case { name: "tb01ud", sizes: CUBIC_SIZES, illegal: &[tb01ud_bad_b], make: tb01ud_make, rust: tb01ud_rust, fortran: tb01ud_fortran, clean: controllable_clean, tol_k: 64.0, ..Case::DEFAULT },
 ];
 
 /// Random sizes 0..=3 for the input/output counts.
@@ -396,4 +397,105 @@ fn tb01wd_bad_u() -> Problem {
         mats: vec![ones(BAD_N, BAD_N), ones(BAD_N, 2), ones(2, BAD_N), ones(SHORT, SHORT), Mat::zeros(BAD_N, 1), Mat::zeros(BAD_N, 1)],
         ..Default::default()
     }
+}
+
+// ---- TB01UD / TB01ZD: controllable realization. mats = [A, B, C, Z, tau]; scalars = [tol]; ints = [jobz, ncont, (UD: indcon, nblk...)] ----
+
+const JOBZ: [(tb01::JobZ, u8); 3] = [(tb01::JobZ::None, b'N'), (tb01::JobZ::Factored, b'F'), (tb01::JobZ::Identity, b'I')];
+
+/// A system whose controllable part has order `nc` (random, sometimes n): A = [A11 A12; 0 A22], B = [B1; 0].
+/// The structural zeros make the rank decisions exact, so both sides find the same order.
+fn uncontrollable(n: usize, m: usize, p: usize, rng: &mut SmallRng) -> [Mat<f64>; 3] {
+    let nc = if rng.random_bool(0.5) { n } else { rng.random_range(0..=n) };
+    let mut a = random_mat(rng, n, n);
+    let mut b = random_mat(rng, n, m);
+    for j in 0..nc {
+        for i in nc..n {
+            a[(i, j)] = 0.0;
+        }
+    }
+    for j in 0..m {
+        for i in nc..n {
+            b[(i, j)] = 0.0;
+        }
+    }
+    [a, b, random_mat(rng, p, n)]
+}
+
+fn controllable_make(n: usize, m: usize, rng: &mut SmallRng) -> Problem {
+    let p = small(rng);
+    let [a, b, c] = uncontrollable(n, m, p, rng);
+    let jobz = rng.random_range(0..3);
+    let zd = if jobz == 0 { 0 } else { n };
+    let tol = if rng.random_bool(0.5) { 0.0 } else { 1e-10 };
+    let mut ints = vec![jobz, 0, 0];
+    ints.extend(std::iter::repeat_n(0, n));
+    Problem { mats: vec![a, b, c, Mat::zeros(zd, zd), Mat::zeros(n, 1)], scalars: vec![tol], ints }
+}
+
+fn tb01ud_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let m = if rng.random_bool(0.2) { n + 1 } else { rng.random_range(1..=3) };
+    controllable_make(n, m, rng)
+}
+
+fn tb01ud_rust(p: &mut Problem) -> Status {
+    let jobz = pick(&JOBZ, p.ints[0]).0;
+    let [a, b, c, z, tau] = &mut p.mats[..] else { unreachable!() };
+    let r = tb01::tb01ud(jobz, a.as_mut(), b.as_mut(), c.as_mut(), p.scalars[0]);
+    if let Ok(o) = &r {
+        *z = o.z.clone();
+        tau.col_as_slice_mut(0).copy_from_slice(&o.tau);
+        p.ints[1] = o.ncont as i32;
+        p.ints[2] = o.indcon as i32;
+        for (k, &b) in o.nblk.iter().enumerate() {
+            p.ints[3 + k] = b as i32;
+        }
+    }
+    Status::from_result(&r)
+}
+
+fn tb01ud_fortran(p: &mut Problem) -> Status {
+    let jobz = pick(&JOBZ, p.ints[0]).1;
+    let mut tol = p.scalars[0];
+    let [a, b, c, z, tau] = &mut p.mats[..] else { unreachable!() };
+    let (n, m, pp) = (a.nrows(), b.ncols(), c.nrows());
+    let (mut nn, mut mm, mut ppp, mut info) = (dim(n), dim(m), dim(pp), 0);
+    let (mut lda, mut ldb, mut ldc) = (ld(a), ld(b), ld(c));
+    let mut zdummy = [0.0];
+    let (zptr, mut ldz) = if z.nrows() == 0 { (zdummy.as_mut_ptr(), 1) } else { (z.as_ptr_mut(), ld(z)) };
+    let (mut ncont, mut indcon) = (0, 0);
+    let mut nblk = vec![0i32; n.max(1)];
+    let mut iwork = vec![0i32; m.max(1)];
+    let mut ldwork = dim((n + m + pp) * 64 + 3 * m + 1);
+    let mut dwork = vec![0.0; ldwork as usize];
+    unsafe {
+        ffi::tb01ud_(&jobz, &mut nn, &mut mm, &mut ppp, a.as_ptr_mut(), &mut lda, b.as_ptr_mut(), &mut ldb, c.as_ptr_mut(), &mut ldc,
+            &mut ncont, &mut indcon, nblk.as_mut_ptr(), zptr, &mut ldz, tau.as_ptr_mut(), &mut tol, iwork.as_mut_ptr(),
+            dwork.as_mut_ptr(), &mut ldwork, &mut info, 1);
+    }
+    p.ints[1] = ncont;
+    p.ints[2] = indcon;
+    for k in 0..indcon as usize {
+        p.ints[3 + k] = nblk[k];
+    }
+    Status::from_info(info)
+}
+
+/// JOBZ = 'F' defines Z only strictly below the diagonal.
+fn controllable_clean(p: &mut Problem) {
+    if p.ints[0] == 1 {
+        let z = &mut p.mats[3];
+        for j in 0..z.ncols() {
+            for i in 0..=j.min(z.nrows().saturating_sub(1)) {
+                z[(i, j)] = 0.0;
+            }
+        }
+    }
+}
+
+/// B must have 9 rows but has 8: Rust "B", Fortran LDB < N (INFO = -8).
+fn tb01ud_bad_b() -> Problem {
+    let mut ints = vec![0, 0, 0];
+    ints.extend([0; BAD_N]);
+    Problem { mats: vec![ones(BAD_N, BAD_N), ones(SHORT, 2), ones(2, BAD_N), Mat::zeros(0, 0), Mat::zeros(BAD_N, 1)], scalars: vec![0.0], ints }
 }
