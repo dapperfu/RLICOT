@@ -128,10 +128,10 @@ pub fn sb10kd(a: MatRef<'_, f64>, b: MatRef<'_, f64>, c: MatRef<'_, f64>, factor
         rx[(j, j)] = ipcqc[(j, j)] - gamma * gamma;
     }
     let mut bx = Mat::<f64>::zeros(n, k);
-    dgemm(no, no, -1.0, h.as_ref(), z2.as_ref(), 0.0, bx.as_mut().submatrix_mut(0, 0, n, np));
+    dgemm(no, no, -1.0, h.as_ref(), z2inv.as_ref(), 0.0, bx.as_mut().submatrix_mut(0, 0, n, np));
     bx.as_mut().submatrix_mut(0, np, n, m).copy_from(b);
     let mut sx = Mat::<f64>::zeros(n, k);
-    dgemm(ye, no, 1.0, c, z2.as_ref(), 0.0, sx.as_mut().submatrix_mut(0, 0, n, np));
+    dgemm(ye, no, 1.0, c, z2inv.as_ref(), 0.0, sx.as_mut().submatrix_mut(0, 0, n, np));
     let rx_ = sb02od(
         Dico::Discrete,
         Jobb::B,
