@@ -3,6 +3,7 @@
 mod sb04mr;
 mod sb04mu;
 mod sb04mw;
+mod sb04my;
 mod sb04nv;
 mod sb04nw;
 mod sb04nx;
@@ -16,6 +17,7 @@ mod sb04ry;
 pub use sb04mr::*;
 pub use sb04mu::*;
 pub use sb04mw::*;
+pub use sb04my::*;
 pub use sb04nv::*;
 pub use sb04nw::*;
 pub use sb04nx::*;
