@@ -3,6 +3,12 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
+/// Purpose: Public helpers that only compute array sizes for a routine and have no Fortran
+/// subroutine of their own to compare against.
+/// Rationale: Their result is exercised by the Case of the routine they size.
+/// Reference: plans/20261218_173616_complete-slicot-port.md
+const SIZE_HELPERS: &[&str] = &["nf01bd_size", "nf01br_nranks"];
+
 /// Purpose: Keep "every routine is compared and benchmarked" true as routines are ported.
 /// Rationale: compare.rs and the benchmarks both iterate cases::all(), so one registry check covers both.
 /// Assumptions: A public routine is a `pub fn` whose name, up to the first `_`, is a file stem in slicot/src
@@ -25,7 +31,10 @@ fn every_routine_has_a_case() {
     let names: Vec<&str> = rlicot_ref::cases::all().map(|c| c.name).collect();
     let covered: BTreeSet<&str> = names.iter().copied().collect();
     assert_eq!(covered.len(), names.len(), "a routine has more than one Case");
-    let missing: Vec<_> = public.iter().filter(|n| !covered.contains(n.as_str())).collect();
+    let missing: Vec<_> = public
+        .iter()
+        .filter(|n| !covered.contains(n.as_str()) && !SIZE_HELPERS.contains(&n.as_str()))
+        .collect();
     assert!(
         missing.is_empty(),
         "{} of {} public routines have no Case in rlicot-ref/src/cases.rs or cases/gNN.rs: {missing:?}",
