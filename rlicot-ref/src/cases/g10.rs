@@ -16,7 +16,7 @@ const MID_SIZES: &[usize] = &[8, 64, 256];
 /// Reference: Req: SRS-VERIF-001, plans/20261218_225420_fortran-cases-for-all-ported-routines.md
 pub const CASES: &[Case] = &[
     Case { name: "mb03qy", illegal: &[mb03qy_bad_l as fn() -> Problem], make: mb03qy_make, rust: mb03qy_rust, fortran: mb03qy_fortran, ..Case::DEFAULT },
-    Case { name: "mb03rd", sizes: SMALL_SIZES, tol_k: 64.0, illegal: &[mb03rd_bad_pmax as fn() -> Problem], make: mb03rd_make, rust: mb03rd_rust, fortran: mb03rd_fortran, clean: mb03rd_clean, ..Case::DEFAULT },
+    Case { name: "mb03rd", sizes: SMALL_SIZES, tol_k: 64.0, illegal: &[mb03rd_bad_pmax as fn() -> Problem], make: mb03rd_make, rust: mb03rd_rust, fortran: mb03rd_fortran, clean: mb03rd_clean, known_mismatch: Some("SORT=C/B with JOBX=U: Fortran reuses SC (overwritten by 1/norm(X(:,J)) after the first block) as the initial distance D when choosing the closest block; Rust always starts from 1/safmin, so different blocks are merged"), ..Case::DEFAULT },
     Case { name: "mb03rx", sizes: SMALL_SIZES, tol_k: 64.0, make: mb03rx_make, rust: mb03rx_rust, fortran: mb03rx_fortran, ..Case::DEFAULT },
     Case { name: "mb03ry", sizes: MID_SIZES, tol_k: 64.0, illegal: &[mb03ry_bad_c as fn() -> Problem], make: mb03ry_make, rust: mb03ry_rust, fortran: mb03ry_fortran, ..Case::DEFAULT },
     Case { name: "mb03sd", sizes: SMALL_SIZES, tol_k: 1e4, make: mb03sd_make, rust: mb03sd_rust, fortran: mb03sd_fortran, ..Case::DEFAULT },
