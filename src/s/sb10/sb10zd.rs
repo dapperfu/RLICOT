@@ -12,7 +12,7 @@ use crate::la::dlansy::dlansy;
 use crate::la::dlapy2::dlapy2;
 use crate::la::dpotrf::dpotrf;
 use crate::la::dpotrs::dpotrs;
-use crate::la::dsycon::dsycon;
+use crate::la::dsycon_est::dsycon_est;
 use crate::la::dsyev::dsyev;
 use crate::la::dsytrf::dsytrf;
 use crate::la::dsytrs::dsytrs;
@@ -203,7 +203,7 @@ pub fn sb10zd(
     if info.is_some() {
         return Err(sing5());
     }
-    out.rcond[3] = dsycon(Uplo::Upper, rbx.as_ref(), &ipiv, anorm);
+    out.rcond[3] = dsycon_est(Uplo::Upper, rbx.as_ref(), &ipiv, anorm);
     if out.rcond[3] < toll {
         return Err(sing5());
     }
