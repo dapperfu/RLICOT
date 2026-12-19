@@ -132,4 +132,33 @@ mod tests {
         let z = mat![[1.0, 0.0], [0.0, 1.0]];
         assert!(dlaln2(false, 1e-3, 1.0, z.as_ref(), 1.0, 1.0, &[1.0, 1.0], 1.0).perturbed);
     }
+
+    #[test]
+    fn one_by_one() {
+        let a = mat![[3.0]];
+        let r = dlaln2(false, 0.0, 2.0, a.as_ref(), 1.0, 1.0, &[10.0], 1.0);
+        assert!((r.x[0] - 2.0).abs() < 1e-15 && r.scale == 1.0 && !r.perturbed);
+    }
+
+    #[test]
+    fn two_by_two_both_orientations() {
+        let a = mat![[1.0, 2.0], [3.0, 4.0]];
+        for lt in [false, true] {
+            let b = [5.0, 6.0];
+            let r = dlaln2(lt, 0.0, 1.0, a.as_ref(), 1.0, 1.0, &b, -1.0);
+            // (op(A) + I) x = b
+            let m = |i: usize, j: usize| if lt { a[(j, i)] } else { a[(i, j)] } + if i == j { 1.0 } else { 0.0 };
+            for i in 0..2 {
+                let lhs = m(i, 0) * r.x[0] + m(i, 1) * r.x[1];
+                assert!((lhs - b[i]).abs() < 1e-13);
+            }
+        }
+    }
+
+    #[test]
+    fn singular_is_perturbed() {
+        let a = mat![[1.0, 1.0], [1.0, 1.0]];
+        let r = dlaln2(false, 1e-3, 1.0, a.as_ref(), 1.0, 1.0, &[1.0, 1.0], 0.0);
+        assert!(r.perturbed);
+    }
 }
