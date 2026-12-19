@@ -16,9 +16,9 @@ pub const CASES: &[Case] = &[
     Case { name: "tb01yd", illegal: &[tb01yd_bad_b], make: tb01yd_make, rust: tb01yd_rust, fortran: tb01yd_fortran, bitwise: true, ..Case::DEFAULT },
     Case { name: "tb01xd", illegal: &[tb01xd_bad_kl], make: tb01xd_make, rust: tb01xd_rust, fortran: tb01xd_fortran, clean: tb01xd_clean, bitwise: true, ..Case::DEFAULT },
     Case { name: "tb01ty", make: tb01ty_make, rust: tb01ty_rust, fortran: tb01ty_fortran, bitwise: true, ..Case::DEFAULT },
-    Case { name: "tb01td", sizes: &[8, 64, 256], illegal: &[tb01td_bad_d], make: tb01td_make, rust: tb01td_rust, fortran: tb01td_fortran, ..Case::DEFAULT },
+    Case { name: "tb01td", sizes: &[8, 64, 256], illegal: &[tb01td_bad_d], make: tb01td_make, rust: tb01td_rust, fortran: tb01td_fortran,
     Case { name: "tb01vy", sizes: CUBIC_SIZES, illegal: &[tb01vy_bad_theta], make: tb01vy_make, rust: tb01vy_rust, fortran: tb01vy_fortran, ..Case::DEFAULT },
-    Case { name: "tb01wd", sizes: CUBIC_SIZES, illegal: &[tb01wd_bad_u], make: tb01wd_make, rust: tb01wd_rust, fortran: tb01wd_fortran, tol_k: 64.0, ..Case::DEFAULT },
+    Case { name: "tb01wd", sizes: CUBIC_SIZES, illegal: &[tb01wd_bad_u], make: tb01wd_make, rust: tb01wd_rust, fortran: tb01wd_fortran, clean: tb01wd_clean, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "tb01ud", sizes: CUBIC_SIZES, illegal: &[tb01ud_bad_b], make: tb01ud_make, rust: tb01ud_rust, fortran: tb01ud_fortran, clean: controllable_clean, tol_k: 64.0, ..Case::DEFAULT },
     // No illegal input: every Rust shape error is invisible to Fortran (B has no leading dimension; C is checked only by LDC >= P).
     Case { name: "tb01zd", sizes: CUBIC_SIZES, make: tb01zd_make, rust: tb01zd_rust, fortran: tb01zd_fortran, clean: controllable_clean, tol_k: 64.0, ..Case::DEFAULT },
@@ -387,6 +387,30 @@ fn tb01wd_fortran(p: &mut Problem) -> Status {
             u.as_ptr_mut(), &mut ldu, wr.as_ptr_mut(), wi.as_ptr_mut(), dwork.as_mut_ptr(), &mut ldwork, &mut info);
     }
     Status::from_info(info)
+}
+
+/// Purpose: Compare TB01WD by quantities that do not depend on which real Schur form was found.
+/// Rationale: The Rust DGEES and the reference LAPACK DGEES may choose different shift sequences,
+/// so the eigenvalue order on the diagonal of T, and with it T and U, legitimately differ. U T U',
+/// U (U'B) and (CU) U' reproduce the input A, B, C; the eigenvalues are compared sorted; the part of T
+/// below its subdiagonal must be zero in both.
+/// Assumptions: Conjugate pairs share the same real part on each side, so sorting keeps pairs together.
+fn tb01wd_clean(p: &mut Problem) {
+    let [a, b, c, u, wr, wi] = &mut p.mats[..] else { unreachable!() };
+    let n = a.nrows();
+    let mut low = a.clone();
+    for j in 0..n {
+        for i in 0..(j + 2).min(n) {
+            low[(i, j)] = 0.0;
+        }
+    }
+    let mut ev: Vec<(f64, f64)> = (0..n).map(|i| (wr[(i, 0)], wi[(i, 0)])).collect();
+    ev.sort_by(|x, y| x.partial_cmp(y).unwrap_or(std::cmp::Ordering::Equal));
+    let evs = Mat::from_fn(n, 2, |i, k| if k == 0 { ev[i].0 } else { ev[i].1 });
+    let a0 = &*u * &*a * u.transpose();
+    let b0 = &*u * &*b;
+    let c0 = &*c * u.transpose();
+    p.mats = vec![a0, b0, c0, low, evs];
 }
 
 /// U must be 9 x 9 but is 8 x 8: Rust "U", Fortran LDU < N (INFO = -11).
