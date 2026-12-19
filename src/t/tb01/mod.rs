@@ -1,6 +1,7 @@
 //! TB01 routines.
 
 mod tb01id;
+mod tb01kd;
 mod tb01ld;
 mod tb01md;
 mod tb01nd;
@@ -14,6 +15,7 @@ mod tb01xd;
 mod tb01yd;
 mod tb01zd;
 pub use tb01id::*;
+pub use tb01kd::*;
 pub use tb01ld::*;
 pub use tb01md::*;
 pub use tb01nd::*;
