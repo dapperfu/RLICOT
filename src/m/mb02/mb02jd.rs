@@ -26,7 +26,8 @@ pub enum JdJob {
 ///
 /// Purpose: QR factorization of a block Toeplitz matrix.
 /// Rationale: Householder QR of the explicit T gives the same factors as
-/// the Schur algorithm for full rank T (signs checked against MB02JD.res).
+/// the Schur algorithm for full rank T, up to a sign per column of Q and R
+/// (the MB02JD.res example differs only in the sign of its last column).
 /// Constraints: All block columns are computed in one call (P = 0, S
 /// maximal in the Fortran), so TC and TR are always required.
 /// Reference: Req: SSS-MB02JD, plans/20261218_173616_complete-slicot-port.md
