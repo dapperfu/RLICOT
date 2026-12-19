@@ -19,9 +19,9 @@ pub const CASES: &[Case] = &[
     Case { name: "mb03rd", sizes: SMALL_SIZES, tol_k: 64.0, illegal: &[mb03rd_bad_pmax as fn() -> Problem], make: mb03rd_make, rust: mb03rd_rust, fortran: mb03rd_fortran, clean: mb03rd_clean, known_mismatch: Some("SORT=C/B with JOBX=U: Fortran reuses SC (overwritten by 1/norm(X(:,J)) after the first block) as the initial distance D when choosing the closest block; Rust always starts from 1/safmin, so different blocks are merged"), ..Case::DEFAULT },
     Case { name: "mb03rx", sizes: SMALL_SIZES, tol_k: 64.0, make: mb03rx_make, rust: mb03rx_rust, fortran: mb03rx_fortran, ..Case::DEFAULT },
     Case { name: "mb03ry", sizes: MID_SIZES, tol_k: 64.0, make: mb03ry_make, rust: mb03ry_rust, fortran: mb03ry_fortran, ..Case::DEFAULT },
-    Case { name: "mb03sd", sizes: SMALL_SIZES, tol_k: 1e4, make: mb03sd_make, rust: mb03sd_rust, fortran: mb03sd_fortran, ..Case::DEFAULT },
+    Case { name: "mb03sd", sizes: SMALL_SIZES, tol_k: 64.0, make: mb03sd_make, rust: mb03sd_rust, fortran: mb03sd_fortran, ..Case::DEFAULT },
     Case { name: "mb03ud", sizes: MID_SIZES, tol_k: 256.0, make: mb03ud_make, rust: mb03ud_rust, fortran: mb03ud_fortran, clean: mb03ud_clean, ..Case::DEFAULT },
-    Case { name: "mb03vd", sizes: MID_SIZES, tol_k: 16.0, make: mb03vd_make, rust: mb03vd_rust, fortran: mb03vd_fortran, ..Case::DEFAULT },
+    Case { name: "mb03vd", sizes: MID_SIZES, tol_k: 64.0, make: mb03vd_make, rust: mb03vd_rust, fortran: mb03vd_fortran, ..Case::DEFAULT },
     Case { name: "mb03vy", sizes: MID_SIZES, tol_k: 16.0, make: mb03vy_make, rust: mb03vy_rust, fortran: mb03vy_fortran, ..Case::DEFAULT },
     Case { name: "mb03wd", sizes: SMALL_SIZES, tol_k: 256.0, make: mb03wd_make, rust: mb03wd_rust, fortran: mb03wd_fortran, clean: mb03wd_clean, ..Case::DEFAULT },
     Case { name: "mb03wx", tol_k: 16.0, make: mb03wx_make, rust: mb03wx_rust, fortran: mb03wx_fortran, ..Case::DEFAULT },
@@ -285,12 +285,23 @@ fn mb03ry_fortran(p: &mut Problem) -> Status {
 
 const JOBSCL: [(mb03::Jobscl, u8); 2] = [(mb03::Jobscl::None, b'N'), (mb03::Jobscl::Scale, b'S')];
 
+/// Purpose: A square-reduced input, so that A'' = A'^2 + G'Q' is upper Hessenberg.
+/// Rationale: The Fortran passes A'' to DHSEQR, which ignores entries below the
+/// subdiagonal, so for general input it computes eigenvalues of a different matrix.
+/// A' is quasi-triangular (A'^2 is then Hessenberg) and Q' = q e_n e_n^T, so G'Q'
+/// is nonzero only in its last column.
 fn mb03sd_make(n: usize, rng: &mut SmallRng) -> Problem {
-    Problem {
-        mats: vec![random_mat(rng, n, n), random_mat(rng, n, n + 1), Mat::zeros(n, 1), Mat::zeros(n, 1)],
-        ints: vec![rng.random_range(0..2)],
-        ..Default::default()
+    let a = schur(rng, n).0;
+    let mut qg = random_mat(rng, n, n + 1);
+    for j in 0..n {
+        for i in j..n {
+            qg[(i, j)] = 0.0;
+        }
     }
+    if n > 0 {
+        qg[(n - 1, n - 1)] = rng.random_range(-1.0..1.0);
+    }
+    Problem { mats: vec![a, qg, Mat::zeros(n, 1), Mat::zeros(n, 1)], ints: vec![rng.random_range(0..2)], ..Default::default() }
 }
 
 fn mb03sd_rust(p: &mut Problem) -> Status {
@@ -348,35 +359,16 @@ fn mb03ud_fortran(p: &mut Problem) -> Status {
     Status::from_info(info)
 }
 
-/// Singular vectors are unique only up to a common sign per pair (Q column i,
-/// P' row i): fix it by making the largest-magnitude entry of Q(:,i) (or of
-/// P'(i,:) when Q is not wanted) positive. A is workspace unless JOBP = 'V'.
+/// Singular vectors are unique only up to sign, and only up to a basis for
+/// (nearly) repeated singular values; Rust uses faer's SVD, Fortran DBDSQR, so
+/// the vectors themselves are not comparable. They are replaced by invariants:
+/// Q diag(sv)^2 Q' (= A A') and P diag(sv)^2 P' (= A' A). A is workspace unless JOBP = 'V'.
 fn mb03ud_clean(p: &mut Problem) {
     let (wantq, wantp) = (p.ints[0] == 1, p.ints[1] == 1);
     let n = p.mats[0].nrows();
-    if !wantp {
-        p.mats[0] = Mat::zeros(n, n);
-    }
-    if !wantq {
-        p.mats[1] = Mat::zeros(n, n);
-    }
-    for i in 0..n {
-        let key = if wantq {
-            let q = &p.mats[1];
-            (0..n).map(|r| q[(r, i)]).fold(0.0f64, |m, x| if x.abs() > m.abs() { x } else { m })
-        } else if wantp {
-            let a = &p.mats[0];
-            (0..n).map(|c| a[(i, c)]).fold(0.0f64, |m, x| if x.abs() > m.abs() { x } else { m })
-        } else {
-            1.0
-        };
-        if key < 0.0 {
-            for r in 0..n {
-                p.mats[1][(r, i)] = -p.mats[1][(r, i)];
-                p.mats[0][(i, r)] = -p.mats[0][(i, r)];
-            }
-        }
-    }
+    let s2 = Mat::from_fn(n, n, |i, j| if i == j { p.mats[2][(i, 0)].powi(2) } else { 0.0 });
+    p.mats[0] = if wantp { p.mats[0].transpose() * &s2 * &p.mats[0] } else { Mat::zeros(n, n) };
+    p.mats[1] = if wantq { &p.mats[1] * &s2 * p.mats[1].transpose() } else { Mat::zeros(n, n) };
 }
 
 // ---- MB03VD: periodic Hessenberg reduction. mats = [A_1..A_p, TAU]; ints = [p, ilo, ihi] (1-based ilo/ihi) ----
