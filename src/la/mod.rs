@@ -12,6 +12,7 @@ pub mod dgeev;
 pub mod dgehrd;
 pub mod dgelq2;
 pub mod dgelss;
+pub mod dgelsx;
 pub mod dgelsy;
 pub mod dgeqlf;
 pub mod dgeqp3;
