@@ -20,7 +20,7 @@ Source: docs/simd-evaluation.md (58 own-loop rows, 128 kernel-bound rows).
 ## TODO
 
 - [x] Save this plan to plans/
-- [ ] Level 1: ddot (4-way accumulators), daxpy, dscal, dswap over slices
+- [x] Level 1: ddot (4-way accumulators), daxpy, dscal, dswap over slices
 - [ ] Level 2: dgemv transpose dot and dtrmv via shared dot kernel; dger, dsyr2, dsymv inner loops
 - [ ] dlarf/dlarfx/dlarz/dlatzm: slice dot plus axpy; Right case as column axpys
 - [ ] dtrsm/dtrsv/dtrtrs/dpotrs: column-oriented solves
