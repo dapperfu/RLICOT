@@ -18,7 +18,7 @@ use faer::{Mat, MatMut, MatRef, Side};
 
 /// How R is given (Fortran FACT).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Fact {
+pub enum RFact {
     /// 'N': R itself (its `uplo` triangle).
     NotFactored,
     /// 'D': a P-by-M matrix D with R = D'D.
@@ -58,7 +58,7 @@ pub struct Sb02nd {
     pub ipiv: Vec<isize>,
     /// OUFACT(1).
     pub rfactor: RFactor,
-    /// OUFACT(2); `None` for `Dico::Continuous` or `Fact::NotFactored`.
+    /// OUFACT(2); `None` for `Dico::Continuous` or `RFact::NotFactored`.
     pub xfactor: Option<XFactor>,
     /// Reciprocal condition number of R (continuous) or R + B'XB (discrete).
     pub rcond: f64,
@@ -69,9 +69,9 @@ pub struct Sb02nd {
 /// SB02ND: `F = (R + B'XB)^-1 (B'XA + L')` (`Dico::Discrete`) or
 /// `F = R^-1 (B'X + L')` (`Dico::Continuous`). `a` is not referenced for
 /// `Dico::Continuous`; `l = None` means L = 0. `r` is M-by-M (P-by-M D for
-/// `Fact::D`); `ipiv` and `rnorm` (the 1-norm of the original R) are used
-/// only for `Fact::Indefinite`. For `Dico::Discrete` with `Fact::D` or
-/// `Fact::Cholesky`, `x` is overwritten by its Cholesky factor or eigenvectors.
+/// `RFact::D`); `ipiv` and `rnorm` (the 1-norm of the original R) are used
+/// only for `RFact::Indefinite`. For `Dico::Discrete` with `RFact::D` or
+/// `RFact::Cholesky`, `x` is overwritten by its Cholesky factor or eigenvectors.
 ///
 /// Errors (`Computation { info }`): i in 1..=M, D(i,i) of the UdU'/LdL'
 /// factor is zero; M+1, the coefficient matrix is numerically singular;
@@ -82,7 +82,7 @@ pub struct Sb02nd {
 #[allow(clippy::too_many_arguments)]
 pub fn sb02nd(
     dico: Dico,
-    fact: Fact,
+    fact: RFact,
     uplo: Uplo,
     a: MatRef<'_, f64>,
     b: MatRef<'_, f64>,
@@ -96,13 +96,13 @@ pub fn sb02nd(
     let n = b.nrows();
     let m = b.ncols();
     let p = r.nrows();
-    if discr && fact == Fact::Indefinite {
+    if discr && fact == RFact::Indefinite {
         return Err(Error::IllegalArgument("FACT"));
     }
     if discr && (a.nrows() != n || a.ncols() != n) {
         return Err(Error::IllegalArgument("A"));
     }
-    if r.ncols() != m || (fact != Fact::D && p != m) {
+    if r.ncols() != m || (fact != RFact::D && p != m) {
         return Err(Error::IllegalArgument("R"));
     }
     if let Some(l) = l {
@@ -113,7 +113,7 @@ pub fn sb02nd(
     if x.nrows() != n || x.ncols() != n {
         return Err(Error::IllegalArgument("X"));
     }
-    if fact == Fact::Indefinite && (rnorm < 0.0 || ipiv.len() < m) {
+    if fact == RFact::Indefinite && (rnorm < 0.0 || ipiv.len() < m) {
         return Err(Error::IllegalArgument("RNORM"));
     }
     let lower = uplo == Uplo::Lower;
@@ -126,7 +126,7 @@ pub fn sb02nd(
         rcond: 1.0,
         xeig: None,
     };
-    if n == 0 || m == 0 || (fact == Fact::D && p == 0) {
+    if n == 0 || m == 0 || (fact == RFact::D && p == 0) {
         return Ok(out);
     }
     let singular = |m: usize| Error::Computation { info: m as i32 + 1, reason: "coefficient matrix is numerically singular" };
@@ -135,7 +135,7 @@ pub fn sb02nd(
     let mut f = b.transpose() * x.as_ref();
     let mut rr = Mat::<f64>::zeros(m, m);
     let mut rnormp = 0.0;
-    if fact == Fact::NotFactored {
+    if fact == RFact::NotFactored {
         rr.copy_from(r);
         if discr {
             let fb = &f * b;
@@ -159,8 +159,8 @@ pub fn sb02nd(
     }
 
     let mut ipv = vec![];
-    if fact != Fact::NotFactored {
-        if fact == Fact::D {
+    if fact != RFact::NotFactored {
+        if fact == RFact::D {
             let mut d = r.to_owned();
             dgeqrf(d.as_mut());
             for i in 0..m.min(p) {
@@ -183,7 +183,7 @@ pub fn sb02nd(
             }
         } else {
             rr.copy_from(r);
-            if fact == Fact::Indefinite {
+            if fact == RFact::Indefinite {
                 ipv = ipiv[..m].to_vec();
             }
         }
@@ -247,7 +247,7 @@ pub fn sb02nd(
                 }
             }
         }
-        let rcond = if fact != Fact::Indefinite {
+        let rcond = if fact != RFact::Indefinite {
             out.rfactor = RFactor::Cholesky;
             dtrcon(Norm::One, uplo, Diag::NonUnit, rr.as_ref())
         } else {
@@ -309,7 +309,7 @@ mod tests {
     use super::*;
     use faer::mat;
 
-    fn check(dico: Dico, fact: Fact, uplo: Uplo, rin: &Mat<f64>, rfull: &Mat<f64>, x0: &Mat<f64>, with_l: bool) {
+    fn check(dico: Dico, fact: RFact, uplo: Uplo, rin: &Mat<f64>, rfull: &Mat<f64>, x0: &Mat<f64>, with_l: bool) {
         let a = mat![[0.5, 1.0, 0.0], [0.0, -0.3, 0.2], [0.1, 0.0, 0.7]];
         let b = mat![[1.0, 0.0], [0.5, 1.0], [0.0, 2.0]];
         let l = mat![[0.1, 0.0], [0.0, 0.2], [0.3, -0.1]];
@@ -336,11 +336,11 @@ mod tests {
         let xpsd = mat![[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, 2.0]];
         for uplo in [Uplo::Upper, Uplo::Lower] {
             for dico in [Dico::Continuous, Dico::Discrete] {
-                check(dico, Fact::NotFactored, uplo, &rpd, &rpd, &xpd, true);
+                check(dico, RFact::NotFactored, uplo, &rpd, &rpd, &xpd, true);
                 let d = mat![[1.0, 2.0], [0.0, 1.0], [3.0, -1.0]];
                 let dd = d.transpose() * &d;
-                check(dico, Fact::D, uplo, &d, &dd, &xpd, false);
-                check(dico, Fact::D, uplo, &d, &dd, &xpsd, true);
+                check(dico, RFact::D, uplo, &d, &dd, &xpd, false);
+                check(dico, RFact::D, uplo, &d, &dd, &xpsd, true);
                 let mut c = rpd.clone();
                 dpotrf(uplo, c.as_mut()).unwrap();
                 for i in 0..2 {
@@ -350,9 +350,9 @@ mod tests {
                         }
                     }
                 }
-                check(dico, Fact::Cholesky, uplo, &c, &rpd, &xpsd, false);
+                check(dico, RFact::Cholesky, uplo, &c, &rpd, &xpsd, false);
             }
-            check(Dico::Continuous, Fact::NotFactored, uplo, &rind, &rind, &xpd, true);
+            check(Dico::Continuous, RFact::NotFactored, uplo, &rind, &rind, &xpd, true);
         }
     }
 
@@ -364,7 +364,7 @@ mod tests {
         let b = mat![[1.0, 0.0], [0.0, 1.0]];
         let mut x = mat![[1.0, 0.0], [0.0, 2.0]];
         let a = Mat::<f64>::zeros(0, 0);
-        let r = sb02nd(Dico::Continuous, Fact::Indefinite, Uplo::Upper, a.as_ref(), b.as_ref(), fct.as_ref(), &pv, None, x.as_mut(), 5.0)
+        let r = sb02nd(Dico::Continuous, RFact::Indefinite, Uplo::Upper, a.as_ref(), b.as_ref(), fct.as_ref(), &pv, None, x.as_mut(), 5.0)
             .unwrap();
         assert_eq!(r.rfactor, RFactor::Indefinite);
         let e = &rind * &r.f - b.transpose() * mat![[1.0, 0.0], [0.0, 2.0]];
@@ -377,7 +377,7 @@ mod tests {
         let b = mat![[1.0, 0.0]];
         let mut x = mat![[1.0]];
         let a = Mat::<f64>::zeros(0, 0);
-        let e = sb02nd(Dico::Continuous, Fact::D, Uplo::Upper, a.as_ref(), b.as_ref(), d.as_ref(), &[], None, x.as_mut(), 0.0);
+        let e = sb02nd(Dico::Continuous, RFact::D, Uplo::Upper, a.as_ref(), b.as_ref(), d.as_ref(), &[], None, x.as_mut(), 0.0);
         assert!(matches!(e, Err(Error::Computation { info: 3, .. })));
     }
 }
