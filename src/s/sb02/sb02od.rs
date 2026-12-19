@@ -17,14 +17,8 @@ use crate::s::sb02::{sb02mr, sb02mv, sb02ou, sb02ov, sb02ow, sb02oy, Fact, Jobb,
 use crate::types::{Dico, Trans, Uplo};
 use faer::{Mat, MatRef};
 
-/// Which eigenvalues lead the ordered Schur form (Fortran SORT).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Sort {
-    /// 'S': stable eigenvalues first.
-    Stable,
-    /// 'U': unstable eigenvalues first.
-    Unstable,
-}
+/// Which eigenvalues lead the ordered Schur form (Fortran SORT); shared with SB02MD.
+pub use crate::s::sb02::sb02md::Sort;
 
 /// Result of SB02OD.
 #[derive(Debug, Clone)]
