@@ -30,6 +30,7 @@ pub fn dgemv(
             y[i] *= beta;
         }
     }
+    // Transpose dots use simd::dot (reordered sum). Reference: plans/20261219_184953_simd-vectorization.md
     if alpha == 0.0 {
         return;
     }
@@ -45,7 +46,7 @@ pub fn dgemv(
         });
     } else {
         for j in 0..a.ncols() {
-            let t: f64 = column(a, j).iter().zip(&x).map(|(ai, xi)| ai * xi).sum();
+            let t = super::simd::dot(&column(a, j), &x);
             y[j] += alpha * t;
         }
     }
@@ -121,9 +122,7 @@ pub fn dtrmv(uplo: Uplo, trans: Trans, diag: Diag, a: MatRef<'_, f64>, x: ColMut
                 if nounit {
                     t *= c[j];
                 }
-                for (xi, ai) in x[..j].iter().zip(&c[..j]).rev() {
-                    t += ai * xi;
-                }
+                t += super::simd::dot(&c[..j], &x[..j]);
                 x[j] = t;
             }
         }
@@ -134,9 +133,7 @@ pub fn dtrmv(uplo: Uplo, trans: Trans, diag: Diag, a: MatRef<'_, f64>, x: ColMut
                 if nounit {
                     t *= c[j];
                 }
-                for (xi, ai) in x[j + 1..].iter().zip(&c[j + 1..]) {
-                    t += ai * xi;
-                }
+                t += super::simd::dot(&c[j + 1..], &x[j + 1..]);
                 x[j] = t;
             }
         }
