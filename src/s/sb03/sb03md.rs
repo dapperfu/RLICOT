@@ -163,7 +163,7 @@ pub fn sb03md(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use faer::mat;
+    use faer::{mat, Mat};
 
     #[test]
     fn residual_both_dicos() {
