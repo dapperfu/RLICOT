@@ -86,4 +86,7 @@ pub mod idamax;
 pub mod level1;
 pub mod level2;
 pub mod level3;
+pub mod zgecon;
+pub mod zgetrf;
+pub mod zgetrs;
 pub mod zlacn2;
