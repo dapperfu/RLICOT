@@ -37,6 +37,7 @@ pub mod dlapy3;
 pub mod dlaqge;
 pub mod dlarf;
 pub mod dlarfg;
+pub mod dlarfx;
 pub mod dlarnv;
 pub mod dlartg;
 pub mod dlarz;
