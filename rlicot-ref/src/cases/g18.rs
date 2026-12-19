@@ -23,7 +23,8 @@ pub const CASES: &[Case] = &[
     Case { name: "sb03or", tol_k: 64.0, make: sb03or_make, rust: sb03or_rust, fortran: sb03or_fortran, ..Case::DEFAULT },
     Case { name: "sb03ov", sizes: SCALAR_SIZES, tol_k: 4.0, make: sb03ov_make, rust: sb03ov_rust, fortran: sb03ov_fortran, ..Case::DEFAULT },
     Case { name: "sb03oy", sizes: SCALAR_SIZES, tol_k: 16.0, make: sb03oy_make, rust: sb03oy_rust, fortran: sb03oy_fortran, clean: sb03oy_clean, ..Case::DEFAULT },
-    Case { name: "sb06nd", sizes: CUBIC_SIZES, tol_k: 64.0, illegal: &[sb06nd_bad_u as fn() -> Problem], make: sb06nd_make, rust: sb06nd_rust, fortran: sb06nd_fortran, ..Case::DEFAULT },
+    // U accumulates n Householder updates over a random (non-orthogonal) input U; rounding grows faster than n*eps.
+    Case { name: "sb06nd", sizes: CUBIC_SIZES, tol_k: 512.0, illegal: &[sb06nd_bad_u as fn() -> Problem], make: sb06nd_make, rust: sb06nd_rust, fortran: sb06nd_fortran, ..Case::DEFAULT },
     Case { name: "sb09md", illegal: &[sb09md_bad_h2 as fn() -> Problem], make: sb09md_make, rust: sb09md_rust, fortran: sb09md_fortran, ..Case::DEFAULT },
 ];
 
@@ -499,14 +500,14 @@ fn sb09md_make(n: usize, rng: &mut SmallRng) -> Problem {
     let big = rng.random_bool(0.1);
     let mut h1 = random_mat(rng, nc, ns * nb);
     let mut h2 = Mat::from_fn(nc, ns * nb, |i, j| h1[(i, j)] + 1e-3 * rng.random_range(-1.0..1.0));
-    if rng.random_bool(0.2) {
+    if nc > 0 && rng.random_bool(0.2) {
         // Tiny rows exercise the "SS <= TOLER" branch.
         for j in 0..ns * nb {
             h1[(0, j)] *= 1e-14;
             h2[(0, j)] *= 1e-14;
         }
     }
-    if big {
+    if big && nc > 0 {
         // An entry above 1/TOLER exercises the overflow branch.
         h1[(nc - 1, 0)] = 2.0 / tol.max(f64::EPSILON).max(1e-12);
     }
