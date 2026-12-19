@@ -108,4 +108,17 @@ mod tests {
         assert!((wr[2] - 2.0).abs() < 1e-12);
         assert!((q.transpose() * &t0 * &q - &t).norm_max() < 1e-13);
     }
+
+    #[test]
+    fn moves_selected_pair_to_front() {
+        let t0 = faer::mat![[1.0, 2.0, 3.0, 1.0], [0.0, 5.0, 1.0, 2.0], [0.0, 0.0, 1.0, 4.0], [0.0, 0.0, -3.0, 1.0]];
+        let mut t = t0.clone();
+        let mut q = faer::Mat::<f64>::identity(4, 4);
+        let (mut wr, mut wi) = (vec![0.0; 4], vec![0.0; 4]);
+        let m = dtrsen(t.as_mut(), Some(q.as_mut()), &[false, false, true, false], &mut wr, &mut wi).unwrap();
+        assert_eq!(m, 2);
+        assert!((wr[0] - 1.0).abs() < 1e-12 && (wi[0] - 12f64.sqrt()).abs() < 1e-12);
+        assert!((wr[2] - 1.0).abs() < 1e-12 && (wr[3] - 5.0).abs() < 1e-12);
+        assert!((&q * &t * q.transpose() - &t0).norm_l2() < 1e-12);
+    }
 }
