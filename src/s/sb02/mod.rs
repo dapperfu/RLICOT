@@ -1,6 +1,7 @@
 //! SB02 routines.
 
 mod sb02cx;
+mod sb02md;
 mod sb02mr;
 mod sb02ms;
 mod sb02mu;
@@ -12,6 +13,7 @@ mod sb02ow;
 mod sb02ox;
 mod sb02oy;
 pub use sb02cx::*;
+pub use sb02md::*;
 pub use sb02mr::*;
 pub use sb02ms::*;
 pub use sb02mu::*;
