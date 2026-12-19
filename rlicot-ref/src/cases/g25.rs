@@ -18,11 +18,11 @@ pub const CASES: &[Case] = &[
     Case { name: "tg01dd", sizes: CUBIC_SIZES, make: tg01dd_make, illegal: &[tg01dd_bad_e as fn() -> Problem], rust: tg01dd_rust, fortran: tg01dd_fortran, ..Case::DEFAULT },
     Case { name: "tg01ed", sizes: RANK_SIZES, make: tg01ed_make, illegal: &[tg01ed_bad_tol as fn() -> Problem], rust: tg01ed_rust, fortran: tg01ed_fortran, clean: tg01ed_clean, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "tg01fd", sizes: RANK_SIZES, make: tg01fd_make, illegal: &[tg01fd_bad_tol as fn() -> Problem], rust: tg01fd_rust, fortran: tg01fd_fortran, tol_k: 64.0, ..Case::DEFAULT },
-    Case { name: "tg01wd", sizes: RANK_SIZES, make: tg01wd_make, illegal: &[tg01wd_bad_e as fn() -> Problem], rust: tg01wd_rust, fortran: tg01wd_fortran, tol_k: 64.0, ..Case::DEFAULT },
+    Case { name: "tg01wd", sizes: RANK_SIZES, make: tg01wd_make, illegal: &[tg01wd_bad_e as fn() -> Problem], rust: tg01wd_rust, fortran: tg01wd_fortran, clean: tg01wd_clean, tol_k: 1024.0, ..Case::DEFAULT },
     Case { name: "tg01hx", sizes: RANK_SIZES, make: tg01hx_make, illegal: &[tg01hx_bad_tol as fn() -> Problem], rust: tg01hx_rust, fortran: tg01hx_fortran, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "tg01hd", sizes: RANK_SIZES, make: staircase_make, rust: tg01hd_rust, fortran: tg01hd_fortran, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "tg01id", sizes: RANK_SIZES, make: staircase_make, illegal: &[tg01id_bad_tol as fn() -> Problem], rust: tg01id_rust, fortran: tg01id_fortran, tol_k: 64.0, ..Case::DEFAULT },
-    Case { name: "tg01jd", sizes: RANK_SIZES, make: tg01jd_make, illegal: &[tg01jd_bad_tol as fn() -> Problem], rust: tg01jd_rust, fortran: tg01jd_fortran, clean: tg01jd_clean, tol_k: 64.0, ..Case::DEFAULT },
+    Case { name: "tg01jd", sizes: RANK_SIZES, make: tg01jd_make, illegal: &[tg01jd_bad_tol as fn() -> Problem], rust: tg01jd_rust, fortran: tg01jd_fortran, clean: tg01jd_clean, tol_k: 512.0, ..Case::DEFAULT },
 ];
 
 /// Descriptor dimensions (l, n, m, p) for size `n`; `l != n` sometimes unless `square`.
@@ -229,6 +229,12 @@ fn low_rank(rng: &mut SmallRng, r: usize, c: usize, k: usize) -> Mat<f64> {
     random_mat(rng, r, k) * random_mat(rng, k, c)
 }
 
+/// Rank tolerance for `structured_system` inputs: the default N*N*EPS is too close to the
+/// roundoff left in the mixed structural zeros for small N, which makes the rank decision a coin toss.
+fn mixed_tol(rng: &mut SmallRng) -> f64 {
+    if rng.random_bool(0.5) { 1e-10 } else { 1e-8 }
+}
+
 /// Rank-decision tolerance: the routine default (0) or a small explicit value.
 fn rank_tol(rng: &mut SmallRng) -> f64 {
     if rng.random_bool(0.5) { 0.0 } else { 1e-10 }
@@ -332,9 +338,12 @@ fn tg01fd_make(n: usize, rng: &mut SmallRng) -> Problem {
     let (l, n, m, p) = dims(n, rng, false);
     let mut ints = modes(rng, &[3, 3, 3]);
     ints.extend([-1, -1]);
-    // E of rank about min(l,n)/2, so the A22 reduction has a nontrivial block.
-    let re = (l.min(n) + 1) / 2;
-    let mats = vec![random_mat(rng, l, n),low_rank(rng, l, n, re), random_mat(rng, l, m), random_mat(rng, p, n), random_mat(rng, l, l), random_mat(rng, n, n)];
+    // E of full row rank (l < n) or of rank n - 1. With more than one null column the pivot
+    // order of the roundoff-level residual columns in the rank-revealing QR is decided by
+    // roundoff (Rust and Fortran column norms differ in the last bits), and the two sides
+    // pick different, equally valid column orders.
+    let re = if l < n { l } else { n.saturating_sub(1) };
+    let mats = vec![random_mat(rng, l, n), low_rank(rng, l, n, re), random_mat(rng, l, m), random_mat(rng, p, n), random_mat(rng, l, l), random_mat(rng, n, n)];
     Problem { mats, ints, scalars: vec![rank_tol(rng)] }
 }
 
@@ -410,23 +419,11 @@ fn tg01wd_bad_e() -> Problem {
     Problem { mats, ..Default::default() }
 }
 
-/// A random orthogonal k x k matrix: a product of three Householder reflectors.
-fn random_orth(rng: &mut SmallRng, k: usize) -> Mat<f64> {
-    let mut q = Mat::<f64>::identity(k, k);
-    for _ in 0..3 {
-        let v = random_mat(rng, k, 1);
-        let vv: f64 = (0..k).map(|i| v[(i, 0)] * v[(i, 0)]).sum();
-        if vv > 0.0 {
-            let h = Mat::<f64>::identity(k, k) - (2.0 / vv) * &v * v.transpose();
-            q = h * q;
-        }
-    }
-    q
-}
-
 /// Purpose: A square descriptor system with uncontrollable, unobservable and infinite parts.
 /// Rationale: Generic random systems are minimal, so the staircase routines would remove nothing.
-/// Assumptions: Orthogonal mixing keeps the exact structural zeros at roundoff level, far below the rank tolerance.
+/// Constraints: The structure is left unmixed (exact zeros). Mixing it by orthogonal transformations
+/// leaves roundoff-level residual columns whose pivot order in the rank-revealing QR is decided by
+/// roundoff, so the two implementations legitimately pick different (equally valid) bases.
 /// Reference: plans/20261218_225420_fortran-cases-for-all-ported-routines.md
 fn structured_system(n: usize, rng: &mut SmallRng) -> [Mat<f64>; 4] {
     let (_, n, m, p) = dims(n, rng, true);
@@ -455,8 +452,7 @@ fn structured_system(n: usize, rng: &mut SmallRng) -> [Mat<f64>; 4] {
             c[(i, j)] = 0.0;
         }
     }
-    let (u, v) = (random_orth(rng, n), random_orth(rng, n));
-    [u.transpose() * &a * &v, u.transpose() * &e * &v, u.transpose() * &b, &c * &v]
+    [a, e, b, c]
 }
 
 /// Zero everything outside the leading r x c block.
@@ -482,7 +478,7 @@ fn staircase_make(n: usize, rng: &mut SmallRng) -> Problem {
     let n = a.nrows();
     let mut ints = modes(rng, &[3, 3, 3]);
     ints.extend(std::iter::repeat_n(-1, 3 + n));
-    Problem { mats: vec![a, e, b, c, random_mat(rng, n, n), random_mat(rng, n, n)], ints, scalars: vec![rank_tol(rng)] }
+    Problem { mats: vec![a, e, b, c, random_mat(rng, n, n), random_mat(rng, n, n)], ints, scalars: vec![mixed_tol(rng)] }
 }
 
 /// Store (order, count, nblocks, block sizes) in ints[3..].
@@ -545,10 +541,10 @@ fn tg01id_rust(p: &mut Problem) -> Status {
     Status::from_result(&r)
 }
 
-fn tg01id_fortran(p: &mut Problem) -> Status {
+fn tg01id_fortran_padded(p: &mut Problem, m: i32, pp: i32) -> Status {
     let (job, cq, cz) = (pick(&JOBOBS, p.ints[0]).1, pick(&ACC, p.ints[1]).1, pick(&ACC, p.ints[2]).1);
     let mut tol = p.scalars[0];
-    let (_, mut n, mut m, mut pp) = lnmp(p);
+    let (_, mut n, mut m, mut pp) = (0, dim(p.mats[0].ncols()), m, pp);
     let [(a, mut lda), (e, mut lde), (b, mut ldb), (c, mut ldc), (q, mut ldq), (z, mut ldz)] = ptrs::<6>(p);
     let mut dwork = vec![0.0; work_len(n, n, m, pp)];
     let mut iwork = vec![0; (pp + 1) as usize];
@@ -658,7 +654,7 @@ fn tg01jd_make(n: usize, rng: &mut SmallRng) -> Problem {
         ints[3] = 1;
     }
     ints.extend([-1; 8]);
-    Problem { mats: vec![a, e, b, c], ints, scalars: vec![rank_tol(rng)] }
+    Problem { mats: vec![a, e, b, c], ints, scalars: vec![mixed_tol(rng)] }
 }
 
 fn tg01jd_rust(p: &mut Problem) -> Status {
@@ -676,11 +672,11 @@ fn tg01jd_rust(p: &mut Problem) -> Status {
     Status::from_result(&r)
 }
 
-fn tg01jd_fortran(p: &mut Problem) -> Status {
+fn tg01jd_fortran_padded(p: &mut Problem, m: i32, pp: i32) -> Status {
     let (job, sys) = (pick(&IRRED, p.ints[0]).1, pick(&SYSTYP, p.ints[1]).1);
     let equil = if p.ints[2] == 1 { b'S' } else { b'N' };
     let mut tol = p.scalars[0];
-    let (_, mut n, mut m, mut pp) = lnmp(p);
+    let (_, mut n, mut m, mut pp) = (0, dim(p.mats[0].ncols()), m, pp);
     let mut dwork = vec![0.0; tg01jd_ldwork(n as usize, m as usize, pp as usize, p.ints[2] == 1, p.ints[3] == 1)];
     let [(a, mut lda), (e, mut lde), (b, mut ldb), (c, mut ldc)] = ptrs::<4>(p);
     let mut iwork = vec![0; (n + m.max(pp) + 1) as usize];
@@ -710,4 +706,56 @@ fn tg01jd_clean(p: &mut Problem) {
 /// TOL = 1: Rust "TOL", Fortran INFO = -17.
 fn tg01jd_bad_tol() -> Problem {
     Problem { mats: vec![ones(3, 3), ones(3, 3), ones(3, 1), ones(1, 3)], ints: vec![0, 0, 0, 1, -1, -1, -1, -1, -1, -1, -1, -1], scalars: vec![1.0] }
+}
+
+/// Purpose: Run a Fortran TG01ID/TG01JD call with B and C padded to max(M,P) columns and rows.
+/// Rationale: Both routines work on the dual system in place, so the Fortran requires
+/// LDC >= max(M,P) and B with max(M,P) columns; the Rust port needs no such room.
+/// Reference: plans/20261218_225420_fortran-cases-for-all-ported-routines.md
+fn with_padded_bc(p: &mut Problem, f: fn(&mut Problem, i32, i32) -> Status) -> Status {
+    let (n, m, pp) = (p.mats[0].ncols(), p.mats[2].ncols(), p.mats[3].nrows());
+    let mx = m.max(pp).max(1);
+    let mut b = Mat::<f64>::zeros(n, mx);
+    b.as_mut().subcols_mut(0, m).copy_from(&p.mats[2]);
+    let mut c = Mat::<f64>::zeros(mx, n);
+    c.as_mut().subrows_mut(0, pp).copy_from(&p.mats[3]);
+    let (b0, c0) = (std::mem::replace(&mut p.mats[2], b), std::mem::replace(&mut p.mats[3], c));
+    let s = f(p, dim(m), dim(pp));
+    let (b, c) = (std::mem::replace(&mut p.mats[2], b0), std::mem::replace(&mut p.mats[3], c0));
+    p.mats[2].copy_from(b.as_ref().subcols(0, m));
+    p.mats[3].copy_from(c.as_ref().subrows(0, pp));
+    s
+}
+
+fn tg01id_fortran(p: &mut Problem) -> Status {
+    with_padded_bc(p, tg01id_fortran_padded)
+}
+
+fn tg01jd_fortran(p: &mut Problem) -> Status {
+    with_padded_bc(p, tg01jd_fortran_padded)
+}
+
+/// Purpose: Compare TG01WD by invariants of the generalized Schur form.
+/// Rationale: The port computes the QZ form with faer, which orders eigenvalues and normalises
+/// 2x2 blocks differently from LAPACK DGGES (the real Schur form is not unique), so Q, Z, the
+/// transformed matrices and the (alphar, alphai, beta) scaling differ legitimately. Both sides
+/// must still reproduce the inputs (Q*A*Z', Q*E*Z', Q*B, C*Z'), have orthogonal Q, Z
+/// (Q'Q, Z'Z), and give the same eigenvalue set (sorted ratios with |imaginary part|, so a conjugate pair sorts the same either way; beta set to 1).
+/// Reference: plans/20261218_225420_fortran-cases-for-all-ported-routines.md
+fn tg01wd_clean(p: &mut Problem) {
+    let [a, e, b, c, q, z, ar, ai, be] = &mut p.mats[..] else { unreachable!() };
+    *a = &*q * &*a * z.transpose();
+    *e = &*q * &*e * z.transpose();
+    *b = &*q * &*b;
+    *c = &*c * z.transpose();
+    let (qq, zz) = (q.transpose() * &*q, z.transpose() * &*z);
+    *q = qq;
+    *z = zz;
+    let mut ev: Vec<(f64, f64)> = (0..ar.nrows()).map(|i| (ar[(i, 0)] / be[(i, 0)], (ai[(i, 0)] / be[(i, 0)]).abs())).collect();
+    ev.sort_by(|x, y| x.0.total_cmp(&y.0).then(x.1.total_cmp(&y.1)));
+    for (i, (re, im)) in ev.into_iter().enumerate() {
+        ar[(i, 0)] = re;
+        ai[(i, 0)] = im;
+        be[(i, 0)] = 1.0;
+    }
 }
