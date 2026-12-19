@@ -158,7 +158,7 @@ pub fn sb04od(
         let safmin = dlamch(Mach::SafeMin);
         let smlnum = safmin.sqrt() / dlamch(Mach::Precision);
         let bignum = 1.0 / smlnum;
-        let mut reduce_pencil = |mut x: MatMut<'_, f64>, mut y: MatMut<'_, f64>, mut l: MatMut<'_, f64>, mut r: MatMut<'_, f64>| -> Result<()> {
+        let reduce_pencil = |mut x: MatMut<'_, f64>, mut y: MatMut<'_, f64>, mut l: MatMut<'_, f64>, mut r: MatMut<'_, f64>| -> Result<()> {
             let sx = scale_in(x.as_mut(), smlnum, bignum);
             let sy = scale_in(y.as_mut(), smlnum, bignum);
             let g = dgges(x.as_mut(), y.as_mut());
