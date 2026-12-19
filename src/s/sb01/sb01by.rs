@@ -47,7 +47,22 @@ fn row_reflector(b: &mut MatMut<'_, f64>, r: usize, c0: usize) -> (f64, Vec<f64>
 /// Rationale: the minimum-norm feedback depends on the exact reflectors,
 /// rotations and Newton iteration, so the Fortran algorithm is ported as is.
 /// Reference: Req: SSS-SB01BY, plans/20261218_173616_complete-slicot-port.md
-pub fn sb01by(s: f64, p: f64, mut a: MatMut<'_, f64>, mut b: MatMut<'_, f64>, tol: f64) -> Result<Mat<f64>> {
+pub fn sb01by(s: f64, p: f64, a: MatMut<'_, f64>, b: MatMut<'_, f64>, tol: f64) -> Result<Mat<f64>> {
+    sb01by_rot(s, p, a, b, tol)?
+        .map_err(|_| Error::Computation { info: 1, reason: "the pair (A,B) is uncontrollable" })
+}
+
+/// Purpose: SB01BY returning, for an uncontrollable pair, the values the
+/// Fortran leaves in `F(1,1)` and `F(1,2)` (the rotation `(cu, -su)` when
+/// `n == 2`; zeros when `n == 1`), which SB01BD uses to deflate the block.
+/// Reference: Req: SSS-SB01BD, plans/20261218_173616_complete-slicot-port.md
+pub(crate) fn sb01by_rot(
+    s: f64,
+    p: f64,
+    mut a: MatMut<'_, f64>,
+    mut b: MatMut<'_, f64>,
+    tol: f64,
+) -> Result<std::result::Result<Mat<f64>, [f64; 2]>> {
     let n = a.nrows();
     let m = b.ncols();
     if !(n == 1 || n == 2) || a.ncols() != n {
@@ -56,19 +71,18 @@ pub fn sb01by(s: f64, p: f64, mut a: MatMut<'_, f64>, mut b: MatMut<'_, f64>, to
     if b.nrows() != n || m == 0 {
         return Err(Error::IllegalArgument("B"));
     }
-    let uncontrollable = Err(Error::Computation { info: 1, reason: "the pair (A,B) is uncontrollable" });
     let mut f = Mat::<f64>::zeros(m, n);
     if n == 1 {
         let (tau1, v1) = if m > 1 { row_reflector(&mut b, 0, 0) } else { (0.0, vec![]) };
         let b1 = b[(0, 0)];
         if b1.abs() <= tol {
-            return uncontrollable;
+            return Ok(Err([0.0, 0.0]));
         }
         f[(0, 0)] = (s - a[(0, 0)]) / b1;
         if m > 1 {
             reflect_left(tau1, &v1, &mut f, 0);
         }
-        return Ok(f);
+        return Ok(Ok(f));
     }
     let (b1, b21, b2, tau1, v1, tau2, v2);
     if m == 1 {
@@ -110,7 +124,7 @@ pub fn sb01by(s: f64, p: f64, mut a: MatMut<'_, f64>, mut b: MatMut<'_, f64>, to
     }
     let ir = (b2.abs() > tol) as u8 + (b1.abs() > tol) as u8;
     if ir == 0 || (ir == 1 && a[(1, 0)].abs() <= tol) {
-        return uncontrollable;
+        return Ok(Err([cu, -su]));
     }
     if b1 + b2 == b1 {
         f[(0, 0)] = (s - (a[(0, 0)] + a[(1, 1)])) / b1;
@@ -156,7 +170,7 @@ pub fn sb01by(s: f64, p: f64, mut a: MatMut<'_, f64>, mut b: MatMut<'_, f64>, to
         f[(i, 1)] = cu * y - su * x;
     }
     if m == 1 {
-        return Ok(f);
+        return Ok(Ok(f));
     }
     // V'*F1: rotate rows (x = row 2, y = row 1).
     for j in 0..2 {
@@ -168,7 +182,7 @@ pub fn sb01by(s: f64, p: f64, mut a: MatMut<'_, f64>, mut b: MatMut<'_, f64>, to
         reflect_left(tau2, &v2, &mut f, 1);
     }
     reflect_left(tau1, &v1, &mut f, 0);
-    Ok(f)
+    Ok(Ok(f))
 }
 
 #[cfg(test)]
