@@ -3,6 +3,7 @@
 mod tb01id;
 mod tb01md;
 mod tb01nd;
+mod tb01td;
 mod tb01ty;
 mod tb01vy;
 mod tb01wd;
@@ -12,6 +13,7 @@ mod tb01zd;
 pub use tb01id::*;
 pub use tb01md::*;
 pub use tb01nd::*;
+pub use tb01td::*;
 pub use tb01ty::*;
 pub use tb01vy::*;
 pub use tb01wd::*;
