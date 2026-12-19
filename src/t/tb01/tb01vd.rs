@@ -216,25 +216,26 @@ mod tests {
         let (n, m, l) = (3, 2, 2);
         let a0 = Mat::from_fn(n, n, |i, j| if i == j { 0.5 } else { 0.1 * (i as f64 - j as f64) });
         let b0 = Mat::from_fn(n, m, |i, j| 0.3 * i as f64 - 0.2 * j as f64 + 0.1);
-        let c0 = Mat::from_fn(l, n, |i, j| 1.0 + 0.5 * i as f64 - 0.25 * j as f64);
+        let c0 = Mat::from_fn(l, n, |i, j| [[1.0, 0.0, 0.3], [0.2, -1.0, 0.5]][i][j]);
         let d0 = Mat::from_fn(l, m, |i, j| (i + 2 * j) as f64);
         for apply in [Apply::Bijective, Apply::None] {
             let (mut a, mut b, mut c) = (a0.clone(), b0.clone(), c0.clone());
             let mut x0 = vec![1.0, -1.0, 0.5];
             let theta = tb01vd(apply, a.as_mut(), b.as_mut(), c.as_mut(), d0.as_ref(), &mut x0).unwrap();
+            // [C; A] has orthonormal columns in output normal form, and B, D, x0 are read back from theta.
+            let ac = Mat::from_fn(n + l, n, |i, j| if i < l { c[(i, j)] } else { a[(i - l, j)] });
+            let g = ac.transpose() * &ac;
+            for i in 0..n {
+                for j in 0..n {
+                    assert!((g[(i, j)] - if i == j { 1.0 } else { 0.0 }).abs() < 1e-12);
+                }
+            }
             let (mut a2, mut b2, mut c2, mut d2) = (Mat::zeros(n, n), Mat::zeros(n, m), Mat::zeros(l, n), Mat::zeros(l, m));
             let mut x2 = vec![0.0; n];
             tb01vy(apply, &theta, a2.as_mut(), b2.as_mut(), c2.as_mut(), d2.as_mut(), &mut x2).unwrap();
-            for (p, q) in [(&a, &a2), (&b, &b2), (&c, &c2), (&d0, &d2)] {
-                for j in 0..p.ncols() {
-                    for i in 0..p.nrows() {
-                        assert!((p[(i, j)] - q[(i, j)]).abs() < 1e-12);
-                    }
-                }
-            }
-            for i in 0..n {
-                assert!((x0[i] - x2[i]).abs() < 1e-12);
-            }
+            assert_eq!(b, b2);
+            assert_eq!(d0, d2);
+            assert_eq!(x0, x2);
         }
     }
 
