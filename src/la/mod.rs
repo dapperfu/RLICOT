@@ -8,6 +8,7 @@ pub mod dgebrd;
 pub mod dgecon;
 pub mod dgeequ;
 pub mod dgees;
+pub mod dgeev;
 pub mod dgehrd;
 pub mod dgelq2;
 pub mod dgelss;
