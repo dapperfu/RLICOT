@@ -11,6 +11,7 @@ const CUBIC_SIZES: &[usize] = &[4, 16, 64, 128];
 pub const CASES: &[Case] = &[
     Case { name: "tb01id", sizes: &[8, 64, 256], illegal: &[tb01id_bad_maxred], make: tb01id_make, rust: tb01id_rust, fortran: tb01id_fortran, ..Case::DEFAULT },
     Case { name: "tb01md", sizes: CUBIC_SIZES, illegal: &[tb01mn_bad_u], make: tb01md_make, rust: tb01md_rust, fortran: tb01md_fortran, tol_k: 16.0, ..Case::DEFAULT },
+    Case { name: "tb01nd", sizes: CUBIC_SIZES, illegal: &[tb01mn_bad_u], make: tb01nd_make, rust: tb01nd_rust, fortran: tb01nd_fortran, tol_k: 16.0, ..Case::DEFAULT },
 ];
 
 /// Random sizes 0..=3 for the input/output counts.
@@ -112,4 +113,27 @@ fn tb01md_fortran(p: &mut Problem) -> Status {
 /// JOBU = 'I' with U 8 x 8 for n = 9: Rust "U", Fortran LDU < N (INFO = -10 for MD and ND).
 fn tb01mn_bad_u() -> Problem {
     Problem { mats: vec![ones(BAD_N, BAD_N), ones(BAD_N, BAD_N), ones(SHORT, SHORT)], ints: vec![1, 0], ..Default::default() }
+}
+
+fn tb01nd_make(n: usize, rng: &mut SmallRng) -> Problem {
+    tb01mn_make(n, rng, true)
+}
+
+fn tb01nd_rust(p: &mut Problem) -> Status {
+    let (jobu, uplo) = (pick(&JOBU, p.ints[0]).0, pick(&UPLO, p.ints[1]).0);
+    let [a, c, u] = &mut p.mats[..] else { unreachable!() };
+    Status::from_result(&tb01::tb01nd(jobu, uplo, a.as_mut(), c.as_mut(), u.as_mut()))
+}
+
+fn tb01nd_fortran(p: &mut Problem) -> Status {
+    let (jobu, uplo) = (pick(&JOBU, p.ints[0]).1, pick(&UPLO, p.ints[1]).1);
+    let [a, c, u] = &mut p.mats[..] else { unreachable!() };
+    let (mut n, mut pp, mut info) = (dim(a.nrows()), dim(c.nrows()), 0);
+    let (mut lda, mut ldc, mut ldu) = (ld(a), ld(c), ld(u));
+    let mut dwork = vec![0.0; a.nrows() + c.nrows() + 1];
+    unsafe {
+        ffi::tb01nd_(&jobu, &uplo, &mut n, &mut pp, a.as_ptr_mut(), &mut lda, c.as_ptr_mut(), &mut ldc, u.as_ptr_mut(), &mut ldu,
+            dwork.as_mut_ptr(), &mut info, 1, 1);
+    }
+    Status::from_info(info)
 }
