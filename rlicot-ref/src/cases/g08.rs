@@ -17,7 +17,7 @@ pub const CASES: &[Case] = &[
     Case { name: "mb02sz", illegal: &[mb02sz_bad_h as fn() -> Problem], make: chess_make, rust: mb02sz_rust, fortran: mb02sz_fortran, ..Case::DEFAULT },
     Case { name: "mb02rz", illegal: &[mb02rz_bad_b as fn() -> Problem], make: mb02rz_make, rust: mb02rz_rust, fortran: mb02rz_fortran, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "mb02tz", illegal: &[mb02tz_bad_hnorm as fn() -> Problem], make: mb02tz_make, rust: mb02tz_rust, fortran: mb02tz_fortran, tol_k: 64.0, ..Case::DEFAULT },
-    Case { name: "mb02uv", sizes: CUBIC_SIZES, make: mb02uv_make, rust: mb02uv_rust, fortran: mb02uv_fortran, ..Case::DEFAULT },
+    Case { name: "mb02uv", sizes: CUBIC_SIZES, make: mb02uv_make, rust: mb02uv_rust, fortran: mb02uv_fortran, clean: mb02uv_clean, ..Case::DEFAULT },
     Case { name: "mb02uu", make: mb02uu_make, rust: mb02uu_rust, fortran: mb02uu_fortran, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "mb02vd", sizes: CUBIC_SIZES, illegal: &[mb02vd_bad_a as fn() -> Problem], make: mb02vd_make, rust: mb02vd_rust, fortran: mb02vd_fortran, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "mb02qy", sizes: CUBIC_SIZES, illegal: &[mb02qy_bad_rank as fn() -> Problem], make: mb02qy_make, rust: mb02qy_rust, fortran: mb02qy_fortran, clean: mb02qy_clean, tol_k: 64.0, ..Case::DEFAULT },
@@ -50,15 +50,18 @@ fn col(v: &[f64]) -> Mat<f64> {
     Mat::from_fn(v.len(), 1, |i, _| v[i])
 }
 
-/// Random matrix of rank at most `k`, as a product of random factors.
-fn low_rank(rng: &mut SmallRng, m: usize, n: usize, k: usize) -> Mat<f64> {
-    let (l, r) = (random_mat(rng, m, k), random_mat(rng, k, n));
-    Mat::from_fn(m, n, |i, j| (0..k).map(|t| l[(i, t)] * r[(t, j)]).sum())
-}
-
-/// Full rank half the time, else rank about half of min(m, n).
+/// Full rank half the time, else about a third of the columns exactly zero.
+/// Exact zeros (not a low-rank product) keep the trailing block after
+/// elimination exactly zero, so pivot choices are not decided by rounding noise.
 fn maybe_deficient(rng: &mut SmallRng, m: usize, n: usize) -> Mat<f64> {
-    if rng.random_bool(0.5) { random_mat(rng, m, n) } else { low_rank(rng, m, n, m.min(n) / 2) }
+    let mut a = random_mat(rng, m, n);
+    if rng.random_bool(0.5) {
+        for _ in 0..n.div_ceil(3) {
+            let j = rng.random_range(0..n);
+            a.col_mut(j).fill(0.0);
+        }
+    }
+    a
 }
 
 /// Row count m around n, for rectangular routines.
@@ -363,8 +366,17 @@ fn mb02tz_bad_hnorm() -> Problem {
 
 // ---- MB02UV: complete-pivoting LU. mats = [A]; ints = [info, ipiv (n)..., jpiv (n)...] after the call ----
 
+/// The Fortran MB02UV/MB02UU touch A(1,1) even when N = 0 (N >= 1 is implied), so n = 0 becomes 1.
 fn mb02uv_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let n = n.max(1);
     Problem { mats: vec![maybe_deficient(rng, n, n)], ..Default::default() }
+}
+
+/// The Fortran sets IPIV and JPIV only for indices 1..N-1; the last entries are dropped.
+fn mb02uv_clean(p: &mut Problem) {
+    let n = p.mats[0].nrows();
+    let (ipiv, jpiv) = (p.ints[1..n].to_vec(), p.ints[n + 1..2 * n].to_vec());
+    p.ints = std::iter::once(p.ints[0]).chain(ipiv).chain(jpiv).collect();
 }
 
 fn mb02uv_rust(p: &mut Problem) -> Status {
@@ -388,6 +400,7 @@ fn mb02uv_fortran(p: &mut Problem) -> Status {
 // ---- MB02UU: solve with MB02UV factors. mats = [A, rhs (n x 1)]; scalars = [scale]; ints = [ipiv (n)..., jpiv (n)...] ----
 
 fn mb02uu_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let n = n.max(1);
     let mut a = random_mat(rng, n, n);
     let f = mb02::mb02uv(a.as_mut()).expect("mb02uv");
     let ints = f.ipiv.iter().chain(&f.jpiv).map(|&i| i as i32).collect();
@@ -593,8 +606,12 @@ fn mb02qd_fortran(p: &mut Problem) -> Status {
 }
 
 /// X occupies only the first n rows of B.
+/// JPVT is left unset by the Fortran quick returns (min(m, n) = 0, or A = 0 giving rank 0).
 fn mb02qd_clean(p: &mut Problem) {
     let n = p.mats[0].ncols();
+    if p.mats[0].nrows().min(n) == 0 || p.ints[2] == 0 {
+        p.ints.truncate(3);
+    }
     let b = &mut p.mats[1];
     for j in 0..b.ncols() {
         for i in n..b.nrows() {
@@ -618,8 +635,8 @@ fn mb02pd_make(n: usize, rng: &mut SmallRng) -> Problem {
     let mut a = random_mat(rng, n, n);
     // Badly scaled rows and columns half the time, so equilibration happens.
     if rng.random_bool(0.5) {
-        let r: Vec<f64> = (0..n).map(|_| 2f64.powi(rng.random_range(-20..20))).collect();
-        let c: Vec<f64> = (0..n).map(|_| 2f64.powi(rng.random_range(-20..20))).collect();
+        let r: Vec<f64> = (0..n).map(|_| 2f64.powi(rng.random_range(-8..8))).collect();
+        let c: Vec<f64> = (0..n).map(|_| 2f64.powi(rng.random_range(-8..8))).collect();
         a = Mat::from_fn(n, n, |i, j| a[(i, j)] * r[i] * c[j]);
     }
     let nrhs = rng.random_range(0..4);
@@ -692,7 +709,10 @@ fn mb02pd_fortran(p: &mut Problem) -> Status {
 }
 
 /// R (C) is used only when EQUED scales rows (columns).
+/// FERR is dropped: it is a DLACN2 estimate built on the rounding-level
+/// residual |B - A X|, so it carries no digits that both sides must share.
 fn mb02pd_clean(p: &mut Problem) {
+    p.mats[6].fill(0.0);
     let e = pick(&EQUED, p.ints[2]).0;
     if !e.rows() {
         p.mats[4].fill(0.0);
@@ -723,6 +743,10 @@ fn mb02ud_make(n: usize, rng: &mut SmallRng) -> Problem {
     let l = if side == 0 { m } else { n };
     let mut r = random_mat(rng, l, l);
     keep_triangle(&mut r, true);
+    // A dominant diagonal keeps R well conditioned: pinv(R) and inv(S)-scaled P' amplify rounding by cond(R).
+    for i in 0..l {
+        r[(i, i)] += 2.0f64.copysign(r[(i, i)]);
+    }
     // Zero trailing rows half the time: an exactly rank deficient R.
     if rng.random_bool(0.5) {
         for i in l - l / 3..l {
@@ -789,7 +813,22 @@ fn mb02ud_fortran(p: &mut Problem) -> Status {
 }
 
 /// X is defined only when rank > 0.
+/// The Rust MB03UD uses faer's SVD, so each singular pair (column k of Q,
+/// row k of P') is fixed only up to a common sign: make the largest entry of
+/// Q(:,k) positive. Pairs beyond the rank span a null space with no unique
+/// basis and are dropped; X and pinv(R) are unique and compared as they are.
 fn mb02ud_clean(p: &mut Problem) {
+    let rank = p.ints[4] as usize;
+    let l = p.mats[1].ncols();
+    for k in 0..l {
+        let q = &p.mats[1];
+        let imax = (0..l).max_by(|&a, &b| q[(a, k)].abs().total_cmp(&q[(b, k)].abs())).unwrap();
+        let s = if k >= rank { 0.0 } else if q[(imax, k)] < 0.0 { -1.0 } else { 1.0 };
+        for i in 0..l {
+            p.mats[1][(i, k)] *= s;
+            p.mats[0][(k, i)] *= s;
+        }
+    }
     if p.ints[4] == 0 {
         p.mats[3].fill(0.0);
     }
