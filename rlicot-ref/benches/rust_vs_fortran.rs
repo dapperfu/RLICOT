@@ -1,4 +1,4 @@
-//! Criterion benchmarks: Rust vs Fortran for every routine in `cases::ALL`.
+//! Criterion benchmarks: Rust vs Fortran for every routine in `cases::all()`.
 //!
 //! Run: `cargo bench -p rlicot-ref` (all), `cargo bench -p rlicot-ref -- mb01td`
 //! (one routine). Reports land in `target/criterion/<routine>/`.
@@ -12,7 +12,7 @@ use rlicot_ref::{cases, rng};
 /// Constraints: Fortran links reference BLAS, so results compare SLICOT code paths, not BLAS tuning.
 /// Reference: Req: SRS-VERIF-002, plans/20261218_172025_fortran-comparison-and-benchmark-harness.md
 fn rust_vs_fortran(c: &mut Criterion) {
-    for case in cases::ALL {
+    for case in cases::all() {
         let mut group = c.benchmark_group(case.name);
         for &n in case.sizes {
             let input = (case.make)(n, &mut rng(0));

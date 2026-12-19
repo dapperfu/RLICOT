@@ -12,6 +12,40 @@ use rand::rngs::SmallRng;
 use rlicot::aux;
 use rlicot::m::{ma01, ma02, mb01};
 
+mod g01;
+mod g02;
+mod g03;
+mod g04;
+mod g05;
+mod g06;
+mod g07;
+mod g08;
+mod g09;
+mod g10;
+mod g11;
+mod g12;
+mod g13;
+mod g14;
+mod g15;
+mod g16;
+mod g17;
+mod g18;
+mod g19;
+mod g20;
+mod g21;
+mod g22;
+mod g23;
+mod g24;
+mod g25;
+
+/// Purpose: Every case, from this file and the per-group files `cases/gNN.rs`.
+/// Rationale: One file per group lets parallel workers add cases without editing the same file.
+/// Reference: plans/20261218_225420_fortran-cases-for-all-ported-routines.md
+pub fn all() -> impl Iterator<Item = &'static Case> {
+    const GROUPS: &[&[Case]] = &[ALL, g01::CASES, g02::CASES, g03::CASES, g04::CASES, g05::CASES, g06::CASES, g07::CASES, g08::CASES, g09::CASES, g10::CASES, g11::CASES, g12::CASES, g13::CASES, g14::CASES, g15::CASES, g16::CASES, g17::CASES, g18::CASES, g19::CASES, g20::CASES, g21::CASES, g22::CASES, g23::CASES, g24::CASES, g25::CASES];
+    GROUPS.iter().flat_map(|g| g.iter())
+}
+
 /// Purpose: The single registry every harness iterates.
 /// Rationale: One list keeps comparison, benchmarks and coverage in step.
 /// Reference: Req: SRS-VERIF-001, plans/20261218_172025_fortran-comparison-and-benchmark-harness.md

@@ -1,4 +1,4 @@
-//! Rust vs Fortran comparison for every routine in `cases::ALL`.
+//! Rust vs Fortran comparison for every routine in `cases::all()`.
 //!
 //! `RLICOT_REF_SEEDS` (default 20) sets how many seeded inputs each routine
 //! gets; `RLICOT_REF_ONLY=mb01td` limits the run to one routine.
@@ -16,7 +16,7 @@ fn rust_matches_fortran() {
     let seeds: u64 = std::env::var("RLICOT_REF_SEEDS").ok().and_then(|s| s.parse().ok()).unwrap_or(20);
     let only = std::env::var("RLICOT_REF_ONLY").ok();
     let mut failures = Vec::new();
-    for case in cases::ALL.iter().filter(|c| only.as_deref().is_none_or(|o| o == c.name)) {
+    for case in cases::all().filter(|c| only.as_deref().is_none_or(|o| o == c.name)) {
         check_case(case, seeds, &mut failures);
     }
     assert!(failures.is_empty(), "{} mismatches:\n{}", failures.len(), failures.join("\n"));

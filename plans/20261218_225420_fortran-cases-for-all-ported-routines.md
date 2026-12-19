@@ -51,6 +51,6 @@ g25 tg01ad tg01bd tg01cd tg01dd tg01ed tg01fd tg01hd tg01hx tg01id tg01jd tg01wd
 
 - [x] Save this plan to `plans/`
 - [x] Let `rlicot-ref/build.rs` link a prebuilt `libslicot.a` from `RLICOT_REF_SLICOT_LIB`
-- [ ] Split the registry: `cases::all()` over `cases.rs` and per-group files `cases/g01.rs`..`g25.rs`
+- [x] Split the registry: `cases::all()` over `cases.rs` and per-group files `cases/g01.rs`..`g25.rs`
 - [ ] Agents write the 25 group files
 - [ ] Merge the agent branches; coverage and comparison pass

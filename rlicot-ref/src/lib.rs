@@ -1,6 +1,6 @@
 //! rlicot-ref: verification of RLICOT against the Fortran SLICOT reference.
 //!
-//! Each ported routine gets one [`Case`] in [`cases::ALL`]. The comparison
+//! Each ported routine gets one [`Case`] in [`cases::all()`]. The comparison
 //! test (`tests/compare.rs`), the benchmarks (`benches/rust_vs_fortran.rs`)
 //! and the coverage check (`tests/coverage.rs`) all iterate that one list, so
 //! adding a routine means writing one adapter.
