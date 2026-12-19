@@ -18,7 +18,7 @@ pub const CASES: &[Case] = &[
     Case { name: "mb03qy", illegal: &[mb03qy_bad_l as fn() -> Problem], make: mb03qy_make, rust: mb03qy_rust, fortran: mb03qy_fortran, ..Case::DEFAULT },
     Case { name: "mb03rd", sizes: SMALL_SIZES, tol_k: 64.0, illegal: &[mb03rd_bad_pmax as fn() -> Problem], make: mb03rd_make, rust: mb03rd_rust, fortran: mb03rd_fortran, clean: mb03rd_clean, known_mismatch: Some("SORT=C/B with JOBX=U: Fortran reuses SC (overwritten by 1/norm(X(:,J)) after the first block) as the initial distance D when choosing the closest block; Rust always starts from 1/safmin, so different blocks are merged"), ..Case::DEFAULT },
     Case { name: "mb03rx", sizes: SMALL_SIZES, tol_k: 64.0, make: mb03rx_make, rust: mb03rx_rust, fortran: mb03rx_fortran, ..Case::DEFAULT },
-    Case { name: "mb03ry", sizes: MID_SIZES, tol_k: 64.0, illegal: &[mb03ry_bad_c as fn() -> Problem], make: mb03ry_make, rust: mb03ry_rust, fortran: mb03ry_fortran, ..Case::DEFAULT },
+    Case { name: "mb03ry", sizes: MID_SIZES, tol_k: 64.0, make: mb03ry_make, rust: mb03ry_rust, fortran: mb03ry_fortran, ..Case::DEFAULT },
     Case { name: "mb03sd", sizes: SMALL_SIZES, tol_k: 1e4, make: mb03sd_make, rust: mb03sd_rust, fortran: mb03sd_fortran, ..Case::DEFAULT },
     Case { name: "mb03ud", sizes: MID_SIZES, tol_k: 256.0, make: mb03ud_make, rust: mb03ud_rust, fortran: mb03ud_fortran, clean: mb03ud_clean, ..Case::DEFAULT },
     Case { name: "mb03vd", sizes: MID_SIZES, tol_k: 16.0, make: mb03vd_make, rust: mb03vd_rust, fortran: mb03vd_fortran, ..Case::DEFAULT },
@@ -250,6 +250,7 @@ fn mb03rx_fortran(p: &mut Problem) -> Status {
     Status::Ok
 }
 
+// MB03RY does no argument checking (no INFO < 0), so it has no illegal inputs.
 // ---- MB03RY: -A X + X B = C. mats = [A (m x m), B (n x n), C (m x n)]; scalars = [pmax] ----
 
 fn mb03ry_make(n: usize, rng: &mut SmallRng) -> Problem {
@@ -278,15 +279,6 @@ fn mb03ry_fortran(p: &mut Problem) -> Status {
     let mut pmax = p.scalars[0];
     unsafe { ffi::mb03ry_(&mut m, &mut n, &mut pmax, a.as_ptr_mut(), &mut lda, b.as_ptr_mut(), &mut ldb, c.as_ptr_mut(), &mut ldc, &mut info) };
     Status::from_info(info)
-}
-
-/// Purpose: MB03RY with C of 8 rows for M = 9 (Fortran LDC < M, INFO = -9).
-fn mb03ry_bad_c() -> Problem {
-    let mut a = ones(BAD_N, BAD_N);
-    keep_triangle(&mut a, true);
-    let mut b = ones(2, 2);
-    keep_triangle(&mut b, true);
-    Problem { mats: vec![a, b, ones(SHORT, 2)], scalars: vec![1e6], ..Default::default() }
 }
 
 // ---- MB03SD: eigenvalues of a square-reduced Hamiltonian. mats = [A, QG, WR, WI]; ints = [jobscl] ----
