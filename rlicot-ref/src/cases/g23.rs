@@ -12,6 +12,7 @@ pub const CASES: &[Case] = &[
     Case { name: "tb01id", sizes: &[8, 64, 256], illegal: &[tb01id_bad_maxred], make: tb01id_make, rust: tb01id_rust, fortran: tb01id_fortran, ..Case::DEFAULT },
     Case { name: "tb01md", sizes: CUBIC_SIZES, illegal: &[tb01mn_bad_u], make: tb01md_make, rust: tb01md_rust, fortran: tb01md_fortran, tol_k: 16.0, ..Case::DEFAULT },
     Case { name: "tb01nd", sizes: CUBIC_SIZES, illegal: &[tb01mn_bad_u], make: tb01nd_make, rust: tb01nd_rust, fortran: tb01nd_fortran, tol_k: 16.0, ..Case::DEFAULT },
+    Case { name: "tb01yd", illegal: &[tb01yd_bad_b], make: tb01yd_make, rust: tb01yd_rust, fortran: tb01yd_fortran, bitwise: true, ..Case::DEFAULT },
 ];
 
 /// Random sizes 0..=3 for the input/output counts.
@@ -136,4 +137,31 @@ fn tb01nd_fortran(p: &mut Problem) -> Status {
             dwork.as_mut_ptr(), &mut info, 1, 1);
     }
     Status::from_info(info)
+}
+
+// ---- TB01YD: reverse the state order. mats = [A, B, C] ----
+
+fn tb01yd_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let (m, p) = (small(rng), small(rng));
+    Problem { mats: vec![random_mat(rng, n, n), random_mat(rng, n, m), random_mat(rng, p, n)], ..Default::default() }
+}
+
+fn tb01yd_rust(p: &mut Problem) -> Status {
+    let [a, b, c] = &mut p.mats[..] else { unreachable!() };
+    Status::from_result(&tb01::tb01yd(a.as_mut(), b.as_mut(), c.as_mut()))
+}
+
+fn tb01yd_fortran(p: &mut Problem) -> Status {
+    let [a, b, c] = &mut p.mats[..] else { unreachable!() };
+    let (mut n, mut m, mut pp, mut info) = (dim(a.nrows()), dim(b.ncols()), dim(c.nrows()), 0);
+    let (mut lda, mut ldb, mut ldc) = (ld(a), ld(b), ld(c));
+    unsafe {
+        ffi::tb01yd_(&mut n, &mut m, &mut pp, a.as_ptr_mut(), &mut lda, b.as_ptr_mut(), &mut ldb, c.as_ptr_mut(), &mut ldc, &mut info);
+    }
+    Status::from_info(info)
+}
+
+/// B must have 9 rows but has 8: Rust "B", Fortran LDB < N (INFO = -6).
+fn tb01yd_bad_b() -> Problem {
+    Problem { mats: vec![ones(BAD_N, BAD_N), ones(SHORT, 2), ones(2, BAD_N)], ..Default::default() }
 }
