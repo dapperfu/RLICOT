@@ -15,6 +15,7 @@ pub const CASES: &[Case] = &[
     Case { name: "tb01yd", illegal: &[tb01yd_bad_b], make: tb01yd_make, rust: tb01yd_rust, fortran: tb01yd_fortran, bitwise: true, ..Case::DEFAULT },
     Case { name: "tb01xd", illegal: &[tb01xd_bad_kl], make: tb01xd_make, rust: tb01xd_rust, fortran: tb01xd_fortran, clean: tb01xd_clean, bitwise: true, ..Case::DEFAULT },
     Case { name: "tb01ty", make: tb01ty_make, rust: tb01ty_rust, fortran: tb01ty_fortran, bitwise: true, ..Case::DEFAULT },
+    Case { name: "tb01td", sizes: &[8, 64, 256], illegal: &[tb01td_bad_d], make: tb01td_make, rust: tb01td_rust, fortran: tb01td_fortran, ..Case::DEFAULT },
 ];
 
 /// Random sizes 0..=3 for the input/output counts.
@@ -252,4 +253,56 @@ fn tb01ty_fortran(p: &mut Problem) -> Status {
         ffi::tb01ty_(&mut mode, &mut ioff, &mut joff, &mut nrow, &mut ncol, &mut size, x.as_ptr_mut(), &mut ldx, bv.as_ptr_mut());
     }
     Status::Ok
+}
+
+// ---- TB01TD: permute and balance (A, B, C, D). mats = [A, B, C, D, scstat, scin, scout]; ints = [low, igh] ----
+
+fn tb01td_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let (m, p) = (small(rng) + 1, small(rng) + 1);
+    let g = grades(rng, n);
+    // Sparse half the time, so DGEBAL finds rows/columns to permute out.
+    let sparse = rng.random_bool(0.5);
+    let a = Mat::from_fn(n, n, |i, j| {
+        let v = rng.random_range(-1.0..1.0) * g[j] / g[i];
+        if sparse && i > j && rng.random_bool(0.9) { 0.0 } else { v }
+    });
+    let b = Mat::from_fn(n, m, |i, _| rng.random_range(-1.0..1.0) * 10f64.powi(rng.random_range(-4..=4)) / g[i]);
+    let c = Mat::from_fn(p, n, |_, j| rng.random_range(-1.0..1.0) * 10f64.powi(rng.random_range(-4..=4)) * g[j]);
+    let d = random_mat(rng, p, m);
+    Problem { mats: vec![a, b, c, d, Mat::zeros(n, 1), Mat::zeros(m, 1), Mat::zeros(p, 1)], ints: vec![0, 0], ..Default::default() }
+}
+
+fn tb01td_rust(p: &mut Problem) -> Status {
+    let [a, b, c, d, st, si, so] = &mut p.mats[..] else { unreachable!() };
+    let r = tb01::tb01td(a.as_mut(), b.as_mut(), c.as_mut(), d.as_mut());
+    if let Ok(o) = &r {
+        st.col_as_slice_mut(0).copy_from_slice(&o.scstat);
+        si.col_as_slice_mut(0).copy_from_slice(&o.scin);
+        so.col_as_slice_mut(0).copy_from_slice(&o.scout);
+        p.ints = vec![o.low as i32 + 1, o.igh as i32];
+    }
+    Status::from_result(&r)
+}
+
+fn tb01td_fortran(p: &mut Problem) -> Status {
+    let [a, b, c, d, st, si, so] = &mut p.mats[..] else { unreachable!() };
+    let (mut n, mut m, mut pp, mut info) = (dim(a.nrows()), dim(b.ncols()), dim(c.nrows()), 0);
+    let (mut lda, mut ldb, mut ldc, mut ldd) = (ld(a), ld(b), ld(c), ld(d));
+    let (mut low, mut igh) = (0, 0);
+    let mut dwork = vec![0.0; a.nrows().max(1)];
+    unsafe {
+        ffi::tb01td_(&mut n, &mut m, &mut pp, a.as_ptr_mut(), &mut lda, b.as_ptr_mut(), &mut ldb, c.as_ptr_mut(), &mut ldc,
+            d.as_ptr_mut(), &mut ldd, &mut low, &mut igh, st.as_ptr_mut(), si.as_ptr_mut(), so.as_ptr_mut(), dwork.as_mut_ptr(), &mut info);
+    }
+    p.ints = vec![low, igh];
+    Status::from_info(info)
+}
+
+/// D must have p = 9 rows but has 8: Rust "D", Fortran LDD < P (INFO = -11).
+fn tb01td_bad_d() -> Problem {
+    Problem {
+        mats: vec![ones(5, 5), ones(5, 2), ones(BAD_N, 5), ones(SHORT, 2), Mat::zeros(5, 1), Mat::zeros(2, 1), Mat::zeros(BAD_N, 1)],
+        ints: vec![0, 0],
+        ..Default::default()
+    }
 }
