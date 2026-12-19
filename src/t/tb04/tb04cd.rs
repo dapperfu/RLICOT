@@ -30,7 +30,7 @@ pub struct Tb04cd {
 /// Rationale: Same steps as TB04BD (shared `siso_sweep`) without forming polynomials.
 /// Assumptions: `a` `n x n`, `b` `n x m`, `c` `p x n`, `d` `p x m` (`None` is JOBD = 'Z').
 /// On exit `a`, `b`, `c` are as the Fortran leaves them (balanced; `b` columns transformed).
-/// Constraints: `npz >= 1`; an element with more poles than `npz` is IllegalArgument("NPZ")
+/// Constraints: an element with more poles than `npz` is IllegalArgument("NPZ")
 /// (the Fortran would write past the element).
 /// Reference: Req: SSS-TB04CD, plans/20261218_173616_complete-slicot-port.md
 #[allow(clippy::too_many_arguments)]
@@ -45,9 +45,6 @@ pub fn tb04cd(
 ) -> Result<Tb04cd> {
     let n = a.nrows();
     let (m, p) = (b.ncols(), c.nrows());
-    if npz < 1 {
-        return Err(Error::IllegalArgument("NPZ"));
-    }
     if a.ncols() != n {
         return Err(Error::IllegalArgument("A"));
     }
