@@ -1,5 +1,6 @@
 //! AB09 routines.
 
+mod ab09ad;
 mod ab09ax;
 mod ab09bx;
 mod ab09dd;
@@ -10,6 +11,7 @@ mod ab09jv;
 mod ab09jw;
 mod ab09jx;
 mod ab09kx;
+pub use ab09ad::*;
 pub use ab09ax::*;
 pub use ab09bx::*;
 pub use ab09dd::*;
