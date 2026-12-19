@@ -23,6 +23,20 @@ pub struct Gges {
     pub beta: Vec<f64>,
 }
 
+/// Purpose: Aggressive-early-deflation window for faer's blocked QZ.
+/// Rationale: faer's default jumps to a 96-wide window at order 590; its AED
+/// reordering then dominates (a 1024 pencil took over 200 s, 20 s with this cap).
+/// The `n / log2 n` rule used below 590 is kept and capped at 60.
+/// Reference: plans/20261218_173616_complete-slicot-port.md
+extern "C" fn qz_deflation_window(n: usize, _active: usize) -> usize {
+    match n {
+        0..30 => 2,
+        30..60 => 4,
+        60..150 => 10,
+        _ => ((n as f64 / (n as f64).log2()) as usize).min(60),
+    }
+}
+
 /// Purpose: DGGES without ordering: `(A, B) <- (Q'*A*Z, Q'*B*Z)` with A upper
 /// quasi-triangular (standardized 2x2 blocks, B diagonal there) and B upper triangular.
 /// Rationale: faer's QR, generalized Hessenberg and real QZ give the same
@@ -55,7 +69,8 @@ pub fn dgges(mut a: MatMut<'_, f64>, mut b: MatMut<'_, f64>) -> Result<Gges> {
     let mut z = Mat::<f64>::identity(n, n);
     let (mut ar, mut ai, mut be) = (Col::<f64>::zeros(n), Col::<f64>::zeros(n), Col::<f64>::zeros(n));
     let hp = auto!(f64);
-    let sp = auto!(f64);
+    let mut sp: faer::linalg::gevd::GeneralizedSchurParams = auto!(f64);
+    sp.recommended_deflation_window = qz_deflation_window;
     let req = generalized_hessenberg_scratch::<f64>(n, hp).or(hessenberg_to_qz_scratch::<f64>(n, Par::Seq, sp));
     let mut buf = MemBuffer::new(req);
     let stack = MemStack::new(&mut buf);
