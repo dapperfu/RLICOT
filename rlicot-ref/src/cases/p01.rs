@@ -3,7 +3,7 @@
 
 #[allow(unused_imports)]
 use super::*;
-use rlicot::i::ib01::{self, Ib01mdAlg, Ib01mdState, Ib01myBatch, Ib01myConct, Ib01qdJob, Ib01qdJobx0, Ib01rdJob, Meth};
+use rlicot::i::ib01::{self, Ib01mdAlg, Ib01mdState, Ib01myBatch, Ib01myConct, Ib01pdJob, Ib01qdJob, Ib01qdJobx0, Ib01rdJob, Meth};
 
 pub const CASES: &[Case] = &[Case {
     name: "ib01md",
@@ -32,6 +32,15 @@ pub const CASES: &[Case] = &[Case {
     illegal: &[ib01qd_bad_nsmp],
     rust: ib01qd_rust,
     fortran: ib01qd_fortran,
+    ..Case::DEFAULT
+}, Case {
+    name: "ib01pd",
+    sizes: &[8, 64, 256],
+    tol_k: 1e5,
+    make: ib01pd_make,
+    illegal: &[ib01pd_bad_n],
+    rust: ib01pd_rust,
+    fortran: ib01pd_fortran,
     ..Case::DEFAULT
 }];
 
@@ -308,6 +317,138 @@ fn ib01qd_fortran(p: &mut Problem) -> Status {
         p.scalars[1] = dwork[1];
         p.scalars[2] = if withd && m > 0 { dwork[2] } else { 0.0 };
         p.ints[2] = iwarn;
+    }
+    Status::from_info(info)
+}
+
+// ---- IB01PD: mats = [R, A, C, B, D, Q, RY, S, O]; scalars = [tol, rcond1..4];
+// ints = [meth, job, jobcv, nobr, n, m, l, nsmpl, iwarn]. R is input only (not compared).
+
+const PDJOB: [(Ib01pdJob, u8); 4] = [(Ib01pdJob::All, b'A'), (Ib01pdJob::C, b'C'), (Ib01pdJob::B, b'B'), (Ib01pdJob::D, b'D')];
+
+fn ib01pd_make(n: usize, rng: &mut SmallRng) -> Problem {
+    let nobr = 3 + rng.random_range(0..3);
+    let ns = 1 + rng.random_range(0..nobr - 1);
+    let m = rng.random_range(0..3);
+    let l = 1 + rng.random_range(0..2);
+    let meth = rng.random_range(0..2);
+    let nr = 2 * (m + l) * nobr;
+    let nsmp = nr + 2 * nobr + 40 + 4 * n;
+    // Simulated data of a random stable system with output noise.
+    let a = schur_stable(rng, ns);
+    let (b, c, d) = (random_mat(rng, ns, m), random_mat(rng, l, ns), random_mat(rng, l, m));
+    let u = random_mat(rng, nsmp, m);
+    let mut y = Mat::<f64>::zeros(nsmp, l);
+    let mut x = vec![0.0; ns];
+    for t in 0..nsmp {
+        for k in 0..l {
+            let mut v = 0.01 * rng.random_range(-1.0..1.0);
+            for i in 0..ns {
+                v += c[(k, i)] * x[i];
+            }
+            for j in 0..m {
+                v += d[(k, j)] * u[(t, j)];
+            }
+            y[(t, k)] = v;
+        }
+        let mut xn = vec![0.0; ns];
+        for i in 0..ns {
+            for q in 0..ns {
+                xn[i] += a[(i, q)] * x[q];
+            }
+            for j in 0..m {
+                xn[i] += b[(i, j)] * u[(t, j)];
+            }
+        }
+        x = xn;
+    }
+    let mut r = Mat::<f64>::zeros(nr, nr);
+    let mt = if meth == 0 { Meth::Moesp } else { Meth::N4sid };
+    ib01::ib01md(mt, Ib01mdAlg::Qr, Ib01myBatch::One, Ib01myConct::NotConnected, nobr, u.as_ref(), y.as_ref(), r.as_mut(), &mut Ib01mdState::default())
+        .expect("ib01md");
+    ib01::ib01nd(mt, meth == 0, nobr, m, l, r.as_mut(), 0.0).expect("ib01nd");
+    Problem {
+        mats: vec![
+            r,
+            schur_stable(rng, ns),
+            random_mat(rng, l, ns),
+            Mat::zeros(ns, m),
+            Mat::zeros(l, m),
+            Mat::zeros(ns, ns),
+            Mat::zeros(l, l),
+            Mat::zeros(ns, l),
+            Mat::zeros(l * nobr, ns),
+        ],
+        // TOL = 0.9 forces the rank-deficient branches; MOESP only, because the N4SID
+        // one passes MNOBR+N pivots to MB02QY for an N-column problem and its Fortran
+        // result then depends on stale workspace (the Rust port returns INFO = 1 there).
+        scalars: vec![[0.0, 1e-10, 0.9][rng.random_range(0..if meth == 0 { 3 } else { 2 })], 0.0, 0.0, 0.0, 0.0],
+        ints: vec![meth, rng.random_range(0..4), rng.random_range(0..2), nobr as i32, ns as i32, m as i32, l as i32, nsmp as i32, 0],
+    }
+}
+
+fn ib01pd_bad_n() -> Problem {
+    let mut p = ib01pd_make(8, &mut crate::rng(5));
+    p.ints[4] = p.ints[3];
+    let ns = p.ints[4] as usize;
+    let l = p.ints[6] as usize;
+    p.mats[1] = Mat::zeros(ns, ns);
+    p.mats[2] = Mat::zeros(l, ns);
+    p
+}
+
+fn ib01pd_rust(p: &mut Problem) -> Status {
+    let meth = if p.ints[0] == 0 { Meth::Moesp } else { Meth::N4sid };
+    let (job, _) = pick(&PDJOB, p.ints[1]);
+    let co = p.ints[2] == 1;
+    let (nobr, n, m, l, nsmpl) = (p.ints[3] as usize, p.ints[4] as usize, p.ints[5] as usize, p.ints[6] as usize, p.ints[7] as usize);
+    let mut r = p.mats[0].clone();
+    let [_, a, c, b, d, q, ry, s, o] = &mut p.mats[..] else { unreachable!() };
+    match ib01::ib01pd(meth, job, co, nobr, n, m, l, nsmpl, r.as_mut(), a.as_mut(), c.as_mut(), p.scalars[0]) {
+        Ok(out) => {
+            for (dst, src) in [(b, out.b), (d, out.d), (q, out.q), (ry, out.ry), (s, out.s), (o, out.o)] {
+                if let Some(x) = src {
+                    dst.copy_from(&x);
+                }
+            }
+            p.scalars[1..5].copy_from_slice(&out.rcond);
+            p.ints[8] = out.iwarn;
+            Status::Ok
+        }
+        Err(e) => Status::from_result::<()>(&Err(e)),
+    }
+}
+
+fn ib01pd_fortran(p: &mut Problem) -> Status {
+    let (_, meth) = pick(&METH, p.ints[0]);
+    let (_, job) = pick(&PDJOB, p.ints[1]);
+    let jobcv = if p.ints[2] == 1 { b'C' } else { b'N' };
+    let (nobr, n, m, l) = (p.ints[3] as usize, p.ints[4] as usize, p.ints[5] as usize, p.ints[6] as usize);
+    let nr = p.mats[0].nrows();
+    let npl = n + l;
+    let mut ms: Vec<Mat<f64>> = p.mats.iter().map(padded).collect();
+    let mut ldwork = dim(4 * nr * nr + m * nobr * npl * (m * npl + 1) + 4 * m * npl * npl + npl * npl + 64 * (nr + 10) + 1000);
+    let mut dwork = vec![0.0; ldwork as usize];
+    let mut iwork = vec![0i32; 4 * nr + m * npl + 10];
+    let (mut iwarn, mut info) = (0, 0);
+    let mut tol = p.scalars[0];
+    let (mut nobr_, mut n_, mut m_, mut l_, mut nsmpl) = (dim(nobr), dim(n), dim(m), dim(l), p.ints[7]);
+    let lds: Vec<i32> = ms.iter().map(ld).collect();
+    let mut lds = lds;
+    let ptrs: Vec<*mut f64> = ms.iter_mut().map(|x| x.as_ptr_mut()).collect();
+    unsafe {
+        let [ldr, lda, ldc, ldb, ldd, ldq, ldry, lds_, ldo] = &mut lds[..] else { unreachable!() };
+        ffi::ib01pd_(&meth, &job, &jobcv, &mut nobr_, &mut n_, &mut m_, &mut l_, &mut nsmpl, ptrs[0], ldr, ptrs[1], lda, ptrs[2], ldc, ptrs[3], ldb,
+            ptrs[4], ldd, ptrs[5], ldq, ptrs[6], ldry, ptrs[7], lds_, ptrs[8], ldo, &mut tol, iwork.as_mut_ptr(), dwork.as_mut_ptr(), &mut ldwork,
+            &mut iwarn, &mut info, 1, 1, 1);
+    }
+    if info == 0 {
+        for k in 1..9 {
+            let (rr, cc) = p.mats[k].shape();
+            p.mats[k].copy_from(ms[k].as_ref().submatrix(0, 0, rr, cc));
+        }
+        p.scalars[1..5].copy_from_slice(&dwork[1..5]);
+        p.ints[8] = iwarn;
     }
     Status::from_info(info)
 }

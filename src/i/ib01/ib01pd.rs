@@ -521,7 +521,7 @@ pub fn ib01pd(
                 tr(rv(nr2, nr4mn + n, n, l).as_ref(), c.as_mut());
             } else {
                 tr(a.as_ref(), rv(nr2, nr4mn, n, n));
-                tr(c.as_ref(), rv(nr2, nr4mn + n, l, n));
+                tr(c.as_ref(), rv(nr2, nr4mn + n, n, l));
             }
             if m > 0 && withb {
                 dgemm(Trans::No, Trans::No, -1.0, rv(1, nr2, mnobr, n).as_ref(), rv(nr2, nr4mn, n, npl).as_ref(), 1.0, rv(1, nr4mn, mnobr, npl));
