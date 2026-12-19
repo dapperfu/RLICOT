@@ -45,6 +45,14 @@ pub fn dg01md(indi: FourierDir, xr: &mut [f64], xi: &mut [f64]) -> Result<()> {
     if indi == FourierDir::Direct {
         pi2 = -pi2;
     }
+    /*
+     * Purpose: Let the butterfly loop vectorize.
+     * Rationale: Twiddles come from the Fortran recurrence and are stored first, so the butterflies run over contiguous elements.
+     * Assumptions: Each butterfly does the same operations in the same order without FMA, so results are bit-identical to the Fortran loop order.
+     * Reference: Req: SSS-DG01MD, plans/20261218_173616_complete-slicot-port.md
+     */
+    let mut twr = vec![0.0f64; n / 2];
+    let mut twi = vec![0.0f64; n / 2];
     let mut i = 1usize;
     while i < n {
         let l = 2 * i;
@@ -53,21 +61,25 @@ pub fn dg01md(indi: FourierDir, xr: &mut [f64], xi: &mut [f64]) -> Result<()> {
         let h = (0.5 * whelp).sin();
         let wstpr = -2.0 * h * h;
         let (mut wr, mut wi) = (1.0f64, 0.0f64);
-        for j in 1..=i {
-            let mut k = j;
-            while k <= n {
-                let m = k + i;
-                let tr = wr * xr[m - 1] - wi * xi[m - 1];
-                let ti = wr * xi[m - 1] + wi * xr[m - 1];
-                xr[m - 1] = xr[k - 1] - tr;
-                xi[m - 1] = xi[k - 1] - ti;
-                xr[k - 1] += tr;
-                xi[k - 1] += ti;
-                k += l;
-            }
+        for q in 0..i {
+            twr[q] = wr;
+            twi[q] = wi;
             let w = wr;
             wr = wr + wr * wstpr - wi * wstpi;
             wi = wi + w * wstpi + wi * wstpr;
+        }
+        let (twr, twi) = (&twr[..i], &twi[..i]);
+        for (br, bi) in xr.chunks_exact_mut(l).zip(xi.chunks_exact_mut(l)) {
+            let (lr, hr) = br.split_at_mut(i);
+            let (li, hi) = bi.split_at_mut(i);
+            for q in 0..i {
+                let tr = twr[q] * hr[q] - twi[q] * hi[q];
+                let ti = twr[q] * hi[q] + twi[q] * hr[q];
+                hr[q] = lr[q] - tr;
+                hi[q] = li[q] - ti;
+                lr[q] += tr;
+                li[q] += ti;
+            }
         }
         i = l;
     }
