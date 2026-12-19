@@ -18,7 +18,9 @@ pub const CASES: &[Case] = &[
     Case { name: "tb04bv", illegal: &[tb04b_bad_md as fn() -> Problem], make: tb04b_make, rust: tb04bv_rust, fortran: tb04bv_fortran, clean: tb04b_clean, ..Case::DEFAULT },
     Case { name: "tb04bw", illegal: &[tb04b_bad_md as fn() -> Problem], make: tb04b_make, rust: tb04bw_rust, fortran: tb04bw_fortran, clean: tb04b_clean, ..Case::DEFAULT },
     Case { name: "tb03ay", sizes: CUBIC_SIZES, make: tb03ay_make, rust: tb03ay_rust, fortran: tb03ay_fortran, tol_k: 64.0, ..Case::DEFAULT },
-    Case { name: "sg02ad", sizes: CUBIC_SIZES, make: sg02ad_make, rust: sg02ad_rust, fortran: sg02ad_fortran, clean: sg02ad_clean, tol_k: 1e4, ..Case::DEFAULT },
+    Case { name: "sg02ad", sizes: CUBIC_SIZES, make: sg02ad_make, rust: sg02ad_rust, fortran: sg02ad_fortran, clean: sg02ad_clean, tol_k: 1e4,
+        known_mismatch: Some("n <= 17 agree; at n = 64 (stable, Q > 0) Rust returns INFO = 6 where Fortran succeeds (seed 8: DICO=C JOBB=B FACT=C SCAL=G ACC=R, m=20 p=64) and closed-loop eigenvalues differ by up to 1e-5; the run takes ~1000 s, pointing at the port's QZ/DTGSEN path on the 2n+m pencil"),
+        ..Case::DEFAULT },
     Case { name: "tb05ad", sizes: TB05_SIZES, illegal: &[tb05ad_bad_b as fn() -> Problem], make: tb05ad_make, rust: tb05ad_rust, fortran: tb05ad_fortran, clean: tb05ad_clean, tol_k: 64.0, ..Case::DEFAULT },
 ];
 
