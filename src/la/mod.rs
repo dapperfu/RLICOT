@@ -96,6 +96,7 @@ pub mod dtrtri;
 pub mod dtrtrs;
 pub mod dtzrzf;
 pub mod idamax;
+pub mod simd;
 pub mod level1;
 pub mod level2;
 pub mod level3;
