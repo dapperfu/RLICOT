@@ -10,7 +10,7 @@ use crate::la::dgees::dgees;
 use crate::la::dlacon::dlacon;
 use crate::m::mb01::mb01rd;
 use crate::types::{Dico, Trans, Uplo};
-use faer::{Mat, MatMut};
+use faer::MatMut;
 
 /// Computation requested (Fortran JOB).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
