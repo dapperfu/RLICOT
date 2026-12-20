@@ -24,3 +24,9 @@ Find which `known_mismatch` notes in rlicot-ref/src/cases are stale and which ar
 ## Triage (20 seeds)
 - Pass, note stale: mb03qd, mb04iy.
 - Fail: ab07nd, ab08nx, ab13cd, ab13dd, bb01ad, mb02hd, mb03rd, mb03wd, mb04dy, mc01td, nf01bs, sb02ms, sg02ad, tb01td.
+
+## Resolution
+- Stale notes removed: mb03qd, mb04iy.
+- Port bugs fixed: bb01ad (.1D7 read as 1e7), ab07nd (DNORM after DGETRF), sb02ms (DLAPY2), mc01td (DRSCL), mb04dy and tb01td (LAPACK 3.12 DGEBAL), mb03rd (SC carried across blocks), mb02hd (signed LENL).
+- Fortran side wrong, note rewritten: nf01bs (ST = 0, BSM = BSN; hand QR matches Rust).
+- Still open, notes confirmed accurate: ab08nx, ab13cd, ab13dd, mb03wd, sg02ad.
