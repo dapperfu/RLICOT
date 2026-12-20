@@ -28,10 +28,14 @@ pub fn mc01rd(alpha: f64, p1: &[f64], p2: &[f64], p3: &[f64]) -> Vec<f64> {
     if p.len() < n {
         p.resize(n, 0.0);
     }
+    // Reference: plans/20261219_184953_simd-vectorization.md
+    // Convolution as contiguous dots against the reversed p2.
+    let p2r: Vec<f64> = p2.iter().rev().copied().collect();
     for (i, pi) in p.iter_mut().enumerate().take(n) {
         let lo = i.saturating_sub(p2.len() - 1);
         let hi = i.min(p1.len() - 1);
-        let s: f64 = (lo..=hi).map(|j| p1[j] * p2[i - j]).sum();
+        let start = p2.len() - 1 - (i - lo);
+        let s = crate::la::simd::dot(&p1[lo..=hi], &p2r[start..start + hi - lo + 1]);
         *pi += s;
     }
     let d = trimmed(&p).len();
