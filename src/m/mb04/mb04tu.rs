@@ -9,14 +9,11 @@ use faer::ColMut;
 pub fn mb04tu(x: ColMut<'_, f64>, y: ColMut<'_, f64>, c: f64, s: f64) {
     assert_eq!(x.nrows(), y.nrows());
     // Reference: plans/20261219_184953_simd-vectorization.md
-    crate::la::simd::with_col_mut(x, |xs| {
-        crate::la::simd::with_col_mut(y, |ys| {
-            for (xi, yi) in xs.iter_mut().zip(ys.iter_mut()) {
-                let t = c * *yi - s * *xi;
-                *yi = c * *xi + s * *yi;
-                *xi = t;
-            }
-        });
+    // Reference: plans/20261220_092515_simd-slowdown-fixes.md
+    crate::la::simd::zip_col(x, y, |xi, yi| {
+        let t = c * *yi - s * *xi;
+        *yi = c * *xi + s * *yi;
+        *xi = t;
     });
 }
 
