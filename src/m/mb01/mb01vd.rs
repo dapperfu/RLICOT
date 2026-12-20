@@ -26,21 +26,30 @@ pub fn mb01vd(
         return Err(Error::IllegalArgument("C"));
     }
     // Reference: plans/20261219_184953_simd-vectorization.md
+    // Reference: plans/20261220_092515_simd-slowdown-fixes.md
     // Each (ia, ja, jb) block is a contiguous mb-long segment of column j of c.
     for ja in 0..na {
         for jb in 0..nb {
             let j = ja * nb + jb;
-            let bcol = crate::la::simd::mat_col(ob, jb);
+            let bcol = ob.col(jb);
             for ia in 0..ma {
                 let aij = if alpha == 0.0 { 0.0 } else { alpha * oa[(ia, ja)] };
-                crate::la::simd::with_mat_col(c.as_mut(), j, |col| {
-                    let seg = &mut col[ia * mb..(ia + 1) * mb];
-                    for (ci, bi) in seg.iter_mut().zip(bcol.iter()) {
-                        let old = if beta == 0.0 { 0.0 } else { beta * *ci };
-                        let prod = if alpha == 0.0 { 0.0 } else { aij * bi };
-                        *ci = prod + old;
+                let mut seg = c.as_mut().col_mut(j).subrows_mut(ia * mb, mb);
+                if let Some(bs) = bcol.try_as_col_major() {
+                    if let Some(cs) = seg.as_mut().try_as_col_major_mut() {
+                        for (ci, bi) in cs.as_slice_mut().iter_mut().zip(bs.as_slice()) {
+                            let old = if beta == 0.0 { 0.0 } else { beta * *ci };
+                            let prod = if alpha == 0.0 { 0.0 } else { aij * bi };
+                            *ci = prod + old;
+                        }
+                        continue;
                     }
-                });
+                }
+                for i in 0..mb {
+                    let old = if beta == 0.0 { 0.0 } else { beta * seg[i] };
+                    let prod = if alpha == 0.0 { 0.0 } else { aij * bcol[i] };
+                    seg[i] = prod + old;
+                }
             }
         }
     }
