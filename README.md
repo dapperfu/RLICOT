@@ -140,15 +140,15 @@ reference BLAS/LAPACK 3.12. **Ratio** = Rust time / Fortran time (below 1 means 
 Each routine was run in Rust and in Fortran on the same seeded inputs: sizes 0, 1, 2, 3, 5,
 17 and 64, with 20 seeds each. The error is the worst case over all runs, measured as
 max |Rust − Fortran| / max(max |Fortran|, 1) for each output and taking the largest.
-All 415 measured routines are in [`docs/rel_error.csv`](docs/rel_error.csv).
+All 418 measured routines are in [`docs/rel_error.csv`](docs/rel_error.csv).
 
 | Result | Routines |
 |---|---:|
 | Bit-identical (error 0) | 126 |
-| Below 1e-12 | 248 |
-| 1e-12 to 1e-5 | 40 |
+| Below 1e-12 | 250 |
+| 1e-12 to 1e-5 | 41 |
 | Above 1e-5 | 1 (`ib03ad`, 1.8e-5) |
-| Skipped: documented known mismatch | 6 |
+| Skipped: documented known mismatch | 3 |
 
 The full comparison suite (`RLICOT_REF_SEEDS=20 cargo test -p rlicot-ref`) passes.
 
@@ -198,8 +198,17 @@ Plans: [`plans/20261219_194558_debug-mb04vd-mb04ty-sb08cd.md`](plans/20261219_19
   its note described was real: it panicked on an empty reflector, now fixed.
 - **1 Fortran-side difference:** `nf01bs` with ST = 0 and BSM = BSN, where a hand-computed
   block QR matches the Rust result.
-- **5 still open:** `ab08nx` (row-pivoted RQ), `ab13cd` and `ab13dd` (peak searches stop at
-  different peaks), `mb03wd` (periodic Schur 2×2 blocks), `sg02ad` (n = 64 QZ path).
+- **5 debugged afterwards** ([plan](plans/20261219_221701_debug-ab08nx-mb03wd-sg02ad-ab13cd-ab13dd.md)):
+  - `sg02ad`: faer's aggressive early deflation in QZ returned eigenvalues 3e-3 off on an
+    order-128 pencil (LAPACK: 2e-14). `dgges` now uses a deflation window of 2 for orders 60–149.
+  - `mb03wd`: the port tested DLANV2's input instead of its in-place output and left a 2e-17
+    subdiagonal; also an index underflow that panicked in debug builds. The comparison now
+    allows the basis freedom MB03WD leaves (signs, rotations inside 2×2 blocks).
+  - `ab08nx`: with TOL = 0 a rank decision fell on rounding noise; the case now gives TOL.
+  - `ab13cd`: still skipped. SB02CX's absolute `|Re| < 100·eps` test rejects truly imaginary
+    Hamiltonian eigenvalues (real parts 8e-14), so both sides stop below the true peak.
+  - `ab13dd`: still skipped. On every failing seed Rust equals the true peak from a dense
+    frequency grid and Fortran returns a lower local peak (up to 1.3% low).
 
 Each note in `rlicot-ref/src/cases/` states the verified cause. See
 [`plans/20261219_211924_check-known-mismatches.md`](plans/20261219_211924_check-known-mismatches.md).
@@ -250,7 +259,7 @@ python3 tools/bench_report.py
 
 ## Status
 
-This is a research prototype. The 20-seed Fortran comparison passes, with 6 routines
+This is a research prototype. The 20-seed Fortran comparison passes, with 3 routines
 skipped for documented mismatches (see Accuracy above). The API mirrors SLICOT's Fortran calling conventions and is not yet
 idiomatic Rust. Check results for your own problem before relying on them in production.
 
