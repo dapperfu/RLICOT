@@ -2,11 +2,13 @@
 //! Only the `uplo` triangle of `a` is read; with `Diag::Unit` its diagonal is not referenced.
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
+use crate::la::{dtrsv::trsv_slice, simd};
 use crate::types::{Diag, Side, Trans, Uplo};
 use faer::{MatMut, MatRef};
 
 /// DTRSM: overwrite `b` with `alpha * inv(op(a)) * b` (`Side::Left`) or
 /// `alpha * b * inv(op(a))` (`Side::Right`). No singularity test is made.
+/// Reference: plans/20261219_184953_simd-vectorization.md
 pub fn dtrsm(
     side: Side,
     uplo: Uplo,
@@ -23,60 +25,34 @@ pub fn dtrsm(
     }
     if alpha != 1.0 {
         for j in 0..b.ncols() {
-            for i in 0..b.nrows() {
-                b[(i, j)] *= alpha;
-            }
+            simd::with_mat_col(b.as_mut(), j, |c| simd::scal(alpha, c));
         }
     }
     match side {
         Side::Left => {
             assert_eq!(a.nrows(), b.nrows());
             for c in 0..b.ncols() {
-                let x = solve_col(uplo, ta, diag, a, (0..b.nrows()).map(|i| b[(i, c)]).collect());
-                for (i, v) in x.into_iter().enumerate() {
-                    b[(i, c)] = v;
-                }
+                simd::with_mat_col(b.as_mut(), c, |x| trsv_slice(uplo, ta, diag, a, x, false));
             }
         }
         Side::Right => {
-            // x * op(a) = b  <=>  op(a)^T x^T = b^T.
+            // x * op(a) = b  <=>  op(a)^T x^T = b^T; rows of b are strided, so
+            // each is solved in one reused buffer.
             assert_eq!(a.nrows(), b.ncols());
             let tt = if ta == Trans::No { Trans::Yes } else { Trans::No };
+            let mut x = vec![0.0; b.ncols()];
             for r in 0..b.nrows() {
-                let x = solve_col(uplo, tt, diag, a, (0..b.ncols()).map(|j| b[(r, j)]).collect());
-                for (j, v) in x.into_iter().enumerate() {
-                    b[(r, j)] = v;
+                for (j, v) in x.iter_mut().enumerate() {
+                    *v = b[(r, j)];
+                }
+                trsv_slice(uplo, tt, diag, a, &mut x, false);
+                for (j, v) in x.iter().enumerate() {
+                    b[(r, j)] = *v;
                 }
             }
         }
         Side::Both => panic!("dtrsm: Side::Both is not a valid side"),
     }
-}
-
-/// Solve `op(a) x = rhs` for one vector by substitution.
-pub(crate) fn solve_col(uplo: Uplo, ta: Trans, diag: Diag, a: MatRef<'_, f64>, mut x: Vec<f64>) -> Vec<f64> {
-    let n = a.nrows();
-    let el = |i: usize, j: usize| if ta == Trans::No { a[(i, j)] } else { a[(j, i)] };
-    // Effective upper triangle when (Upper, No) or (Lower, Yes).
-    let upper = (uplo == Uplo::Upper) == (ta == Trans::No);
-    if upper {
-        for i in (0..n).rev() {
-            let mut s = x[i];
-            for j in i + 1..n {
-                s -= el(i, j) * x[j];
-            }
-            x[i] = if diag == Diag::Unit { s } else { s / el(i, i) };
-        }
-    } else {
-        for i in 0..n {
-            let mut s = x[i];
-            for j in 0..i {
-                s -= el(i, j) * x[j];
-            }
-            x[i] = if diag == Diag::Unit { s } else { s / el(i, i) };
-        }
-    }
-    x
 }
 
 #[cfg(test)]
