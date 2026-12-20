@@ -3,6 +3,7 @@
 
 use crate::error::{Error, Result};
 use crate::la::aux::{PRECISION, SAFE_MIN};
+use crate::la::simd::{axpy, mat_col, with_mat_col};
 use faer::{MatMut, MatRef};
 
 /// Purpose: Compute `y(:, k) = b2_k + sum_j ws_k(j) * tanh(W_k' z(i,:)' + b1_k(j))`
@@ -32,18 +33,23 @@ pub fn nf01ay(ipar: &[i32], wb: &[f64], z: MatRef<'_, f64>, mut y: MatMut<'_, f6
     }
     let sml = SAFE_MIN / PRECISION;
     let (smlnum, bignum) = (sml.ln(), (1.0 / sml).ln());
-    let mut act = vec![0.0; nn];
+    // Reference: plans/20261219_184953_simd-vectorization.md
+    // Sums run across samples (contiguous columns of z), keeping each
+    // sample's summation order over p and j.
+    let zc: Vec<_> = (0..nz).map(|p| mat_col(z, p)).collect();
+    let (mut s, mut act, mut acc) = (vec![0.0; nsmp], vec![0.0; nsmp], vec![0.0; nsmp]);
     for k in 0..l {
         let w = &wb[k * ldwb..(k + 1) * ldwb];
         let (ws, b1, b2) = (&w[nz * nn..nz * nn + nn], &w[nz * nn + nn..nz * nn + 2 * nn], w[nz * nn + 2 * nn]);
-        for i in 0..nsmp {
-            for j in 0..nn {
-                let mut s = 0.0;
-                for p in 0..nz {
-                    s += w[p + j * nz] * z[(i, p)];
-                }
-                let df = -2.0 * s - 2.0 * b1[j];
-                act[j] = if df.abs() >= bignum {
+        acc.fill(0.0);
+        for j in 0..nn {
+            s.fill(0.0);
+            for p in 0..nz {
+                axpy(w[p + j * nz], &zc[p], &mut s);
+            }
+            for (a, &sv) in act.iter_mut().zip(&s) {
+                let df = -2.0 * sv - 2.0 * b1[j];
+                *a = if df.abs() >= bignum {
                     if df > 0.0 { -1.0 } else { 1.0 }
                 } else if df.abs() <= smlnum {
                     0.0
@@ -51,8 +57,13 @@ pub fn nf01ay(ipar: &[i32], wb: &[f64], z: MatRef<'_, f64>, mut y: MatMut<'_, f6
                     2.0 / (1.0 + df.exp()) - 1.0
                 };
             }
-            y[(i, k)] = ws.iter().zip(&act).map(|(a, b)| a * b).sum::<f64>() + b2;
+            axpy(ws[j], &act, &mut acc);
         }
+        with_mat_col(y.as_mut(), k, |c| {
+            for (cv, a) in c.iter_mut().zip(&acc) {
+                *cv = a + b2;
+            }
+        });
     }
     Ok(())
 }
