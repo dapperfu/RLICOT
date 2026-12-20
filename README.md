@@ -136,42 +136,51 @@ reference BLAS/LAPACK 3.12. **Ratio** = Rust time / Fortran time (below 1 means 
 ## Accuracy: Rust vs Fortran
 
 Each routine was run in Rust and in Fortran on the same seeded inputs: sizes 0, 1, 2, 3, 5,
-17 and 64, with 5 seeds each. The error is the worst case over all runs, measured as
+17 and 64, with 20 seeds each. The error is the worst case over all runs, measured as
 max |Rust − Fortran| / max(max |Fortran|, 1) for each output and taking the largest.
 All 392 measured routines are in [`docs/rel_error.csv`](docs/rel_error.csv).
 
 | Result | Routines |
 |---|---:|
-| Bit-identical (error 0) | 88 |
-| Below 1e-12 | 285 |
-| 1e-12 to 1e-5 | 16 |
-| Order 1 (real disagreement) | 3 |
+| Bit-identical (error 0) | 122 |
+| Below 1e-12 | 234 |
+| 1e-12 to 1e-5 | 35 |
+| Order 1 | 1 |
 | Skipped: documented known mismatch | 16 |
 
 ### Five worst
 
 | Routine | What it does | Worst relative error | At |
 |---|---|---:|---|
-| `mb04vd` | Upper block-triangular form of a pencil | 2.0 | n=17 |
-| `mb04ty` | Pencil triangularization step | 0.97 | n=64 |
-| `sb08cd` | Left coprime factorization (inner denominator) | 0.81 | n=5 |
-| `nf01bb` / `nf01bf` | Wiener-system Jacobian / residual | 6.9e-6 | n=17 |
-| `nf01bd` | Wiener-system Jacobian | 3.4e-7 | n=64 |
+| `md03ad` | Levenberg-Marquardt nonlinear least squares | 0.60 | n=1, seed 11 |
+| `nf01bb` / `nf01bf` | Wiener-system model helpers (NF01 chapter) | 5.2e-6 | n=17 |
+| `nf01bd` | Wiener-system Jacobian | 1.7e-6 | n=17 |
+| `tg01id` | Observability staircase form of a descriptor system | 4.4e-10 | n=64 |
+| `sb10dd` | Discrete-time H∞ controller | 3.3e-10 | n=5 |
 
-The first three fail the regular comparison test (`cargo test -p rlicot-ref`) too: on
-some seeds Rust and Fortran return different structure indices or factors. They are
-open bugs, not rounding. The `nf01*` errors come from finite-difference Jacobians,
-where small differences are expected and the test's tolerance allows them.
+`md03ad` is an iterative optimizer: at that one seed Rust stops after 33 iterations and
+Fortran after 35, so the final iterates differ. That has not been investigated yet. The
+`nf01*` errors come from finite-difference Jacobians, where small differences are expected.
+
+Three routines that showed order-1 errors in an earlier run (`mb04vd`, `mb04ty`, `sb08cd`)
+were debugged with gdb against the Fortran. None was a port bug: two were equally valid
+Schur bases (a rotated 2×2 block, a ±1 sign change of states), and two were test inputs
+whose rank decisions or rotations fell at rounding level. The comparison cases were
+fixed; see [`plans/20261219_194558_debug-mb04vd-mb04ty-sb08cd.md`](plans/20261219_194558_debug-mb04vd-mb04ty-sb08cd.md).
+
+With 20 seeds the regular comparison test (`cargo test -p rlicot-ref`) still reports five
+failures: `md03ad` above, and `mb03vd`, `mb04xd`, `tg01id` and `ab09cx`, which exceed
+their tolerance by a small margin, at errors from 1e-13 to 1e-10.
 
 The 16 skipped routines (`ab07nd`, `ab08nx`, `ab13cd`, `ab13dd`, `bb01ad`, `mb02hd`,
 `mb03qd`, `mb03rd`, `mb03wd`, `mb04dy`, `mb04iy`, `mc01td`, `nf01bs`, `sb02ms`, `sg02ad`,
 `tb01td`) carry a `known_mismatch` note in `rlicot-ref/src/cases/` that explains the
-disagreement. Riccati solvers that agree, such as `sb02md` and `sb02od`, are at about 1e-11.
+disagreement.
 
 Regenerate the CSV (about 9 minutes):
 
 ```bash
-cargo test -p rlicot-ref --release --test rel_error -- --ignored
+RLICOT_REF_SEEDS=20 cargo test -p rlicot-ref --release --test rel_error -- --ignored
 ```
 
 ## Layout
@@ -214,8 +223,9 @@ python3 tools/bench_report.py
 
 ## Status
 
-This is a research prototype. Most routines match the Fortran reference to rounding, but
-3 disagree and 16 have documented mismatches (see Accuracy above). The API mirrors SLICOT's Fortran calling conventions and is not yet
+This is a research prototype. Most routines match the Fortran reference to rounding; 1 differs
+at order 1, 4 slightly exceed their test tolerance, and 16 have documented mismatches
+(see Accuracy above). The API mirrors SLICOT's Fortran calling conventions and is not yet
 idiomatic Rust. Check results for your own problem before relying on them in production.
 
 ## License
