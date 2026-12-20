@@ -42,7 +42,9 @@ pub(crate) fn check_dims(
 /// Assumptions: `a` is `n x n`, `b` is `n x m`, `c` is `np x n`, `d` is `np x m`;
 /// `m = m1 + ncon`, `np = np1 + nmeas`. D22 is not referenced. `tol <= 0` means sqrt(EPS).
 /// Constraints: INFO = 1..4 map to `Error::Computation` (RCOND is not returned then);
-/// INFO = 5 (SVD failure) likewise.
+/// INFO = 5 (SVD failure) likewise. The D12 and D21 rank tests fail when RCOND is NaN,
+/// which is sigma_min / sigma_max = 0/0 for a zero block: the Fortran tests
+/// `RCOND <= TOLL`, so a zero D12 or D21 passed and INFO 3/4 never fired.
 /// Reference: Req: SSS-SB10PD, plans/20261218_173616_complete-slicot-port.md
 pub fn sb10pd(
     ncon: usize,
@@ -93,7 +95,9 @@ pub fn sb10pd(
     // D12 = U12 S12 V12'.
     let r = dgesvd_full(d.as_ref().submatrix(0, m1, np1, m2)).ok_or(svd_fail.clone())?;
     let rc1 = r.s[m2 - 1] / r.s[0];
-    if rc1 <= toll {
+    // Rationale: `!(rc > toll)` also rejects NaN from a zero block.
+    // Reference: Req: SSS-SB10PD
+    if !(rc1 > toll) {
         return Err(Error::Computation { info: 3, reason: "D12 has not full column rank" });
     }
     // Q12 = [U12(:, m2..) U12(:, ..m2)].
@@ -113,7 +117,7 @@ pub fn sb10pd(
     // D21 = U21 S21 V21'.
     let r = dgesvd_full(d.as_ref().submatrix(np1, 0, np2, m1)).ok_or(svd_fail)?;
     let rc2 = r.s[np2 - 1] / r.s[0];
-    if rc2 <= toll {
+    if !(rc2 > toll) {
         return Err(Error::Computation { info: 4, reason: "D21 has not full row rank" });
     }
     // Q21 = [V21'(np2.., :); V21'(..np2, :)].
@@ -193,5 +197,21 @@ mod tests {
         let mut b = mat![[0.0, 1.0]];
         let e = sb10pd(1, 1, a.as_ref(), b.as_mut(), c.as_mut(), d.as_mut(), 0.0).unwrap_err();
         assert!(matches!(e, Error::Computation { info: 2, .. }));
+    }
+
+    #[test]
+    fn zero_d12_d21_blocks_are_rank_deficient() {
+        // sigma_min / sigma_max of a zero block is 0/0 = NaN, which must not pass.
+        let a = mat![[-1.0]];
+        let mut b = mat![[1.0, 1.0]];
+        let mut c = mat![[1.0], [1.0]];
+        let mut d = mat![[0.0, 0.0], [1.0, 0.0]];
+        let e = sb10pd(1, 1, a.as_ref(), b.as_mut(), c.as_mut(), d.as_mut(), 0.0).unwrap_err();
+        assert_eq!(e, Error::Computation { info: 3, reason: "D12 has not full column rank" });
+        let mut b = mat![[1.0, 1.0]];
+        let mut c = mat![[1.0], [1.0]];
+        let mut d = mat![[0.0, 1.0], [0.0, 0.0]];
+        let e = sb10pd(1, 1, a.as_ref(), b.as_mut(), c.as_mut(), d.as_mut(), 0.0).unwrap_err();
+        assert_eq!(e, Error::Computation { info: 4, reason: "D21 has not full row rank" });
     }
 }
