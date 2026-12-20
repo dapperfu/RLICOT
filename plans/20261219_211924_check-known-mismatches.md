@@ -17,6 +17,10 @@ Find which `known_mismatch` notes in rlicot-ref/src/cases are stale and which ar
 ## TODOs
 - [x] Save this plan to plans/
 - [x] Add RLICOT_REF_KNOWN switch to tests/compare.rs
-- [ ] Triage all 16 with 20 seeds
+- [x] Triage all 16 with 20 seeds
 - [ ] Resolve each failing case
 - [ ] Refresh docs/rel_error.csv and README
+
+## Triage (20 seeds)
+- Pass, note stale: mb03qd, mb04iy.
+- Fail: ab07nd, ab08nx, ab13cd, ab13dd, bb01ad, mb02hd, mb03rd, mb03wd, mb04dy, mc01td, nf01bs, sb02ms, sg02ad, tb01td.
