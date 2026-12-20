@@ -10,6 +10,7 @@ use faer::{c64, MatMut};
 /// Purpose: Complex LU needed by frequency-response routines (TC05AD).
 /// Rationale: Pivot order follows LAPACK so condition estimates match.
 /// Reference: plans/20261218_173616_complete-slicot-port.md
+/// Reference: plans/20261219_184953_simd-vectorization.md
 pub fn zgetrf(mut a: MatMut<'_, c64>) -> (Vec<usize>, Option<usize>) {
     let (m, n) = (a.nrows(), a.ncols());
     let cabs1 = |z: c64| z.re.abs() + z.im.abs();
@@ -40,13 +41,33 @@ pub fn zgetrf(mut a: MatMut<'_, c64>) -> (Vec<usize>, Option<usize>) {
         }
         for c in j + 1..n {
             let t = a[(j, c)];
-            for i in j + 1..m {
-                let l = a[(i, j)];
-                a[(i, c)] -= l * t;
-            }
+            rank1_col(a.as_mut(), t, j, c, j + 1);
         }
     }
     (ipiv, info)
+}
+
+/// Purpose: `a[r0.., dst] -= a[r0.., src] * t` over contiguous column slices.
+/// Rationale: same complex operations in the same order, so bit-identical, but
+/// without per-element bounds checks; strided views use the indexed loop.
+/// Reference: plans/20261219_184953_simd-vectorization.md
+fn rank1_col(a: MatMut<'_, c64>, t: c64, src: usize, dst: usize, r0: usize) {
+    let len = a.nrows() - r0;
+    let (x, y) = a.two_cols_mut(src, dst);
+    let (x, mut y) = (x.subrows_mut(r0, len), y.subrows_mut(r0, len));
+    match (x.as_ref().try_as_col_major(), y.as_mut().try_as_col_major_mut()) {
+        (Some(x), Some(y)) => {
+            for (yi, l) in y.as_slice_mut().iter_mut().zip(x.as_slice()) {
+                *yi -= *l * t;
+            }
+        }
+        _ => {
+            for i in 0..len {
+                let l = x[i];
+                y[i] -= l * t;
+            }
+        }
+    }
 }
 
 #[cfg(test)]
