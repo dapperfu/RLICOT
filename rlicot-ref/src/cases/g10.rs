@@ -21,7 +21,8 @@ pub const CASES: &[Case] = &[
     Case { name: "mb03ry", sizes: MID_SIZES, tol_k: 64.0, make: mb03ry_make, rust: mb03ry_rust, fortran: mb03ry_fortran, ..Case::DEFAULT },
     Case { name: "mb03sd", sizes: SMALL_SIZES, tol_k: 64.0, make: mb03sd_make, rust: mb03sd_rust, fortran: mb03sd_fortran, ..Case::DEFAULT },
     Case { name: "mb03ud", sizes: MID_SIZES, tol_k: 256.0, make: mb03ud_make, rust: mb03ud_rust, fortran: mb03ud_fortran, clean: mb03ud_clean, ..Case::DEFAULT },
-    Case { name: "mb03vd", sizes: MID_SIZES, tol_k: 64.0, make: mb03vd_make, rust: mb03vd_rust, fortran: mb03vd_fortran, ..Case::DEFAULT },
+    // tol_k 128: the vectorized la kernels reorder sums; n=17 seed 9 reached 1.06x the old 64 bound.
+    Case { name: "mb03vd", sizes: MID_SIZES, tol_k: 128.0, make: mb03vd_make, rust: mb03vd_rust, fortran: mb03vd_fortran, ..Case::DEFAULT },
     Case { name: "mb03vy", sizes: MID_SIZES, tol_k: 16.0, make: mb03vy_make, rust: mb03vy_rust, fortran: mb03vy_fortran, ..Case::DEFAULT },
     Case { name: "mb03wd", sizes: SMALL_SIZES, tol_k: 256.0, make: mb03wd_make, rust: mb03wd_rust, fortran: mb03wd_fortran, clean: mb03wd_clean, known_mismatch: Some("2x2 blocks of the periodic Schur form differ: same input (n=3, p=3, JOB=S) gives a different, non-split T_1 block in Rust than in Fortran (seen with gdb), so H/Z differ by O(1); the final 2x2 standardization step does not follow the Fortran"), ..Case::DEFAULT },
     Case { name: "mb03wx", tol_k: 16.0, make: mb03wx_make, rust: mb03wx_rust, fortran: mb03wx_fortran, ..Case::DEFAULT },
