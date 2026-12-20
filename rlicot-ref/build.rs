@@ -62,10 +62,28 @@ fn main() {
     link(&out);
 }
 
-/// Link libslicot.a from `dir` plus the reference BLAS/LAPACK and gfortran runtimes.
+/// Purpose: Link libslicot.a from `dir` plus the reference BLAS/LAPACK and gfortran runtimes.
+/// Rationale: liblapack.so.3 resolves through Debian alternatives, which switch to OpenBLAS when it is
+/// installed; its different rounding flips rank decisions in the Fortran reference. A run path to the
+/// reference library directories makes the loader pick them first.
+/// Assumptions: The reference libraries live in RLICOT_REF_BLAS_DIR / RLICOT_REF_LAPACK_DIR, by default the
+/// Debian/Ubuntu x86_64 locations. LD_LIBRARY_PATH still overrides the run path.
+/// Reference: Req: SRS-VERIF-001, plans/20261218_172025_fortran-comparison-and-benchmark-harness.md
 fn link(dir: &Path) {
     println!("cargo:rustc-link-search=native={}", dir.display());
     println!("cargo:rustc-link-lib=static=slicot");
+    let refdir = |var: &str, default: &str, lib: &str| {
+        println!("cargo:rerun-if-env-changed={var}");
+        let d = PathBuf::from(std::env::var_os(var).unwrap_or_else(|| default.into()));
+        assert!(d.join(lib).is_file(), "reference {lib} not found in {} (set {var})", d.display());
+        d
+    };
+    let blas = refdir("RLICOT_REF_BLAS_DIR", "/usr/lib/x86_64-linux-gnu/blas", "libblas.so.3");
+    let lapack = refdir("RLICOT_REF_LAPACK_DIR", "/usr/lib/x86_64-linux-gnu/lapack", "liblapack.so.3");
+    for d in [&lapack, &blas] {
+        println!("cargo:rustc-link-search=native={}", d.display());
+        println!("cargo:rustc-link-arg=-Wl,-rpath,{}", d.display());
+    }
     // Versioned sonames: Debian/Ubuntu ship them with the runtime packages,
     // while the unversioned libblas.so/liblapack.so need the -dev packages.
     for lib in ["liblapack.so.3", "libblas.so.3", "libgfortran.so.5"] {
