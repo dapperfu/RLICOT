@@ -16,7 +16,7 @@ pub const CASES: &[Case] = &[
     Case { name: "mb04dy", known_mismatch: Some("Symplectic scaling: Rust dgebal_scale ports the older DGEBAL (SCLFAC=8, off-diagonal 1-norm sums); the linked LAPACK 3.12 DGEBAL uses a different algorithm, so D, A and QG differ"), illegal: &[mb04dy_bad_qg as fn() -> Problem], make: mb04dy_make, rust: mb04dy_rust, fortran: mb04dy_fortran, ..Case::DEFAULT },
     Case { name: "mb04gd", sizes: CUBIC_SIZES, tol_k: 16.0, make: mb04gd_make, rust: mb04gd_rust, fortran: mb04gd_fortran, ..Case::DEFAULT },
     Case { name: "mb04id", sizes: CUBIC_SIZES, tol_k: 16.0, illegal: &[mb04id_bad_b as fn() -> Problem], make: mb04id_make, rust: mb04id_rust, fortran: mb04id_fortran, ..Case::DEFAULT },
-    Case { name: "mb04iy", known_mismatch: Some("Rust panics at src/m/mb04/mb04iy.rs:48 (v[0] = 1.0 on an empty vector) when p == nq and k > 0; Fortran calls DLARF with length 0, a no-op"), sizes: CUBIC_SIZES, tol_k: 16.0, illegal: &[mb04iy_bad_k as fn() -> Problem], make: mb04iy_make, rust: mb04iy_rust, fortran: mb04iy_fortran, ..Case::DEFAULT },
+    Case { name: "mb04iy", sizes: CUBIC_SIZES, tol_k: 16.0, illegal: &[mb04iy_bad_k as fn() -> Problem], make: mb04iy_make, rust: mb04iy_rust, fortran: mb04iy_fortran, ..Case::DEFAULT },
     Case { name: "mb04jd", sizes: CUBIC_SIZES, tol_k: 16.0, make: mb04jd_make, rust: mb04jd_rust, fortran: mb04jd_fortran, ..Case::DEFAULT },
     Case { name: "mb04kd", sizes: CUBIC_SIZES, tol_k: 16.0, make: mb04kd_make, rust: mb04kd_rust, fortran: mb04kd_fortran, ..Case::DEFAULT },
     Case { name: "mb04ld", sizes: CUBIC_SIZES, tol_k: 16.0, make: mb04ld_make, rust: mb04ld_rust, fortran: mb04ld_fortran, ..Case::DEFAULT },
