@@ -10,8 +10,19 @@ use std::borrow::Cow;
 const LANES: usize = 8;
 
 /// `x^T y` with `LANES` interleaved partial sums combined pairwise.
+/// Below `LANES` elements it is a plain sequential loop (the same sum the
+/// lane code gives there), so short vectors skip the lane setup.
+/// Reference: plans/20261220_092515_simd-slowdown-fixes.md
+#[inline]
 pub fn dot(x: &[f64], y: &[f64]) -> f64 {
     assert_eq!(x.len(), y.len());
+    if x.len() < LANES {
+        let mut s = 0.0;
+        for (a, b) in x.iter().zip(y) {
+            s += a * b;
+        }
+        return s;
+    }
     let mut acc = [0.0; LANES];
     let (xc, xr) = x.split_at(x.len() - x.len() % LANES);
     let (yc, yr) = y.split_at(xc.len());
@@ -28,6 +39,7 @@ pub fn dot(x: &[f64], y: &[f64]) -> f64 {
 }
 
 /// `y += alpha * x`, elementwise.
+#[inline]
 pub fn axpy(alpha: f64, x: &[f64], y: &mut [f64]) {
     assert_eq!(x.len(), y.len());
     for (yi, xi) in y.iter_mut().zip(x) {
@@ -36,6 +48,7 @@ pub fn axpy(alpha: f64, x: &[f64], y: &mut [f64]) {
 }
 
 /// `x *= alpha`, elementwise.
+#[inline]
 pub fn scal(alpha: f64, x: &mut [f64]) {
     for xi in x {
         *xi *= alpha;
@@ -45,6 +58,7 @@ pub fn scal(alpha: f64, x: &mut [f64]) {
 /// `x^T y` over faer columns.
 /// Rationale: unit-stride views use the slice kernels; strided views run in place with no buffer.
 /// Reference: plans/20261220_092515_simd-slowdown-fixes.md
+#[inline]
 pub fn dot_col(x: ColRef<'_, f64>, y: ColRef<'_, f64>) -> f64 {
     assert_eq!(x.nrows(), y.nrows());
     if let (Some(a), Some(b)) = (x.try_as_col_major(), y.try_as_col_major()) {
@@ -60,6 +74,7 @@ pub fn dot_col(x: ColRef<'_, f64>, y: ColRef<'_, f64>) -> f64 {
 /// `y += alpha * x` over faer columns.
 /// Rationale: unit-stride views use the slice kernels; strided views run in place with no buffer.
 /// Reference: plans/20261220_092515_simd-slowdown-fixes.md
+#[inline]
 pub fn axpy_col(alpha: f64, x: ColRef<'_, f64>, mut y: ColMut<'_, f64>) {
     assert_eq!(x.nrows(), y.nrows());
     if let Some(a) = x.try_as_col_major() {
@@ -75,6 +90,7 @@ pub fn axpy_col(alpha: f64, x: ColRef<'_, f64>, mut y: ColMut<'_, f64>) {
 /// `y += alpha * x` with a slice `x` and a faer column `y`.
 /// Rationale: unit-stride views use the slice kernels; strided views run in place with no buffer.
 /// Reference: plans/20261220_092515_simd-slowdown-fixes.md
+#[inline]
 pub fn axpy_to_col(alpha: f64, x: &[f64], mut y: ColMut<'_, f64>) {
     assert_eq!(x.len(), y.nrows());
     if let Some(b) = y.as_mut().try_as_col_major_mut() {
@@ -88,6 +104,7 @@ pub fn axpy_to_col(alpha: f64, x: &[f64], mut y: ColMut<'_, f64>) {
 /// `w += alpha * x` with a faer column `x` and a slice `w`.
 /// Rationale: unit-stride views use the slice kernels; strided views run in place with no buffer.
 /// Reference: plans/20261220_092515_simd-slowdown-fixes.md
+#[inline]
 pub fn axpy_from_col(alpha: f64, x: ColRef<'_, f64>, w: &mut [f64]) {
     assert_eq!(x.nrows(), w.len());
     if let Some(a) = x.try_as_col_major() {
@@ -101,6 +118,7 @@ pub fn axpy_from_col(alpha: f64, x: ColRef<'_, f64>, w: &mut [f64]) {
 /// `x^T w` with a faer column `x` and a slice `w`.
 /// Rationale: unit-stride views use the slice kernels; strided views run in place with no buffer.
 /// Reference: plans/20261220_092515_simd-slowdown-fixes.md
+#[inline]
 pub fn dot_col_slice(x: ColRef<'_, f64>, w: &[f64]) -> f64 {
     assert_eq!(x.nrows(), w.len());
     if let Some(a) = x.try_as_col_major() {
@@ -116,6 +134,7 @@ pub fn dot_col_slice(x: ColRef<'_, f64>, w: &[f64]) -> f64 {
 /// `x *= alpha` over a faer column.
 /// Rationale: unit-stride views use the slice kernels; strided views run in place with no buffer.
 /// Reference: plans/20261220_092515_simd-slowdown-fixes.md
+#[inline]
 pub fn scal_col(alpha: f64, mut x: ColMut<'_, f64>) {
     if let Some(a) = x.as_mut().try_as_col_major_mut() {
         return scal(alpha, a.as_slice_mut());
@@ -128,6 +147,7 @@ pub fn scal_col(alpha: f64, mut x: ColMut<'_, f64>) {
 /// Apply `f(x_i, y_i)` to each element pair of two columns, in place.
 /// Rationale: unit-stride views use the slice kernels; strided views run in place with no buffer.
 /// Reference: plans/20261220_092515_simd-slowdown-fixes.md
+#[inline]
 pub fn zip_col(mut x: ColMut<'_, f64>, mut y: ColMut<'_, f64>, mut f: impl FnMut(&mut f64, &mut f64)) {
     assert_eq!(x.nrows(), y.nrows());
     if let Some(a) = x.as_mut().try_as_col_major_mut() {
@@ -149,6 +169,7 @@ pub fn zip_col(mut x: ColMut<'_, f64>, mut y: ColMut<'_, f64>, mut f: impl FnMut
 /// Zeroed scratch of length `n`: on the stack up to 16, else on the heap.
 /// Rationale: unit-stride views use the slice kernels; strided views run in place with no buffer.
 /// Reference: plans/20261220_092515_simd-slowdown-fixes.md
+#[inline]
 pub fn with_scratch<R>(n: usize, f: impl FnOnce(&mut [f64]) -> R) -> R {
     if n <= 16 {
         let mut s = [0.0; 16];
