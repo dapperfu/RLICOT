@@ -5,6 +5,7 @@ use crate::error::{Error, Result};
 use crate::la::aux::EPS;
 use crate::la::dgeqlf::dgeqlf;
 use crate::la::dormql::dormql;
+use crate::la::simd::{dot, mat_col};
 use crate::la::dtrcon::{dtrcon, Norm};
 use crate::types::{Diag, Dico, Side, Trans, Uplo};
 use faer::{Mat, MatRef};
@@ -136,6 +137,7 @@ pub fn sb02oy(
         let bf = (ljobb || discr || !ljobe).then(|| Mat::zeros(0, 0));
         return Ok(Sb02oy { af: Mat::zeros(0, 0), bf, rcond: None });
     }
+    // Reference: plans/20261219_184953_simd-vectorization.md
     let sym = |s: MatRef<'_, f64>, i: usize, j: usize| if (i <= j) == luplo { s[(i, j)] } else { s[(j, i)] };
 
     let mut af = Mat::<f64>::zeros(nnm, nnm);
@@ -144,7 +146,7 @@ pub fn sb02oy(
     for j in 0..n {
         for i in 0..n {
             af[(n + i, j)] = if lfacq {
-                (0..q.nrows()).map(|k| q[(k, i)] * q[(k, j)]).sum()
+                dot(&mat_col(q, i), &mat_col(q, j))
             } else {
                 sym(q, i, j)
             };
@@ -195,7 +197,7 @@ pub fn sb02oy(
                 af[(n2 + i, n2 + j)] = if !lfacr {
                     sym(r, i, j)
                 } else if optc {
-                    (0..p).map(|k| r[(k, i)] * r[(k, j)]).sum()
+                    dot(&mat_col(r, i), &mat_col(r, j))
                 } else {
                     r[(i, j)] + r[(j, i)]
                 };
