@@ -65,6 +65,9 @@ fn computation(info: i32, reason: &'static str) -> Error {
 /// second block (and its DGESVD output) from DWORK(IWD1), which overwrites the first block's
 /// sigma_max at DWORK(IWS1) whenever M11 > 0, and it copies the blocks with stride LDD from
 /// a copy of D stored with stride NP; this port uses the intended blocks and both values.
+/// The scan (JOB = 2, or JOB = 3 after the bisection) ends when `g - max(0.1, GTOL)` does
+/// not decrease g, as for g = 1e100 when no gamma was stable; the Fortran loops forever
+/// there, and this port then returns INFO 12 (or the stable gamma found, if any).
 /// Reference: Req: SSS-SB10AD, plans/20261218_173616_complete-slicot-port.md
 #[allow(clippy::too_many_arguments)]
 pub fn sb10ad(
@@ -172,7 +175,13 @@ pub fn sb10ad(
                 gamabs = g;
                 found = true;
             }
-            g -= 0.1_f64.max(gtoll);
+            // Rationale: at large g the step is below one ulp and the Fortran scan never ends.
+            // Reference: Req: SSS-SB10AD
+            let next = g - 0.1_f64.max(gtoll);
+            if !(next < g) {
+                break;
+            }
+            g = next;
         }
         if mode == 1 && job == Sb10adJob::Combined && 2.0 * stepg < gtoll {
             mode = 2;
@@ -214,4 +223,24 @@ pub fn sb10ad(
     out.dk = r.dk;
     (out.ac, out.bc, out.cc, out.dc) = (ac, bc, cc, dc);
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use faer::mat;
+
+    #[test]
+    fn no_stabilizing_controller_returns_info_12() {
+        // Unstable A with B2 = 0: the rank tests pass but no gamma stabilizes, so
+        // GAMABS stays at 1e100, where the scan step 0.1 does not change gamma.
+        let a = mat![[1.0]];
+        let b = mat![[1.0, 0.0]];
+        let c = mat![[1.0], [0.0]];
+        let d = mat![[0.0, 1.0], [1.0, 0.0]];
+        for job in [Sb10adJob::Combined, Sb10adJob::Scan] {
+            let e = sb10ad(job, 1, 1, 1e100, a.as_ref(), b.as_ref(), c.as_ref(), d.as_ref(), 0.0, 0.0).unwrap_err();
+            assert!(matches!(e, Error::Computation { info: 12, .. }), "{job:?}: {e:?}");
+        }
+    }
 }
