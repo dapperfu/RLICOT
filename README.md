@@ -138,15 +138,15 @@ reference BLAS/LAPACK 3.12. **Ratio** = Rust time / Fortran time (below 1 means 
 Each routine was run in Rust and in Fortran on the same seeded inputs: sizes 0, 1, 2, 3, 5,
 17 and 64, with 20 seeds each. The error is the worst case over all runs, measured as
 max |Rust − Fortran| / max(max |Fortran|, 1) for each output and taking the largest.
-All 392 measured routines are in [`docs/rel_error.csv`](docs/rel_error.csv).
+All 415 measured routines are in [`docs/rel_error.csv`](docs/rel_error.csv).
 
 | Result | Routines |
 |---|---:|
-| Bit-identical (error 0) | 122 |
-| Below 1e-12 | 235 |
-| 1e-12 to 1e-5 | 35 |
-| Above 1e-5 | 0 |
-| Skipped: documented known mismatch | 16 |
+| Bit-identical (error 0) | 126 |
+| Below 1e-12 | 248 |
+| 1e-12 to 1e-5 | 40 |
+| Above 1e-5 | 1 (`ib03ad`, 1.8e-5) |
+| Skipped: documented known mismatch | 6 |
 
 The full comparison suite (`RLICOT_REF_SEEDS=20 cargo test -p rlicot-ref`) passes.
 
@@ -154,13 +154,14 @@ The full comparison suite (`RLICOT_REF_SEEDS=20 cargo test -p rlicot-ref`) passe
 
 | Routine | What it does | Worst relative error | At |
 |---|---|---:|---|
+| `ib03ad` | Wiener-system identification (Levenberg-Marquardt) | 1.8e-5 | |
 | `nf01bb` / `nf01bf` | Wiener-system model helpers (NF01 chapter) | 5.2e-6 | n=17 |
 | `nf01bd` | Wiener-system Jacobian | 1.7e-6 | n=17 |
+| `ib03bd` | Wiener-system identification (Levenberg-Marquardt) | 6.0e-9 | |
 | `tg01id` | Observability staircase form of a descriptor system | 4.4e-10 | n=64 |
-| `sb10dd` | Discrete-time H∞ controller | 3.3e-10 | n=5 |
-| `sb10id` | Continuous-time H∞ loop-shaping controller | 1.8e-10 | n=64 |
 
-The `nf01*` errors come from finite-difference Jacobians, where small differences are expected.
+The Wiener-system routines use finite-difference Jacobians and iterative optimization,
+where small differences are expected.
 
 ### What the debugging found
 
@@ -182,10 +183,24 @@ was a bug in the port:
 Plans: [`plans/20261219_194558_debug-mb04vd-mb04ty-sb08cd.md`](plans/20261219_194558_debug-mb04vd-mb04ty-sb08cd.md),
 [`plans/20261219_202851_debug-md03ad-mb03vd-mb04xd-tg01id-ab09cx.md`](plans/20261219_202851_debug-md03ad-mb03vd-mb04xd-tg01id-ab09cx.md).
 
-The 16 skipped routines (`ab07nd`, `ab08nx`, `ab13cd`, `ab13dd`, `bb01ad`, `mb02hd`,
-`mb03qd`, `mb03rd`, `mb03wd`, `mb04dy`, `mb04iy`, `mc01td`, `nf01bs`, `sb02ms`, `sg02ad`,
-`tb01td`) carry a `known_mismatch` note in `rlicot-ref/src/cases/` that explains the
-disagreement.
+### Known mismatches
+
+16 routines were once skipped with a `known_mismatch` note. Rechecking them with 20 seeds
+(`RLICOT_REF_KNOWN=1 cargo test -p rlicot-ref`) found:
+
+- **8 port bugs, now fixed:** `bb01ad` (Fortran `.1D7` read as 1e7), `ab07nd` (norm taken
+  before instead of after LU), `sb02ms` (`hypot` instead of `DLAPY2`), `mc01td` (division
+  instead of `DRSCL`), `mb04dy` and `tb01td` (balancing followed pre-3.5 LAPACK `DGEBAL`),
+  `mb03rd` (a distance not carried across blocks), `mb02hd` (unsigned `N - M` clamped to 0).
+- **2 stale notes:** `mb03qd` already agreed. `mb04iy` agreed in its own case, but the bug
+  its note described was real: it panicked on an empty reflector, now fixed.
+- **1 Fortran-side difference:** `nf01bs` with ST = 0 and BSM = BSN, where a hand-computed
+  block QR matches the Rust result.
+- **5 still open:** `ab08nx` (row-pivoted RQ), `ab13cd` and `ab13dd` (peak searches stop at
+  different peaks), `mb03wd` (periodic Schur 2×2 blocks), `sg02ad` (n = 64 QZ path).
+
+Each note in `rlicot-ref/src/cases/` states the verified cause. See
+[`plans/20261219_211924_check-known-mismatches.md`](plans/20261219_211924_check-known-mismatches.md).
 
 Regenerate the CSV (about 9 minutes):
 
@@ -233,7 +248,7 @@ python3 tools/bench_report.py
 
 ## Status
 
-This is a research prototype. The 20-seed Fortran comparison passes, with 16 routines
+This is a research prototype. The 20-seed Fortran comparison passes, with 6 routines
 skipped for documented mismatches (see Accuracy above). The API mirrors SLICOT's Fortran calling conventions and is not yet
 idiomatic Rust. Check results for your own problem before relying on them in production.
 
