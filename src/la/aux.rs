@@ -4,6 +4,7 @@
 
 use crate::error::{Error, Result};
 use crate::types::Part;
+use crate::la::simd::{mat_col, scal, with_mat_col};
 use faer::{MatMut, MatRef};
 
 /// DLAMCH('S'): safe minimum, 1/sfmin does not overflow.
@@ -13,36 +14,39 @@ pub const PRECISION: f64 = f64::EPSILON;
 /// DLAMCH('E'): relative machine epsilon (rounding).
 pub const EPS: f64 = f64::EPSILON * 0.5;
 
-fn in_part(part: Part, i: usize, j: usize) -> bool {
+/// Rows of column `j` (of an `m`-row matrix) that lie in `part`.
+fn part_rows(part: Part, j: usize, m: usize) -> std::ops::Range<usize> {
     match part {
-        Part::Upper => i <= j,
-        Part::Lower => i >= j,
-        Part::Full => true,
+        Part::Upper => 0..(j + 1).min(m),
+        Part::Lower => j.min(m)..m,
+        Part::Full => 0..m,
     }
 }
 
 /// DLACPY: copy the `part` of `a` into `b` (same shape).
 pub fn dlacpy(part: Part, a: MatRef<'_, f64>, mut b: MatMut<'_, f64>) {
     assert_eq!(a.shape(), b.shape());
+    // Reference: plans/20261219_184953_simd-vectorization.md
+    let m = a.nrows();
     for j in 0..a.ncols() {
-        for i in 0..a.nrows() {
-            if in_part(part, i, j) {
-                b[(i, j)] = a[(i, j)];
-            }
-        }
+        let r = part_rows(part, j, m);
+        let src = mat_col(a, j);
+        with_mat_col(b.as_mut(), j, |d| d[r.clone()].copy_from_slice(&src[r]));
     }
 }
 
 /// DLASET: off-diagonal entries of the `part` set to `alpha`, diagonal to `beta`.
 pub fn dlaset(part: Part, alpha: f64, beta: f64, mut a: MatMut<'_, f64>) {
+    // Reference: plans/20261219_184953_simd-vectorization.md
+    let m = a.nrows();
     for j in 0..a.ncols() {
-        for i in 0..a.nrows() {
-            if i == j {
-                a[(i, j)] = beta;
-            } else if in_part(part, i, j) {
-                a[(i, j)] = alpha;
+        let r = part_rows(part, j, m);
+        with_mat_col(a.as_mut(), j, |d| {
+            d[r].fill(alpha);
+            if j < m {
+                d[j] = beta;
             }
-        }
+        });
     }
 }
 
@@ -89,12 +93,11 @@ pub fn dlascl(part: Part, cfrom: f64, cto: f64, mut a: MatMut<'_, f64>) -> Resul
                 }
             }
         }
+        // Reference: plans/20261219_184953_simd-vectorization.md
+        let m = a.nrows();
         for j in 0..a.ncols() {
-            for i in 0..a.nrows() {
-                if in_part(part, i, j) {
-                    a[(i, j)] *= mul;
-                }
-            }
+            let r = part_rows(part, j, m);
+            with_mat_col(a.as_mut(), j, |d| scal(mul, &mut d[r]));
         }
         if done {
             return Ok(());
