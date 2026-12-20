@@ -24,7 +24,7 @@ pub const CASES: &[Case] = &[
     Case { name: "mb03oy", sizes: CUBIC_SIZES, illegal: &[rank_bad_rcond as fn() -> Problem], make: rank_make, rust: mb03oy_rust, fortran: mb03oy_fortran, clean: clean_qr, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "mb03pd", sizes: CUBIC_SIZES, illegal: &[mb03od_bad_rcond as fn() -> Problem], make: rank_make, rust: mb03pd_rust, fortran: mb03pd_fortran, clean: clean_rq, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "mb03py", sizes: CUBIC_SIZES, illegal: &[rank_bad_rcond as fn() -> Problem], make: rank_make, rust: mb03py_rust, fortran: mb03py_fortran, clean: clean_rq, tol_k: 64.0, ..Case::DEFAULT },
-    Case { name: "mb03qd", sizes: CUBIC_SIZES, illegal: &[mb03qd_bad_alpha as fn() -> Problem], make: mb03qd_make, rust: mb03qd_rust, fortran: mb03qd_fortran, clean: mb03qd_clean, tol_k: 64.0, known_mismatch: Some("port ignores DTREXC's updated IFST/ILST: Fortran passes L and NUP by reference so a moved 2x2 block resets them, Rust only decrements l/nup by 1 (mb03qd.rs ~line 90), giving wrong NDIM and A/U"), ..Case::DEFAULT },
+    Case { name: "mb03qd", sizes: CUBIC_SIZES, illegal: &[mb03qd_bad_alpha as fn() -> Problem], make: mb03qd_make, rust: mb03qd_rust, fortran: mb03qd_fortran, clean: mb03qd_clean, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "mb03qx", illegal: &[mb03qx_bad as fn() -> Problem], make: mb03qx_make, rust: mb03qx_rust, fortran: mb03qx_fortran, tol_k: 4.0, ..Case::DEFAULT },
 ];
 
