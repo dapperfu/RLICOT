@@ -3,6 +3,7 @@
 
 use crate::error::{Error, Result};
 use crate::types::Side;
+use crate::la::simd;
 use faer::MatMut;
 
 /// MB04PY: overwrite `c` (m x n) with `H c` (`Side::Left`, `v` of length m-1)
@@ -23,29 +24,32 @@ pub fn mb04py(side: Side, v: &[f64], tau: f64, mut c: MatMut<'_, f64>) -> Result
     if tau == 0.0 || m == 0 || n == 0 {
         return Ok(());
     }
+    // Reference: plans/20261219_184953_simd-vectorization.md
+    let tv: Vec<f64> = v.iter().map(|&x| tau * x).collect();
     match side {
         Side::Left => {
+            let k = m - 1;
             for j in 0..n {
-                let mut sum = c[(0, j)];
-                for i in 1..m {
-                    sum += v[i - 1] * c[(i, j)];
-                }
-                c[(0, j)] -= sum * tau;
-                for i in 1..m {
-                    c[(i, j)] -= sum * (tau * v[i - 1]);
-                }
+                simd::with_mat_col(c.as_mut(), j, |x| {
+                    let sum = x[0] + simd::dot(&v[..k], &x[1..]);
+                    x[0] -= sum * tau;
+                    simd::axpy(-sum, &tv[..k], &mut x[1..]);
+                });
             }
         }
         _ => {
-            for i in 0..m {
-                let mut sum = c[(i, 0)];
-                for j in 1..n {
-                    sum += v[j - 1] * c[(i, j)];
+            // Lanes over rows; each row keeps its summation order.
+            let mut sum = simd::mat_col(c.as_ref(), 0).into_owned();
+            for j in 1..n {
+                simd::axpy(v[j - 1], &simd::mat_col(c.as_ref(), j), &mut sum);
+            }
+            simd::with_mat_col(c.as_mut(), 0, |x| {
+                for (xi, si) in x.iter_mut().zip(&sum) {
+                    *xi -= si * tau;
                 }
-                c[(i, 0)] -= sum * tau;
-                for j in 1..n {
-                    c[(i, j)] -= sum * (tau * v[j - 1]);
-                }
+            });
+            for j in 1..n {
+                simd::with_mat_col(c.as_mut(), j, |x| simd::axpy(-tv[j - 1], &sum, x));
             }
         }
     }
