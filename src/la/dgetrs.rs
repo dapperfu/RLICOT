@@ -1,11 +1,13 @@
 //! DGETRS: solve `op(A) * X = B` with the LU factors from DGETRF.
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
+use crate::la::simd;
 use crate::types::Trans;
 use faer::{MatMut, MatRef};
 
 /// DGETRS: overwrite `b` with the solution of `op(A) x = b`, where `lu` and
 /// `ipiv` are the output of `dgetrf` for the square `A`.
+/// Reference: plans/20261219_184953_simd-vectorization.md
 pub fn dgetrs(trans: Trans, lu: MatRef<'_, f64>, ipiv: &[usize], mut b: MatMut<'_, f64>) {
     let n = lu.nrows();
     assert_eq!(lu.ncols(), n);
@@ -25,40 +27,44 @@ pub fn dgetrs(trans: Trans, lu: MatRef<'_, f64>, ipiv: &[usize], mut b: MatMut<'
             swap(&mut b, i, p);
         }
         for c in 0..b.ncols() {
-            for j in 0..n {
-                let x = b[(j, c)];
-                if x != 0.0 {
-                    for i in j + 1..n {
-                        b[(i, c)] -= x * lu[(i, j)];
+            simd::with_mat_col(b.as_mut(), c, |x| {
+                // Column axpys as reference DTRSM; -x*l added rounds like x*l subtracted.
+                for j in 0..n {
+                    if x[j] != 0.0 {
+                        let (head, tail) = x.split_at_mut(j + 1);
+                        simd::axpy(-head[j], &simd::mat_col(lu, j)[j + 1..], tail);
                     }
                 }
-            }
-            for j in (0..n).rev() {
-                if b[(j, c)] != 0.0 {
-                    b[(j, c)] /= lu[(j, j)];
-                    let x = b[(j, c)];
-                    for i in 0..j {
-                        b[(i, c)] -= x * lu[(i, j)];
+                for j in (0..n).rev() {
+                    if x[j] != 0.0 {
+                        let col = simd::mat_col(lu, j);
+                        x[j] /= col[j];
+                        simd::axpy(-x[j], &col[..j], &mut x[..j]);
                     }
                 }
-            }
+            });
         }
     } else {
         for c in 0..b.ncols() {
-            for j in 0..n {
-                let mut s = b[(j, c)];
-                for i in 0..j {
-                    s -= lu[(i, j)] * b[(i, c)];
+            simd::with_mat_col(b.as_mut(), c, |x| {
+                // Ordered column dots, keeping the serial summation order.
+                for j in 0..n {
+                    let col = simd::mat_col(lu, j);
+                    let mut s = x[j];
+                    for (l, xi) in col[..j].iter().zip(&x[..j]) {
+                        s -= l * xi;
+                    }
+                    x[j] = s / col[j];
                 }
-                b[(j, c)] = s / lu[(j, j)];
-            }
-            for j in (0..n).rev() {
-                let mut s = b[(j, c)];
-                for i in j + 1..n {
-                    s -= lu[(i, j)] * b[(i, c)];
+                for j in (0..n).rev() {
+                    let col = simd::mat_col(lu, j);
+                    let mut s = x[j];
+                    for (l, xi) in col[j + 1..].iter().zip(&x[j + 1..]) {
+                        s -= l * xi;
+                    }
+                    x[j] = s;
                 }
-                b[(j, c)] = s;
-            }
+            });
         }
         for (i, &p) in ipiv.iter().enumerate().rev() {
             swap(&mut b, i, p);

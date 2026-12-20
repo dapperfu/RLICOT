@@ -3,12 +3,14 @@
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
 use crate::la::aux::SAFE_MIN;
+use crate::la::simd;
 use faer::MatMut;
 
 /// DGETRF: factor the m-by-n `a` in place into unit lower `L` (below the
 /// diagonal) and upper `U`. Returns the 0-based pivot rows (`ipiv[i]` was
 /// swapped with row `i`) and `Some(i)` (1-based, as LAPACK INFO) when
 /// `U(i,i)` is exactly zero; the factorization is still completed then.
+/// Reference: plans/20261219_184953_simd-vectorization.md
 pub fn dgetrf(mut a: MatMut<'_, f64>) -> (Vec<usize>, Option<usize>) {
     let (m, n) = (a.nrows(), a.ncols());
     let k = m.min(n);
@@ -48,13 +50,22 @@ pub fn dgetrf(mut a: MatMut<'_, f64>) -> (Vec<usize>, Option<usize>) {
         for c in j + 1..n {
             let u = a[(j, c)];
             if u != 0.0 {
-                for i in j + 1..m {
-                    a[(i, c)] -= a[(i, j)] * u;
-                }
+                // a - l*u == a + (-u)*l exactly, so the axpy keeps the bits.
+                col_axpy(a.as_mut(), -u, j, c, j + 1);
             }
         }
     }
     (ipiv, info)
+}
+
+/// Purpose: `a[r0.., dst] += alpha * a[r0.., src]` on contiguous column slices.
+/// Rationale: lets the O(n^3) rank-1 update vectorize; strided views are copied.
+/// Reference: plans/20261219_184953_simd-vectorization.md
+fn col_axpy(a: MatMut<'_, f64>, alpha: f64, src: usize, dst: usize, r0: usize) {
+    let len = a.nrows() - r0;
+    let (x, y) = a.two_cols_mut(src, dst);
+    let x = simd::col_slice(x.as_ref().subrows(r0, len));
+    simd::with_col_mut(y.subrows_mut(r0, len), |y| simd::axpy(alpha, &x, y));
 }
 
 #[cfg(test)]

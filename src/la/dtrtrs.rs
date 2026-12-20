@@ -3,6 +3,7 @@
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
 use crate::error::{Error, Result};
+use crate::la::{dtrsv::trsv_slice, simd};
 use crate::types::{Diag, Trans, Uplo};
 use faer::{MatMut, MatRef};
 
@@ -10,6 +11,7 @@ use faer::{MatMut, MatRef};
 /// triangular (only the `uplo` triangle is read). With `Diag::NonUnit`, a zero
 /// diagonal entry `a(i,i)` gives `Error::Computation { info: i+1 }` and `b`
 /// is left unchanged.
+/// Reference: plans/20261219_184953_simd-vectorization.md
 pub fn dtrtrs(uplo: Uplo, trans: Trans, diag: Diag, a: MatRef<'_, f64>, mut b: MatMut<'_, f64>) -> Result<()> {
     let n = a.nrows();
     if a.ncols() != n {
@@ -23,28 +25,9 @@ pub fn dtrtrs(uplo: Uplo, trans: Trans, diag: Diag, a: MatRef<'_, f64>, mut b: M
             return Err(Error::Computation { info: i as i32 + 1, reason: "A is exactly singular" });
         }
     }
-    // Element (i,j) of op(a).
-    let at = |i: usize, j: usize| if trans == Trans::Yes { a[(j, i)] } else { a[(i, j)] };
-    // op(a) is upper when uplo/trans agree.
-    let upper = (uplo == Uplo::Upper) == (trans == Trans::No);
+    // Reference DTRTRS calls DTRSM: per column, axpys or ordered dots.
     for c in 0..b.ncols() {
-        if upper {
-            for i in (0..n).rev() {
-                let mut s = b[(i, c)];
-                for k in i + 1..n {
-                    s -= at(i, k) * b[(k, c)];
-                }
-                b[(i, c)] = if diag == Diag::Unit { s } else { s / at(i, i) };
-            }
-        } else {
-            for i in 0..n {
-                let mut s = b[(i, c)];
-                for k in 0..i {
-                    s -= at(i, k) * b[(k, c)];
-                }
-                b[(i, c)] = if diag == Diag::Unit { s } else { s / at(i, i) };
-            }
-        }
+        simd::with_mat_col(b.as_mut(), c, |x| trsv_slice(uplo, trans, diag, a, x, false));
     }
     Ok(())
 }

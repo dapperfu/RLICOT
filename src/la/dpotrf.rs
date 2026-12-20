@@ -3,15 +3,20 @@
 
 use crate::error::{Error, Result};
 use crate::types::Uplo;
+use crate::la::simd;
 use faer::MatMut;
 
 /// DPOTRF: overwrites the `uplo` triangle of `a` with `U` (`A = U^T U`) or
 /// `L` (`A = L L^T`). The other triangle is not referenced. Fails with
 /// INFO = k when the leading minor of order k is not positive definite.
+/// Reference: plans/20261219_184953_simd-vectorization.md
 pub fn dpotrf(uplo: Uplo, mut a: MatMut<'_, f64>) -> Result<()> {
     let n = a.nrows();
     if a.ncols() != n {
         return Err(Error::IllegalArgument("A"));
+    }
+    if uplo == Uplo::Upper {
+        return potrf_upper(a);
     }
     // Work on the upper triangle; for Lower, index the transpose.
     let up = uplo == Uplo::Upper;
@@ -33,6 +38,43 @@ pub fn dpotrf(uplo: Uplo, mut a: MatMut<'_, f64>) -> Result<()> {
                 s -= a[idx(k, j)] * a[idx(k, i)];
             }
             a[idx(j, i)] = s / ajj;
+        }
+    }
+    Ok(())
+}
+
+/// Serial `s - x^T y`, keeping the DDOT/DGEMV summation order.
+fn sub_dot(mut s: f64, x: &[f64], y: &[f64]) -> f64 {
+    for (xi, yi) in x.iter().zip(y) {
+        s -= xi * yi;
+    }
+    s
+}
+
+/// Purpose: `Uplo::Upper` DPOTF2 with every dot taken over contiguous columns.
+/// Rationale: same operations and order as the indexed loop (bit-identical),
+/// without strided closure indexing; Lower reads rows, so it stays indexed.
+/// Reference: plans/20261219_184953_simd-vectorization.md
+fn potrf_upper(mut a: MatMut<'_, f64>) -> Result<()> {
+    let n = a.nrows();
+    for j in 0..n {
+        let ajj = {
+            let cj = simd::mat_col(a.as_ref(), j);
+            sub_dot(cj[j], &cj[..j], &cj[..j])
+        };
+        if ajj <= 0.0 || ajj.is_nan() {
+            a[(j, j)] = ajj;
+            return Err(Error::Computation { info: j as i32 + 1, reason: "matrix is not positive definite" });
+        }
+        let ajj = ajj.sqrt();
+        a[(j, j)] = ajj;
+        for i in j + 1..n {
+            let s = {
+                let r = a.as_ref();
+                let (cj, ci) = (simd::mat_col(r, j), simd::mat_col(r, i));
+                sub_dot(ci[j], &cj[..j], &ci[..j])
+            };
+            a[(j, i)] = s / ajj;
         }
     }
     Ok(())
