@@ -8,6 +8,7 @@ use faer::{ColRef, MatMut};
 /// Purpose: `A += alpha (x y^T + y x^T)` on the `uplo` triangle only.
 /// Reference: plans/20261218_173616_complete-slicot-port.md
 /// Reference: plans/20261219_184953_simd-vectorization.md
+/// Reference: plans/20261220_092515_simd-slowdown-fixes.md
 pub fn dsyr2(uplo: Uplo, alpha: f64, x: ColRef<'_, f64>, y: ColRef<'_, f64>, mut a: MatMut<'_, f64>) {
     let n = a.nrows();
     assert_eq!(a.ncols(), n);
@@ -17,11 +18,16 @@ pub fn dsyr2(uplo: Uplo, alpha: f64, x: ColRef<'_, f64>, y: ColRef<'_, f64>, mut
     for j in 0..n {
         let (lo, hi) = if uplo == Uplo::Upper { (0, j + 1) } else { (j, n) };
         let (xj, yj) = (xs[j], ys[j]);
-        simd::with_mat_col(a.as_mut(), j, |aj| {
-            for ((ai, &xi), &yi) in aj[lo..hi].iter_mut().zip(&xs[lo..hi]).zip(&ys[lo..hi]) {
+        let mut aj = a.as_mut().col_mut(j);
+        if let Some(aj) = aj.as_mut().try_as_col_major_mut() {
+            for ((ai, &xi), &yi) in aj.as_slice_mut()[lo..hi].iter_mut().zip(&xs[lo..hi]).zip(&ys[lo..hi]) {
                 *ai += alpha * (xi * yj + yi * xj);
             }
-        });
+        } else {
+            for i in lo..hi {
+                aj[i] += alpha * (xs[i] * yj + ys[i] * xj);
+            }
+        }
     }
 }
 
