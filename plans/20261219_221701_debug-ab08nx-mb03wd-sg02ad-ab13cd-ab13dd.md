@@ -19,6 +19,6 @@ Resolve the five known-mismatch cases left open by plans/20261219_211924_check-k
 - [x] ab08nx
 - [x] mb03wd
 - [ ] sg02ad
-- [ ] ab13cd
+- [x] ab13cd
 - [ ] ab13dd
 - [ ] Refresh docs/rel_error.csv and README
