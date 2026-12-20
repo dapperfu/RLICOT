@@ -61,8 +61,10 @@ fn computation(info: i32, reason: &'static str) -> Error {
 /// Constraints: Errors (Fortran INFO) 1-5 from SB10PD, 6 gamma not above the D11 bound or
 /// controller not admissible, 7 X-Riccati, 8 Y-Riccati, 9 `Im2 + Tu*D11HAT*Ty*D22` singular,
 /// 10 SVD of a D11 block failed, 11 closed loop singular, 12 no stabilizing controller found.
-/// The Fortran copies the D11 blocks with leading dimension LDD from a copy of D stored with
-/// leading dimension NP; this port uses the intended blocks (identical when LDD = NP).
+/// GAMAMN is the max of sigma_max of both D11 blocks, as documented. The Fortran stores the
+/// second block (and its DGESVD output) from DWORK(IWD1), which overwrites the first block's
+/// sigma_max at DWORK(IWS1) whenever M11 > 0, and it copies the blocks with stride LDD from
+/// a copy of D stored with stride NP; this port uses the intended blocks and both values.
 /// Reference: Req: SSS-SB10AD, plans/20261218_173616_complete-slicot-port.md
 #[allow(clippy::too_many_arguments)]
 pub fn sb10ad(
