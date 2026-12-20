@@ -4,6 +4,8 @@
 
 use crate::error::{Error, Result};
 use crate::la::dlamch::{dlamch, Mach};
+use crate::la::dlapy2::dlapy2;
+use crate::la::dnrm2::dnrm2;
 use crate::m::mb03::{mb03qx, mb03rx, mb03ry};
 use faer::linalg::matmul::matmul;
 use faer::{Accum, Mat, MatMut, Par};
@@ -61,7 +63,12 @@ pub fn mb03rd(sort: Sort, pmax: f64, tol: f64, mut a: MatMut<'_, f64>, mut x: Op
         return Ok(Mb03rd { blsize, wr: vec![], wi: vec![] });
     }
     let safemn = dlamch(Mach::SafeMin) / dlamch(Mach::Precision);
-    let sc_big = 1.0 / dlamch(Mach::SafeMin);
+    /* Purpose: SC as in MB03RD.f: 1/SAFEMIN at first, then left by each column normalization
+     * (1/norm, or the norm when it is below SAFEMN) and reused as the initial distance D of the
+     * next SORT = C/B block search (MB03RD.f lines 328, 518, 582-585).
+     * Rationale: The closest-block choice, and so the merged blocks, must match the Fortran.
+     * Reference: plans/20261219_211924_check-known-mismatches.md */
+    let mut sc = 1.0 / dlamch(Mach::SafeMin);
     let lsort = matches!(sort, Sort::Sort | Sort::Both);
     let near_mean = matches!(sort, Sort::None | Sort::Sort);
     let (mut wr, mut wi) = mb03qx(a.as_ref())?;
@@ -130,10 +137,10 @@ pub fn mb03rd(sort: Sort, pmax: f64, tol: f64, mut a: MatMut<'_, f64>, mut x: Op
                 }
                 rav /= da11 as f64;
                 cav /= da11 as f64;
-                let mut d = (rav - wr[l22]).hypot(cav - wi[l22]);
+                let mut d = dlapy2(rav - wr[l22], cav - wi[l22]);
                 let mut l = step(&wi, l22);
                 while l < n {
-                    let c = (rav - wr[l]).hypot(cav - wi[l]);
+                    let c = dlapy2(rav - wr[l], cav - wi[l]);
                     if c < d {
                         d = c;
                         k = l;
@@ -141,12 +148,12 @@ pub fn mb03rd(sort: Sort, pmax: f64, tol: f64, mut a: MatMut<'_, f64>, mut x: Op
                     l = step(&wi, l);
                 }
             } else {
-                let mut d = sc_big;
+                let mut d = sc;
                 let mut l = l22;
                 while l < n {
                     let mut i = l11;
                     while i < l22 {
-                        let c = (wr[i] - wr[l]).hypot(wi[i] - wi[l]);
+                        let c = dlapy2(wr[i] - wr[l], wi[i] - wi[l]);
                         if c < d {
                             d = c;
                             k = l;
@@ -167,17 +174,17 @@ pub fn mb03rd(sort: Sort, pmax: f64, tol: f64, mut a: MatMut<'_, f64>, mut x: Op
                 matmul(x.as_mut().submatrix_mut(0, l22, n, da22), Accum::Add, x11.as_ref(), a12, 1.0, Par::Seq);
             }
             for j in l11..l22 {
-                let sc = x.as_ref().col(j).norm_l2();
+                sc = dnrm2(x.as_ref().col(j));
                 if sc > safemn {
                     for c in l11..l11 + da11 {
                         a[(j, c)] *= sc;
                     }
-                    let r = 1.0 / sc;
+                    sc = 1.0 / sc;
                     for i in 0..n {
-                        x[(i, j)] *= r;
+                        x[(i, j)] *= sc;
                     }
                     for i in l11..l11 + da11 {
-                        a[(i, j)] *= r;
+                        a[(i, j)] *= sc;
                     }
                 }
             }
