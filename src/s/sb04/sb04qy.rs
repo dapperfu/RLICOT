@@ -3,6 +3,7 @@
 
 use crate::error::{Error, Result};
 use crate::s::sb04::sb04mw::sb04mw;
+use crate::la::simd::{axpy, mat_col, with_mat_col};
 use faer::{MatMut, MatRef};
 
 /// SB04QY: for the discrete-time Sylvester equation `X + A*X*B' = C` (as set up by SB04QD) with
@@ -11,6 +12,19 @@ use faer::{MatMut, MatRef};
 /// `ind+1..=n` and then solve the upper Hessenberg system
 /// `(I + B(ind,ind)*A) x = c(:,ind)`, overwriting `c(:,ind)` with `x`.
 ///
+/// `y -= A*d` for upper Hessenberg `a`, by column axpys (same sums as row dots).
+pub(super) fn sub_hess_mul(a: MatRef<'_, f64>, d: &[f64], y: &mut [f64]) {
+    let m = y.len();
+    let mut t = vec![0.0; m];
+    for (j, &dj) in d.iter().enumerate() {
+        let hi = (j + 2).min(m);
+        axpy(dj, &mat_col(a, j)[..hi], &mut t[..hi]);
+    }
+    for (yv, tv) in y.iter_mut().zip(&t) {
+        *yv -= tv;
+    }
+}
+
 /// A singular system gives `Error::Computation` with INFO = `ind`.
 /// Reference: Req: SSS-SB04QY, plans/20261218_173616_complete-slicot-port.md
 pub fn sb04qy(ind: usize, a: MatRef<'_, f64>, b: MatRef<'_, f64>, mut c: MatMut<'_, f64>) -> Result<()> {
@@ -31,21 +45,12 @@ pub fn sb04qy(ind: usize, a: MatRef<'_, f64>, b: MatRef<'_, f64>, mut c: MatMut<
     let k0 = ind - 1;
     if ind < n {
         // d = sum_{i > ind} B(ind,i) * C(:,i); C(:,ind) -= A*d (A Hessenberg).
+        // Reference: plans/20261219_184953_simd-vectorization.md
         let mut d = vec![0.0; m];
         for i in ind..n {
-            let s = b[(k0, i)];
-            for r in 0..m {
-                d[r] += s * c[(r, i)];
-            }
+            axpy(b[(k0, i)], &mat_col(c.as_ref(), i), &mut d);
         }
-        for r in 0..m {
-            let lo = r.saturating_sub(1);
-            let mut s = 0.0;
-            for j in lo..m {
-                s += a[(r, j)] * d[j];
-            }
-            c[(r, k0)] -= s;
-        }
+        with_mat_col(c.as_mut(), k0, |ct| sub_hess_mul(a, &d, ct));
     }
     if m == 0 {
         return Ok(());

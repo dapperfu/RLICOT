@@ -3,6 +3,7 @@
 
 use crate::error::{Error, Result};
 use crate::la::aux::{PRECISION, SAFE_MIN};
+use crate::la::simd::{mat_col, scal, with_mat_col};
 use faer::{MatMut, MatRef};
 
 /// Which matrices take part in balancing (Fortran JOB).
@@ -22,8 +23,27 @@ const SCLFAC: f64 = 10.0;
 const FACTOR: f64 = 0.95;
 const MAXR: f64 = 10.0;
 
+// Reference: plans/20261219_184953_simd-vectorization.md
+/// Sum of absolute values in eight interleaved lanes (reorders the sum).
+fn asum(x: &[f64]) -> f64 {
+    let mut acc = [0.0; 8];
+    let mut chunks = x.chunks_exact(8);
+    for c in &mut chunks {
+        for k in 0..8 {
+            acc[k] += c[k].abs();
+        }
+    }
+    let t: f64 = chunks.remainder().iter().map(|v| v.abs()).sum();
+    ((acc[0] + acc[4]) + (acc[1] + acc[5])) + ((acc[2] + acc[6]) + (acc[3] + acc[7])) + t
+}
+
+/// Largest absolute value in a slice (exact in any order).
+fn amax_slice(x: &[f64]) -> f64 {
+    x.iter().fold(0.0, |m, v| m.max(v.abs()))
+}
+
 fn asum_col(a: MatRef<'_, f64>, j: usize) -> f64 {
-    (0..a.nrows()).map(|i| a[(i, j)].abs()).sum()
+    asum(&mat_col(a, j))
 }
 
 fn asum_row(a: MatRef<'_, f64>, i: usize) -> f64 {
@@ -104,19 +124,20 @@ pub fn tb01id(
     loop {
         let mut noconv = false;
         for i in 0..n {
-            let mut co = 0.0;
+            let acol = mat_col(a.as_ref(), i);
+            let mut co = asum(&acol[..i]) + asum(&acol[i + 1..]);
             let mut ro = 0.0;
             for j in 0..n {
                 if j != i {
-                    co += a[(j, i)].abs();
                     ro += a[(i, j)].abs();
                 }
             }
-            let mut ca = amax((0..n).map(|k| a[(k, i)]));
+            let mut ca = amax_slice(&acol);
+            drop(acol);
             let mut ra = amax((0..n).map(|k| a[(i, k)]));
             if withc && p > 0 {
                 co += asum_col(c.as_ref(), i);
-                ca = ca.max(amax((0..p).map(|k| c[(k, i)])));
+                ca = ca.max(amax_slice(&mat_col(c.as_ref(), i)));
             }
             if withb && m > 0 {
                 ro += asum_row(b.as_ref(), i);
@@ -178,15 +199,11 @@ pub fn tb01id(
             for j in 0..n {
                 a[(i, j)] *= g;
             }
-            for k in 0..n {
-                a[(k, i)] *= f;
-            }
+            with_mat_col(a.as_mut(), i, |col| scal(f, col));
             for j in 0..m {
                 b[(i, j)] *= g;
             }
-            for k in 0..p {
-                c[(k, i)] *= f;
-            }
+            with_mat_col(c.as_mut(), i, |col| scal(f, col));
         }
         if !noconv {
             break;

@@ -5,6 +5,7 @@ use crate::error::{Error, Result};
 use crate::la::aux::EPS;
 use crate::la::dlansy::{dlansy, Norm};
 use crate::la::dpotrf::dpotrf;
+use crate::la::simd::{axpy, dot, mat_col, with_mat_col};
 use crate::la::dsycon::dsycon;
 use crate::la::dsytrf::dsytrf;
 use crate::la::dsytrs::dsytrs;
@@ -157,23 +158,18 @@ pub fn sb02mt(
         dsytrs(uplo, r.as_ref(), ip, w.as_mut());
         if jobg {
             for j in 0..n {
+                // Reference: plans/20261219_184953_simd-vectorization.md
                 if up {
-                    for i in 0..=j {
-                        g[(i, j)] = 0.0;
-                    }
-                    for k in 0..m {
-                        let t = w[(k, j)];
-                        for i in 0..=j {
-                            g[(i, j)] += t * b[(i, k)];
-                        }
-                    }
-                } else {
-                    for i in 0..=j {
-                        let mut s = 0.0;
+                    with_mat_col(g.as_mut(), j, |gc| {
+                        gc[..=j].fill(0.0);
                         for k in 0..m {
-                            s += w[(k, i)] * b[(j, k)];
+                            axpy(w[(k, j)], &mat_col(b.as_ref(), k)[..=j], &mut gc[..=j]);
                         }
-                        g[(j, i)] = s;
+                    });
+                } else {
+                    let bj: Vec<f64> = (0..m).map(|k| b[(j, k)]).collect();
+                    for i in 0..=j {
+                        g[(j, i)] = dot(&mat_col(w.as_ref(), i), &bj);
                     }
                 }
             }
@@ -183,20 +179,17 @@ pub fn sb02mt(
             dsytrs(uplo, r.as_ref(), ip, w.as_mut());
             dgemm(Trans::No, Trans::No, -1.0, b.as_ref(), w.as_ref(), 1.0, a.as_mut());
             for j in 0..n {
+                // Reference: plans/20261219_184953_simd-vectorization.md
                 if up {
-                    for k in 0..m {
-                        let t = -w[(k, j)];
-                        for i in 0..=j {
-                            q[(i, j)] += t * l[(i, k)];
-                        }
-                    }
-                } else {
-                    for i in 0..=j {
-                        let mut s = 0.0;
+                    with_mat_col(q.as_mut(), j, |qc| {
                         for k in 0..m {
-                            s += w[(k, i)] * l[(j, k)];
+                            axpy(-w[(k, j)], &mat_col(l.as_ref(), k)[..=j], &mut qc[..=j]);
                         }
-                        q[(j, i)] += -s;
+                    });
+                } else {
+                    let lj: Vec<f64> = (0..m).map(|k| l[(j, k)]).collect();
+                    for i in 0..=j {
+                        q[(j, i)] += -dot(&mat_col(w.as_ref(), i), &lj);
                     }
                 }
             }

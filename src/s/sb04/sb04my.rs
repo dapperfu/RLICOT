@@ -4,6 +4,7 @@
 
 use super::sb04mw::sb04mw;
 use crate::error::{Error, Result};
+use crate::la::simd::{axpy, mat_col, with_mat_col};
 use faer::{MatMut, MatRef};
 
 /// SB04MY: update column `ind` (0-based; Fortran IND - 1) of the `m`-by-`n`
@@ -26,12 +27,13 @@ pub fn sb04my(ind: usize, a: MatRef<'_, f64>, b: MatRef<'_, f64>, mut c: MatMut<
     if ind >= n {
         return Err(Error::IllegalArgument("IND"));
     }
-    for i in ind + 1..n {
-        for k in 0..m {
-            let ci = c[(k, i)];
-            c[(k, ind)] -= b[(ind, i)] * ci;
+    // Reference: plans/20261219_184953_simd-vectorization.md
+    let (left, right) = c.as_mut().split_at_col_mut(ind + 1);
+    with_mat_col(left, ind, |ct| {
+        for i in ind + 1..n {
+            axpy(-b[(ind, i)], &mat_col(right.as_ref(), i - ind - 1), ct);
         }
-    }
+    });
     // Row i (0-based) stores columns max(i-1, 0)..m, then the rhs at m*(m+3)/2.
     let mut d = Vec::with_capacity(m * (m + 1) / 2 + 2 * m);
     for i in 0..m {

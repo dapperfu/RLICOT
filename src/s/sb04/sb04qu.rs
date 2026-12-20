@@ -3,6 +3,8 @@
 
 use crate::error::{Error, Result};
 use crate::s::sb04::sb04qr::sb04qr;
+use super::sb04qy::sub_hess_mul;
+use crate::la::simd::{axpy, mat_col, with_mat_col};
 use faer::{MatMut, MatRef};
 
 /// SB04QU: for the discrete-time Sylvester equation `X + A*X*B' = C` (as set
@@ -30,21 +32,13 @@ pub fn sb04qu(ind: usize, a: MatRef<'_, f64>, b: MatRef<'_, f64>, mut c: MatMut<
     }
     let (k0, k1) = (ind - 2, ind - 1);
     if ind < n {
+        // Reference: plans/20261219_184953_simd-vectorization.md
         for &col in &[k0, k1] {
             let mut d = vec![0.0; m];
             for i in ind..n {
-                let s = b[(col, i)];
-                for r in 0..m {
-                    d[r] += s * c[(r, i)];
-                }
+                axpy(b[(col, i)], &mat_col(c.as_ref(), i), &mut d);
             }
-            for r in 0..m {
-                let mut s = 0.0;
-                for j in r.saturating_sub(1)..m {
-                    s += a[(r, j)] * d[j];
-                }
-                c[(r, col)] -= s;
-            }
+            with_mat_col(c.as_mut(), col, |ct| sub_hess_mul(a, &d, ct));
         }
     }
     if m == 0 {

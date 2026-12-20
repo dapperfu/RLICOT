@@ -4,6 +4,22 @@
 use crate::error::{Error, Result};
 use faer::linalg::solvers::{DenseSolveCore, Solve};
 use faer::{c64, Mat, MatRef};
+use std::borrow::Cow;
+
+/// Column `j` of `a` as a contiguous slice (copied when strided).
+fn col_cow<'a>(a: MatRef<'a, c64>, j: usize) -> Cow<'a, [c64]> {
+    match a.col(j).try_as_col_major() {
+        Some(c) => Cow::Borrowed(c.as_slice()),
+        None => Cow::Owned(a.col(j).iter().copied().collect()),
+    }
+}
+
+/// `y += x * alpha`, elementwise over contiguous complex slices.
+fn caxpy(alpha: c64, x: &[c64], y: &mut [c64]) {
+    for (yi, xi) in y.iter_mut().zip(x) {
+        *yi += *xi * alpha;
+    }
+}
 
 /// Whether `x` carries information from a previous call (Fortran FACT).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -299,11 +315,13 @@ pub fn ab13md(
     let zpz = |p: &[f64]| -> Vec<c64> {
         // Z'*P*Z, column-major.
         let mut r = vec![c64::new(0.0, 0.0); nn];
+        // Reference: plans/20261219_184953_simd-vectorization.md
+        let cols: Vec<Cow<[c64]>> = (0..n).map(|c| col_cow(zw.as_ref(), c)).collect();
         for j in 0..n {
             for i in 0..n {
                 let mut s = c64::new(0.0, 0.0);
-                for l in 0..n {
-                    s += zw[(l, i)].conj() * zw[(l, j)] * p[l];
+                for ((zi, zj), pl) in cols[i].iter().zip(cols[j].iter()).zip(p) {
+                    s += zi.conj() * zj * pl;
                 }
                 r[i + j * n] = s;
             }
@@ -531,14 +549,14 @@ pub fn ab13md(
             let (phi, gr, _b, finv, gf) = grad(&x[..mt], tau)?;
             // IZ20 = Finv * G_k for each k.
             let mut g20 = vec![c64::new(0.0, 0.0); nn * mt];
+            // Reference: plans/20261219_184953_simd-vectorization.md
+            // Column axpys keep each entry's sum over p in order.
+            let fcols: Vec<Cow<[c64]>> = (0..n).map(|p| col_cow(finv.as_ref(), p)).collect();
             for k in 0..mt {
                 for j in 0..n {
-                    for i in 0..n {
-                        let mut s = c64::new(0.0, 0.0);
-                        for p in 0..n {
-                            s += finv[(i, p)] * gf[k * nn + p + j * n];
-                        }
-                        g20[k * nn + i + j * n] = s;
+                    let out = &mut g20[k * nn + j * n..k * nn + (j + 1) * n];
+                    for (p, fc) in fcols.iter().enumerate() {
+                        caxpy(gf[k * nn + p + j * n], fc, out);
                     }
                 }
             }
