@@ -82,9 +82,12 @@ const NDEF: [&[usize]; 4] = [
 ];
 const MDEF: [&[usize]; 2] = [&[1, 1, 2, 2, 3, 3], &[1, 2, 1, 2, 1, 3, 1, 1, 2]];
 const PDEF: [&[usize]; 2] = [&[2, 2, 4, 8, 9, 5], &[1, 1, 2, 2, 2, 3, 2, 1, 10]];
+/// Purpose: Default parameters of the benchmark examples, from BB01AD.f's PARDEF DATA.
+/// Constraints: Fortran writes these as .1Dk = 10^(k-1): `.1D7` is 1e6, `.1D-5` is 1e-6.
+/// Reference: plans/20261219_211924_check-known-mismatches.md
 const PARDEF: [&[f64]; 4] = [
     &[0.0; 6],
-    &[1e-6, 1e-8, 1e7, 1e-7, 0.0, 1e7, 1e-6, 1e-6, 1.0],
+    &[1e-6, 1e-8, 1e6, 1e-7, 0.0, 1e6, 1e-6, 1e-6, 1.0],
     &[0.0, 0.0],
     &[1.0, 1e-2, 4.0, 0.0],
 ];

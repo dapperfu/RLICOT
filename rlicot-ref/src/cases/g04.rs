@@ -13,7 +13,7 @@ pub const CASES: &[Case] = &[
     Case { name: "de01pd", illegal: &[de01_bad_n as fn() -> Problem], make: de01_make, rust: de01pd_rust, fortran: de01pd_fortran, tol_k: 16.0, ..Case::DEFAULT },
     Case { name: "df01md", illegal: &[df01md_bad_n as fn() -> Problem], make: df01md_make, rust: df01md_rust, fortran: df01md_fortran, tol_k: 16.0, ..Case::DEFAULT },
     Case { name: "dk01md", illegal: &[dk01md_bad_n as fn() -> Problem], make: dk01md_make, rust: dk01md_rust, fortran: dk01md_fortran, ..Case::DEFAULT },
-    Case { name: "bb01ad", sizes: SCALAR_SIZES, illegal: &[bb01ad_bad_nr as fn() -> Problem], make: bb01ad_make, rust: bb01ad_rust, fortran: bb01ad_fortran, known_mismatch: Some("PARDEF(2,3) and PARDEF(2,6) are .1D7 = 1e6 in the Fortran but 1e7 in src/b/bb01/bb01ad.rs PARDEF, so default examples 2.3 and 2.6 differ (A(1,2) = 1e7 vs 1e6)"), ..Case::DEFAULT },
+    Case { name: "bb01ad", sizes: SCALAR_SIZES, illegal: &[bb01ad_bad_nr as fn() -> Problem], make: bb01ad_make, rust: bb01ad_rust, fortran: bb01ad_fortran, ..Case::DEFAULT },
     Case { name: "bb02ad", sizes: SCALAR_SIZES, illegal: &[bb02ad_bad_nr as fn() -> Problem], make: bb02ad_make, rust: bb02ad_rust, fortran: bb02ad_fortran, ..Case::DEFAULT },
     Case { name: "bb03ad", sizes: LYAP_SIZES, illegal: &[lyap_bad_nr as fn() -> Problem], make: bb03ad_make, rust: bb03ad_rust, fortran: bb03ad_fortran, clean: lyap_clean, ..Case::DEFAULT },
     Case { name: "bb04ad", sizes: LYAP_SIZES, illegal: &[lyap_bad_nr as fn() -> Problem], make: bb04ad_make, rust: bb04ad_rust, fortran: bb04ad_fortran, clean: lyap_clean, ..Case::DEFAULT },
