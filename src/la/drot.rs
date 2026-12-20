@@ -5,20 +5,16 @@ use crate::la::simd;
 use faer::{ColMut, MatMut};
 use std::ops::Range;
 
-/// Apply the rotation to two equal-length slices, elementwise.
-fn rot(x: &mut [f64], y: &mut [f64], c: f64, s: f64) {
-    for (xi, yi) in x.iter_mut().zip(y.iter_mut()) {
+/// DROT: `x := c x + s y`, `y := c y - s x`.
+/// Reference: plans/20261219_184953_simd-vectorization.md
+/// Reference: plans/20261220_092515_simd-slowdown-fixes.md
+pub fn drot(x: ColMut<'_, f64>, y: ColMut<'_, f64>, c: f64, s: f64) {
+    assert_eq!(x.nrows(), y.nrows());
+    simd::zip_col(x, y, |xi, yi| {
         let t = c * *xi + s * *yi;
         *yi = c * *yi - s * *xi;
         *xi = t;
-    }
-}
-
-/// DROT: `x := c x + s y`, `y := c y - s x`.
-/// Reference: plans/20261219_184953_simd-vectorization.md
-pub fn drot(x: ColMut<'_, f64>, y: ColMut<'_, f64>, c: f64, s: f64) {
-    assert_eq!(x.nrows(), y.nrows());
-    simd::with_col_mut(x, |xs| simd::with_col_mut(y, |ys| rot(xs, ys, c, s)));
+    });
 }
 
 /// DROT on rows `i` (as x) and `k` (as y) of `a`, over columns `cols`.
