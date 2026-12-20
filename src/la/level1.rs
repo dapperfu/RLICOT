@@ -12,7 +12,7 @@ pub fn ddot(x: ColRef<'_, f64>, y: ColRef<'_, f64>) -> f64 {
 }
 
 /// DAXPY: `y += alpha * x`.
-pub fn daxpy(alpha: f64, x: ColRef<'_, f64>, mut y: ColMut<'_, f64>) {
+pub fn daxpy(alpha: f64, x: ColRef<'_, f64>, y: ColMut<'_, f64>) {
     assert_eq!(x.nrows(), y.nrows());
     if alpha == 0.0 {
         return;
