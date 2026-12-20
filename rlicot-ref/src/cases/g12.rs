@@ -543,12 +543,20 @@ fn blocks(p: &Problem, off: usize) -> (Vec<usize>, Vec<usize>) {
 
 // MB04TY: ints = [updatq, updatz, nblcks, inuk..., imuk...]. Dense random A, E: the routine only
 // applies Givens rotations block by block, so any entries in the blocks are valid input.
+/// Purpose: Build MB04TY input with a full-rank E.
+/// Rationale: gdb on n = 64 seed = 0 showed pencil()'s low-rank E (rank 9 against 16 rows to
+/// triangularize) leaving pivots at the rounding level (~1e-15); Givens rotations built from that
+/// noise are arbitrary, so Rust and Fortran A differed at order 1 while E agreed to 1e-15.
+/// Assumptions: MB04TY's input is a pencil already in column echelon form, whose pivots are not noise.
+/// Reference: Req: SRS-VERIF-001, plans/20261219_194558_debug-mb04vd-mb04ty-sb08cd.md
 fn mb04ty_make(n: usize, rng: &mut SmallRng) -> Problem {
     let (blk, sn, sm) = staircase(n, rng);
     let (m, nn) = (sn + rng.random_range(0..3), sm + rng.random_range(0..3));
     let mut ints = modes(rng, &[2, 2]);
     ints.extend(blk);
-    Problem { mats: pencil(rng, m, nn), ints, ..Default::default() }
+    let mut mats = pencil(rng, m, nn);
+    mats[1] = random_mat(rng, m, nn);
+    Problem { mats, ints, ..Default::default() }
 }
 
 fn mb04ty_rust(p: &mut Problem) -> Status {
