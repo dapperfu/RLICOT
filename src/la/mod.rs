@@ -72,6 +72,7 @@ pub mod dpotrs;
 pub mod dpttrf;
 pub mod dpttrs;
 pub mod drot;
+pub mod drscl;
 pub mod drotg;
 pub mod dsycon;
 pub mod dsycon_est;
