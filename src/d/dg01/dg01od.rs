@@ -123,25 +123,7 @@ pub fn dg01od(scr: Scramble, wght: &mut Weights, a: &mut [f64], w: &mut [f64]) -
                 let t1 = a_!(s2);
                 a_!(s2) = a_!(r2) - t1;
                 a_!(r2) += t1;
-                let mut p1 = p2 + 1;
-                let mut q1 = p1 + len;
-                let mut r1 = q1 - 2;
-                let mut s1 = r1 + len;
-                let mut j = wpos;
-                while j + 3 <= wpos + len {
-                    let (cf, sf) = (w_!(j), w_!(j + 1));
-                    let t1 = cf * a_!(q1) + sf * a_!(s1);
-                    let t2 = -cf * a_!(s1) + sf * a_!(q1);
-                    a_!(q1) = a_!(p1) - t1;
-                    a_!(p1) += t1;
-                    a_!(s1) = a_!(r1) - t2;
-                    a_!(r1) += t2;
-                    p1 += 1;
-                    q1 += 1;
-                    r1 -= 1;
-                    s1 -= 1;
-                    j += 2;
-                }
+                butterfly::<true>(&mut a[p2 - 1..p2 - 1 + 2 * len], &w[wpos - 1..wpos - 1 + len - 2]);
                 p2 += 2 * len;
                 q2 += 2 * len;
                 r2 += 2 * len;
@@ -163,25 +145,7 @@ pub fn dg01od(scr: Scramble, wght: &mut Weights, a: &mut [f64], w: &mut [f64]) -
                 let t1 = a_!(s2);
                 a_!(s2) = a_!(r2) - t1;
                 a_!(r2) += t1;
-                let mut p1 = p2 + 1;
-                let mut q1 = p1 + len;
-                let mut r1 = q1 - 2;
-                let mut s1 = r1 + len;
-                let mut j = wpos;
-                while j + 3 <= wpos + len {
-                    let (cf, sf) = (w_!(j), w_!(j + 1));
-                    let t1 = a_!(p1) - a_!(q1);
-                    let t2 = a_!(r1) - a_!(s1);
-                    a_!(p1) += a_!(q1);
-                    a_!(r1) += a_!(s1);
-                    a_!(q1) = cf * t1 + sf * t2;
-                    a_!(s1) = -cf * t2 + sf * t1;
-                    p1 += 1;
-                    q1 += 1;
-                    r1 -= 1;
-                    s1 -= 1;
-                    j += 2;
-                }
+                butterfly::<false>(&mut a[p2 - 1..p2 - 1 + 2 * len], &w[wpos - 1..wpos - 1 + len - 2]);
                 p2 += 2 * len;
                 q2 += 2 * len;
                 r2 += 2 * len;
@@ -198,6 +162,42 @@ pub fn dg01od(scr: Scramble, wght: &mut Weights, a: &mut [f64], w: &mut [f64]) -
         }
     }
     Ok(())
+}
+
+/// One block of `2*len` entries of a Hartley stage: the ascending streams
+/// p (offset 1) and q (offset len + 1) are paired with the descending
+/// streams r and s through the interleaved cos/sin weights `w`
+/// (`len - 2` values). `FWD` selects the forward or the inverse butterfly.
+/// Disjoint slices let LLVM vectorize it; each element is computed exactly
+/// as in the scalar loop.
+/// Reference: plans/20261219_184953_simd-vectorization.md
+fn butterfly<const FWD: bool>(blk: &mut [f64], w: &[f64]) {
+    let len = blk.len() / 2;
+    let h = len / 2;
+    let (lo, hi) = blk.split_at_mut(len);
+    let (p, r) = lo[1..].split_at_mut(h);
+    let (q, s) = hi[1..].split_at_mut(h);
+    let cnt = h - 1;
+    let (p, q) = (&mut p[..cnt], &mut q[..cnt]);
+    for (k, ((pk, qk), wk)) in p.iter_mut().zip(q.iter_mut()).zip(w.chunks_exact(2)).enumerate() {
+        let (cf, sf) = (wk[0], wk[1]);
+        let (rk, sk) = (&mut r[cnt - 1 - k], &mut s[cnt - 1 - k]);
+        if FWD {
+            let t1 = cf * *qk + sf * *sk;
+            let t2 = -cf * *sk + sf * *qk;
+            *qk = *pk - t1;
+            *pk += t1;
+            *sk = *rk - t2;
+            *rk += t2;
+        } else {
+            let t1 = *pk - *qk;
+            let t2 = *rk - *sk;
+            *pk += *qk;
+            *rk += *sk;
+            *qk = cf * t1 + sf * t2;
+            *sk = -cf * t2 + sf * t1;
+        }
+    }
 }
 
 #[cfg(test)]
