@@ -1,6 +1,7 @@
 //! TB01TY: balance rows or columns of a block by integer powers of the base (SSS-TB01TY).
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
+use crate::la::simd::{scal, with_mat_col};
 use faer::MatMut;
 
 /// What TB01TY balances (Fortran MODE /= 0 or MODE = 0).
@@ -44,15 +45,15 @@ pub fn tb01ty(
             None
         }
     };
+// Reference: plans/20261219_184953_simd-vectorization.md
+    // The abs-sums stay serial (bitwise case); only the scaling is vectorized.
     match mode {
         BalanceMode::Columns => {
             for j in joff..joff + ncol {
                 let s: f64 = (ioff..ioff + nrow).map(|i| x[(i, j)].abs()).sum::<f64>() / size.abs();
                 bvect[j] = match scale_for(s, nrow) {
                     Some(sc) => {
-                        for i in ioff..ioff + nrow {
-                            x[(i, j)] *= sc;
-                        }
+                        with_mat_col(x.as_mut(), j, |col| scal(sc, &mut col[ioff..ioff + nrow]));
                         sc
                     }
                     None => 1.0,
