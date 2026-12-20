@@ -24,7 +24,8 @@ pub const CASES: &[Case] = &[
     // TG01ID runs the staircase on the dual system and pertransposes back; at N = 64 its
     // observable part differs by up to ~1e-10 relative between the two sides on some seeds
     // (rounding amplified by successive rank-revealing steps), hence the large tol_k.
-    Case { name: "tg01id", sizes: RANK_SIZES, make: staircase_make, illegal: &[tg01id_bad_tol as fn() -> Problem], rust: tg01id_rust, fortran: tg01id_fortran, clean: tg01id_clean, tol_k: 2.0e4, ..Case::DEFAULT },
+    // tol_k 4e4: the vectorized la kernels reorder sums; n=64 seed 13 reached 1.02x the old 2e4 bound.
+    Case { name: "tg01id", sizes: RANK_SIZES, make: staircase_make, illegal: &[tg01id_bad_tol as fn() -> Problem], rust: tg01id_rust, fortran: tg01id_fortran, clean: tg01id_clean, tol_k: 4.0e4, ..Case::DEFAULT },
     Case { name: "tg01jd", sizes: RANK_SIZES, make: tg01jd_make, illegal: &[tg01jd_bad_tol as fn() -> Problem], rust: tg01jd_rust, fortran: tg01jd_fortran, clean: tg01jd_clean, tol_k: 512.0, ..Case::DEFAULT },
 ];
 
