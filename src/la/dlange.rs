@@ -1,6 +1,7 @@
 //! DLANGE: norm of a general matrix.
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
+use crate::la::simd::mat_col;
 use faer::MatRef;
 
 /// Matrix norm selector (Fortran NORM = 'M', '1'/'O', 'I', 'F'/'E').
@@ -52,7 +53,52 @@ pub(crate) fn norm_of(norm: Norm, a: MatRef<'_, f64>, inc: impl Fn(usize, usize)
 
 /// DLANGE: the `norm` of the general matrix `a` (0 for an empty matrix).
 pub fn dlange(norm: Norm, a: MatRef<'_, f64>) -> f64 {
-    norm_of(norm, a, |_, _| true, false)
+    // Reference: plans/20261219_184953_simd-vectorization.md
+    let (m, n) = a.shape();
+    if m.min(n) == 0 || norm == Norm::Frobenius {
+        return norm_of(norm, a, |_, _| true, false);
+    }
+    match norm {
+        Norm::Max => {
+            let mut v: f64 = 0.0;
+            for j in 0..n {
+                for x in mat_col(a, j).iter() {
+                    let e = x.abs();
+                    if v < e || e.is_nan() {
+                        v = e;
+                    }
+                }
+            }
+            v
+        }
+        Norm::One => (0..n).map(|j| abs_sum(&mat_col(a, j))).fold(0.0, f64::max),
+        _ => {
+            // Row sums accumulated column by column keep each row's order.
+            let mut r = vec![0.0; m];
+            for j in 0..n {
+                for (ri, x) in r.iter_mut().zip(mat_col(a, j).iter()) {
+                    *ri += x.abs();
+                }
+            }
+            r.into_iter().fold(0.0, f64::max)
+        }
+    }
+}
+
+/// Sum of absolute values in eight interleaved lanes.
+fn abs_sum(x: &[f64]) -> f64 {
+    let mut acc = [0.0; 8];
+    let mut ch = x.chunks_exact(8);
+    for c in &mut ch {
+        for k in 0..8 {
+            acc[k] += c[k].abs();
+        }
+    }
+    let mut s = ((acc[0] + acc[4]) + (acc[1] + acc[5])) + ((acc[2] + acc[6]) + (acc[3] + acc[7]));
+    for v in ch.remainder() {
+        s += v.abs();
+    }
+    s
 }
 
 #[cfg(test)]
