@@ -55,7 +55,16 @@ fn sub_dot(mut s: f64, x: &[f64], y: &[f64]) -> f64 {
 /// Rationale: same operations and order as the indexed loop (bit-identical),
 /// without strided closure indexing; Lower reads rows, so it stays indexed.
 /// Reference: plans/20261219_184953_simd-vectorization.md
+/// Reference: plans/20261220_092515_simd-slowdown-fixes.md
 fn potrf_upper(mut a: MatMut<'_, f64>) -> Result<()> {
+    /* A strided `a` is factored in one column-major copy, so the inner dots
+     * borrow columns instead of copying two of them per step. */
+    if a.row_stride() != 1 {
+        let mut w = a.as_ref().to_owned();
+        let r = potrf_upper(w.as_mut());
+        a.copy_from(&w);
+        return r;
+    }
     let n = a.nrows();
     for j in 0..n {
         let ajj = {
