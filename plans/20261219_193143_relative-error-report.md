@@ -19,4 +19,4 @@ Record the observed Rust vs Fortran relative error per routine and show the five
 - [x] Add `rel_error` to rlicot-ref/src/lib.rs
 - [x] Add rlicot-ref/tests/rel_error.rs writing docs/rel_error.csv
 - [x] Generate docs/rel_error.csv
-- [ ] Add the five worst to README.md
+- [x] Add the five worst to README.md

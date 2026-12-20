@@ -133,6 +133,47 @@ reference BLAS/LAPACK 3.12. **Ratio** = Rust time / Fortran time (below 1 means 
 - Vectorization status and remaining scalar loops are tracked in
   [`docs/simd-evaluation.md`](docs/simd-evaluation.md).
 
+## Accuracy: Rust vs Fortran
+
+Each routine was run in Rust and in Fortran on the same seeded inputs: sizes 0, 1, 2, 3, 5,
+17 and 64, with 5 seeds each. The error is the worst case over all runs, measured as
+max |Rust − Fortran| / max(max |Fortran|, 1) for each output and taking the largest.
+All 392 measured routines are in [`docs/rel_error.csv`](docs/rel_error.csv).
+
+| Result | Routines |
+|---|---:|
+| Bit-identical (error 0) | 88 |
+| Below 1e-12 | 285 |
+| 1e-12 to 1e-5 | 16 |
+| Order 1 (real disagreement) | 3 |
+| Skipped: documented known mismatch | 16 |
+
+### Five worst
+
+| Routine | What it does | Worst relative error | At |
+|---|---|---:|---|
+| `mb04vd` | Upper block-triangular form of a pencil | 2.0 | n=17 |
+| `mb04ty` | Pencil triangularization step | 0.97 | n=64 |
+| `sb08cd` | Left coprime factorization (inner denominator) | 0.81 | n=5 |
+| `nf01bb` / `nf01bf` | Wiener-system Jacobian / residual | 6.9e-6 | n=17 |
+| `nf01bd` | Wiener-system Jacobian | 3.4e-7 | n=64 |
+
+The first three fail the regular comparison test (`cargo test -p rlicot-ref`) too: on
+some seeds Rust and Fortran return different structure indices or factors. They are
+open bugs, not rounding. The `nf01*` errors come from finite-difference Jacobians,
+where small differences are expected and the test's tolerance allows them.
+
+The 16 skipped routines (`ab07nd`, `ab08nx`, `ab13cd`, `ab13dd`, `bb01ad`, `mb02hd`,
+`mb03qd`, `mb03rd`, `mb03wd`, `mb04dy`, `mb04iy`, `mc01td`, `nf01bs`, `sb02ms`, `sg02ad`,
+`tb01td`) carry a `known_mismatch` note in `rlicot-ref/src/cases/` that explains the
+disagreement. Riccati solvers that agree, such as `sb02md` and `sb02od`, are at about 1e-11.
+
+Regenerate the CSV (about 9 minutes):
+
+```bash
+cargo test -p rlicot-ref --release --test rel_error -- --ignored
+```
+
 ## Layout
 
 ```
@@ -173,8 +214,8 @@ python3 tools/bench_report.py
 
 ## Status
 
-This is a research prototype. Results match the Fortran reference to rounding on the
-reference tests, but the API mirrors SLICOT's Fortran calling conventions and is not yet
+This is a research prototype. Most routines match the Fortran reference to rounding, but
+3 disagree and 16 have documented mismatches (see Accuracy above). The API mirrors SLICOT's Fortran calling conventions and is not yet
 idiomatic Rust. Check results for your own problem before relying on them in production.
 
 ## License
