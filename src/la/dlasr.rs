@@ -2,6 +2,7 @@
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
 use crate::types::Side;
+use crate::la::simd;
 use faer::MatMut;
 
 /// Plane of each rotation (Fortran PIVOT = 'V', 'T', 'B').
@@ -21,45 +22,56 @@ pub enum Direct {
 
 /// Purpose: DLASR: `a = P a` (`Side::Left`) or `a = a P'` (`Side::Right`) for
 /// the rotations `(c[k], s[k])` in planes chosen by `pivot`, applied in order `direct`.
-/// Rationale: The left case is the right case on the transpose, as in LAPACK.
+/// Rationale: Right rotates pairs of contiguous columns elementwise; Left
+/// applies the whole sequence down each contiguous column, which keeps every
+/// element's operation order, so both round as LAPACK does.
 /// Reference: plans/20261218_173616_complete-slicot-port.md
-pub fn dlasr(side: Side, pivot: Pivot, direct: Direct, c: &[f64], s: &[f64], a: MatMut<'_, f64>) {
-    let mut a = match side {
-        Side::Left => a.transpose_mut(),
-        Side::Right => a,
-        Side::Both => panic!("dlasr: Side::Both is not a valid side"),
+/// Reference: plans/20261219_184953_simd-vectorization.md
+pub fn dlasr(side: Side, pivot: Pivot, direct: Direct, c: &[f64], s: &[f64], mut a: MatMut<'_, f64>) {
+    assert!(side != Side::Both, "dlasr: Side::Both is not a valid side");
+    let (m, n) = match side {
+        Side::Left => (a.ncols(), a.nrows()),
+        _ => (a.nrows(), a.ncols()),
     };
-    let (m, n) = (a.nrows(), a.ncols());
     if m == 0 || n <= 1 {
         return;
     }
+    // Rotation k acts on plane (x, y): x' = s y + c x, y' = c y - s x.
+    let plane = |k: usize| match pivot {
+        Pivot::Variable => (k, k + 1),
+        Pivot::Top => (0, k + 1),
+        Pivot::Bottom => (k, n - 1),
+    };
     let order: Vec<usize> = match direct {
         Direct::Forward => (0..n - 1).collect(),
         Direct::Backward => (0..n - 1).rev().collect(),
     };
-    for k in order {
-        let (ct, st) = (c[k], s[k]);
-        if ct == 1.0 && st == 0.0 {
-            continue;
+    let order: Vec<usize> = order.into_iter().filter(|&k| !(c[k] == 1.0 && s[k] == 0.0)).collect();
+    if side == Side::Left {
+        for j in 0..m {
+            simd::with_mat_col(a.as_mut(), j, |col| {
+                for &k in &order {
+                    let (p, q) = plane(k);
+                    let (x, y) = (col[p], col[q]);
+                    col[p] = s[k] * y + c[k] * x;
+                    col[q] = c[k] * y - s[k] * x;
+                }
+            });
         }
-        for i in 0..m {
-            match pivot {
-                Pivot::Variable => {
-                    let t = a[(i, k + 1)];
-                    a[(i, k + 1)] = ct * t - st * a[(i, k)];
-                    a[(i, k)] = st * t + ct * a[(i, k)];
-                }
-                Pivot::Top => {
-                    let t = a[(i, k + 1)];
-                    a[(i, k + 1)] = ct * t - st * a[(i, 0)];
-                    a[(i, 0)] = st * t + ct * a[(i, 0)];
-                }
-                Pivot::Bottom => {
-                    let t = a[(i, k)];
-                    a[(i, k)] = st * a[(i, n - 1)] + ct * t;
-                    a[(i, n - 1)] = ct * a[(i, n - 1)] - st * t;
-                }
-            }
+    } else {
+        for &k in &order {
+            let (p, q) = plane(k);
+            let (left, right) = a.as_mut().split_at_col_mut(q);
+            let (ct, st) = (c[k], s[k]);
+            simd::with_col_mut(left.col_mut(p), |xs| {
+                simd::with_col_mut(right.col_mut(0), |ys| {
+                    for (x, y) in xs.iter_mut().zip(ys.iter_mut()) {
+                        let t = *y;
+                        *y = ct * t - st * *x;
+                        *x = st * t + ct * *x;
+                    }
+                })
+            });
         }
     }
 }
