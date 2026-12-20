@@ -173,6 +173,46 @@ pub fn compare(case: &Case, n: usize, rust: &Problem, fortran: &Problem) -> Resu
     Ok(())
 }
 
+/// Purpose: Put every 2x2 block of the leading `nq` x `nq` real Schur form `a` in one orientation, |a(i,i+1)| >= |a(i+1,i)|.
+/// Rationale: A standardized block [[x,b],[c,x]] and its 90-degree rotation [[x,-c],[-b,x]] are both valid
+/// real Schur forms (DLANV2 fixes the equal diagonal, not this rotation), so Rust (faer) and LAPACK Schur
+/// paths can return either. The rotation Z = [[0,1],[-1,0]] is an orthogonal state change, applied as
+/// A <- Z'AZ, rows of `rows` <- Z'(.), columns of `cols` <- (.)Z, so the system stays equivalent.
+/// Assumptions: `rows` matrices have the state index on rows, `cols` on columns, both at least `nq` long.
+/// Reference: Req: SRS-VERIF-001, plans/20261219_194558_debug-mb04vd-mb04ty-sb08cd.md
+pub fn canon_schur_blocks(a: &mut Mat<f64>, nq: usize, rows: &mut [&mut Mat<f64>], cols: &mut [&mut Mat<f64>]) {
+    let mut i = 0;
+    while i + 1 < nq {
+        if a[(i + 1, i)] == 0.0 {
+            i += 1;
+            continue;
+        }
+        if a[(i, i + 1)].abs() < a[(i + 1, i)].abs() {
+            // Z'M on rows i, i+1: new row i = -row(i+1), new row i+1 = row i.
+            let rot_rows = |m: &mut Mat<f64>| {
+                for j in 0..m.ncols() {
+                    let (r0, r1) = (m[(i, j)], m[(i + 1, j)]);
+                    m[(i, j)] = -r1;
+                    m[(i + 1, j)] = r0;
+                }
+            };
+            // MZ on columns i, i+1: new col i = col(i+1), new col i+1 = -col i.
+            let rot_cols = |m: &mut Mat<f64>| {
+                for r in 0..m.nrows() {
+                    let (c0, c1) = (m[(r, i)], m[(r, i + 1)]);
+                    m[(r, i)] = c1;
+                    m[(r, i + 1)] = -c0;
+                }
+            };
+            rot_rows(a);
+            rot_cols(a);
+            rows.iter_mut().for_each(|m| rot_rows(m));
+            cols.iter_mut().for_each(|m| rot_cols(m));
+        }
+        i += 2;
+    }
+}
+
 /// Purpose: Observed relative error of `rust` against `fortran`: the largest max|r - f| / max(max|f|, 1) over all real outputs.
 /// Rationale: `compare` only says pass or fail; the report needs the actual figure, on the same scale.
 /// Assumptions: Integer outputs are excluded; they are compared exactly by `compare`.
