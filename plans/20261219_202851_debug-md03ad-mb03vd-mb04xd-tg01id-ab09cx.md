@@ -18,7 +18,12 @@ Fix the five routines that fail the 20-seed Rust vs Fortran comparison.
 - [x] Save this plan to plans/
 - [x] Fix md03ad
 - [x] Fix mb04xd
-- [ ] Fix mb03vd
-- [ ] Fix tg01id
-- [ ] Fix ab09cx
+- [x] Fix mb03vd
+- [x] Fix tg01id
+- [x] Fix ab09cx
 - [ ] Refresh docs/rel_error.csv and README accuracy section
+
+## Findings
+- mb03vd, tg01id, ab09cx: pass at ae24baf (before SIMD) with the old tolerances; the raises in 8b6ed1a, 15cfad8 and a71523f (sum reordering) stand.
+- mb04xd: failed before SIMD; conditioning of the shifted QR path (see p10.rs comment).
+- md03ad: failed before SIMD; masking with IWARN = 2 stands, comment corrected.
