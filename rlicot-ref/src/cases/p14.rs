@@ -108,10 +108,16 @@ fn sb08_clean(pr: &mut Problem) {
         return;
     }
     let [a, b, c, _, cr, _] = &mut pr.mats[..] else { unreachable!() };
-    *a = Mat::from_fn(a.nrows(), a.ncols(), |i, j| if i < nq && j < nq { a[(i, j)] } else { 0.0 });
-    *b = Mat::from_fn(b.nrows(), b.ncols(), |i, j| if i < nq { b[(i, j)] } else { 0.0 });
-    *c = Mat::from_fn(c.nrows(), c.ncols(), |i, j| if j < nq { c[(i, j)] } else { 0.0 });
-    *cr = Mat::from_fn(cr.nrows(), cr.ncols(), |i, j| if j < nq { cr[(i, j)] } else { 0.0 });
+    /* Purpose: Compare Q up to the basis freedom of a real Schur form: orient each 2x2 block
+     * the same way, then compare magnitudes, as sb08l_clean in p22.rs does.
+     * Rationale: gdb on n = 5 seed = 9 showed AQ differing only by a diagonal +-1 similarity
+     * (equal NQ, NR, IWARN), an equally valid basis.
+     * Reference: Req: SRS-VERIF-001, plans/20261219_194558_debug-mb04vd-mb04ty-sb08cd.md */
+    crate::canon_schur_blocks(a, nq, &mut [b], &mut [c, cr]);
+    *a = Mat::from_fn(a.nrows(), a.ncols(), |i, j| if i < nq && j < nq { a[(i, j)].abs() } else { 0.0 });
+    *b = Mat::from_fn(b.nrows(), b.ncols(), |i, j| if i < nq { b[(i, j)].abs() } else { 0.0 });
+    *c = Mat::from_fn(c.nrows(), c.ncols(), |i, j| if j < nq { c[(i, j)].abs() } else { 0.0 });
+    *cr = Mat::from_fn(cr.nrows(), cr.ncols(), |i, j| if j < nq { cr[(i, j)].abs() } else { 0.0 });
 }
 
 /// Continuous system with ALPHA >= 0: Rust "ALPHA", Fortran INFO = -5.
