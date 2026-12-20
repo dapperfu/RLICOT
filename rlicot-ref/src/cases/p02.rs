@@ -31,6 +31,13 @@ fn echelon_pencil(n: usize, rng: &mut SmallRng) -> (Mat<f64>, Mat<f64>, usize, V
 
 // ---- MB04VD: staircase form. mats = [A, E, Q, Z]; ints = [mode, jobq, jobz, ranke, istair.. | outputs] ----
 
+/// Purpose: Rank tolerance passed to both MB04VD implementations.
+/// Rationale: gdb on n = 5 seed = 0 showed the default tolerance (eps * max norm, 2.5e-16) deciding
+/// a 2.2e-16 pivot of the low-rank test pencil: a rounding-level coin toss that gave Rust 2 blocks and
+/// Fortran 3. The pencil's true pivots are O(0.1..1) and its zero directions O(1e-16), so 1e-10 separates them.
+/// Reference: Req: SRS-VERIF-001, plans/20261219_194558_debug-mb04vd-mb04ty-sb08cd.md
+const MB04VD_TOL: f64 = 1e-10;
+
 fn mb04vd_make(n: usize, rng: &mut SmallRng) -> Problem {
     let (a, e, ranke, istair) = echelon_pencil(n, rng);
     let (m, nn) = a.shape();
@@ -53,7 +60,7 @@ fn mb04vd_rust(p: &mut Problem) -> Status {
         q.as_mut(),
         z.as_mut(),
         &mut istair,
-        0.0,
+        MB04VD_TOL,
     );
     let st = Status::from_result(&r);
     if let Ok(r) = r {
@@ -72,7 +79,7 @@ fn mb04vd_fortran(p: &mut Problem) -> Status {
     let (mut imuk, mut inuk, mut imuk0, mut iwork) = (vec![0i32; len], vec![0i32; len], vec![0i32; len], vec![0i32; len]);
     let mut mnei = [0i32; 3];
     let (mut mm, mut nn, mut ranke, mut lda, mut lde, mut ldq, mut ldz) = (dim(m), dim(n), p.ints[3], ld(a), ld(e), ld(q), ld(z));
-    let (mut nblcks, mut nblcki, mut info, mut tol) = (0, 0, 0, 0.0);
+    let (mut nblcks, mut nblcki, mut info, mut tol) = (0, 0, 0, MB04VD_TOL);
     unsafe {
         ffi::mb04vd_(
             &MODES[p.ints[0] as usize].1,
