@@ -489,7 +489,11 @@ pub fn mb03wd(
                     if jmax > 0 {
                         hh!(i, i - 1, 1) = 0.0;
                         hh!(i, i - 1, jmax) = 0.0;
-                    } else if hh21 == 0.0 {
+                    } else if r.c == 0.0 {
+                        /* Purpose: Test the C that DLANV2 returns, not its input.
+                         * Rationale: DLANV2 overwrites HH21 in place, and MB03WD.f tests the updated value;
+                         * testing the input left a 2e-17 subdiagonal where Fortran split the block (gdb, n = 2 seed = 1).
+                         * Reference: plans/20261219_221701_debug-ab08nx-mb03wd-sg02ad-ab13cd-ab13dd.md */
                         hh!(i, i - 1, 1) = 0.0;
                     }
                 }

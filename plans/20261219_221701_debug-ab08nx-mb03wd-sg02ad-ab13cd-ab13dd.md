@@ -17,7 +17,7 @@ Resolve the five known-mismatch cases left open by plans/20261219_211924_check-k
 ## TODOs
 - [x] Save this plan to plans/
 - [x] ab08nx
-- [ ] mb03wd
+- [x] mb03wd
 - [ ] sg02ad
 - [ ] ab13cd
 - [ ] ab13dd

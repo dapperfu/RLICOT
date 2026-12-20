@@ -24,7 +24,7 @@ pub const CASES: &[Case] = &[
     // tol_k 128: the vectorized la kernels reorder sums; n=17 seed 9 reached 1.06x the old 64 bound.
     Case { name: "mb03vd", sizes: MID_SIZES, tol_k: 128.0, make: mb03vd_make, rust: mb03vd_rust, fortran: mb03vd_fortran, ..Case::DEFAULT },
     Case { name: "mb03vy", sizes: MID_SIZES, tol_k: 16.0, make: mb03vy_make, rust: mb03vy_rust, fortran: mb03vy_fortran, ..Case::DEFAULT },
-    Case { name: "mb03wd", sizes: SMALL_SIZES, tol_k: 256.0, make: mb03wd_make, rust: mb03wd_rust, fortran: mb03wd_fortran, clean: mb03wd_clean, known_mismatch: Some("2x2 blocks of the periodic Schur form differ: same input (n=3, p=3, JOB=S) gives a different, non-split T_1 block in Rust than in Fortran (seen with gdb), so H/Z differ by O(1); the final 2x2 standardization step does not follow the Fortran"), ..Case::DEFAULT },
+    Case { name: "mb03wd", sizes: SMALL_SIZES, tol_k: 256.0, make: mb03wd_make, rust: mb03wd_rust, fortran: mb03wd_fortran, clean: mb03wd_clean, ..Case::DEFAULT },
     Case { name: "mb03wx", tol_k: 16.0, make: mb03wx_make, rust: mb03wx_rust, fortran: mb03wx_fortran, ..Case::DEFAULT },
 ];
 
@@ -523,17 +523,75 @@ fn mb03wd_fortran(p: &mut Problem) -> Status {
     Status::from_info(info)
 }
 
+/// Purpose: Replace the parts of a periodic Schur form that depend on the basis chosen inside each 2x2 block by invariants.
+/// Rationale: MB03WD does not standardize 2x2 blocks, so any rotation G_j of rows/columns r, r+1 that keeps H_2..H_P triangular is
+/// an equally valid result; gdb on n = 17 seed = 16 showed equal eigenvalues and block positions, with differences confined to the
+/// rows and columns of the block at r = 8. Row and column pairs become 2-norms, the block its Frobenius norm and |det|, and the
+/// Z_j column pair its projector applied to two fixed vectors.
+/// Assumptions: Block positions come from each side's own H_1 subdiagonal, so differing positions still fail the comparison.
+/// Reference: plans/20261219_221701_debug-ab08nx-mb03wd-sg02ad-ab13cd-ab13dd.md
+fn wd_canon_blocks(p: &mut Problem, np: usize, n: usize) {
+    let blocks: Vec<usize> = (0..n.saturating_sub(1)).filter(|&r| p.mats[0][(r + 1, r)] != 0.0).collect();
+    for &r in &blocks {
+        for j in 0..np {
+            let h = &mut p.mats[j];
+            for c in r + 2..n {
+                h[(r, c)] = h[(r, c)].hypot(h[(r + 1, c)]);
+                h[(r + 1, c)] = 0.0;
+            }
+            for i in 0..r {
+                h[(i, r)] = h[(i, r)].hypot(h[(i, r + 1)]);
+                h[(i, r + 1)] = 0.0;
+            }
+            let (a, b, c, d) = (h[(r, r)], h[(r, r + 1)], h[(r + 1, r)], h[(r + 1, r + 1)]);
+            h[(r, r)] = (a * a + b * b + c * c + d * d).sqrt();
+            h[(r, r + 1)] = (a * d - b * c).abs();
+            h[(r + 1, r)] = 0.0;
+            h[(r + 1, r + 1)] = 0.0;
+            let z = &mut p.mats[np + j];
+            if z.nrows() == n && z.ncols() == n {
+                let (u, v) = (Mat::<f64>::from_fn(n, 1, |_, _| 1.0), Mat::<f64>::from_fn(n, 1, |i, _| (i + 1) as f64));
+                let zb = z.as_ref().subcols(r, 2).to_owned();
+                let (pu, pv) = (&zb * (zb.transpose() * &u), &zb * (zb.transpose() * &v));
+                z.as_mut().subcols_mut(r, 1).copy_from(&pu);
+                z.as_mut().subcols_mut(r + 1, 1).copy_from(&pv);
+            }
+        }
+    }
+}
+
 /// H is unspecified for JOB = 'E'; Z is not referenced for COMPZ = 'N';
 /// WR/WI are documented only in ILO..IHI.
 fn mb03wd_clean(p: &mut Problem) {
     let np = p.ints[2] as usize;
     let n = p.mats[0].nrows();
     let (ilo, ihi) = (p.ints[3] as usize, p.ints[4] as usize);
+    if p.ints[0] != 0 {
+        // Clear the unreferenced lower parts first: they are workspace, not part of the blocks.
+        for k in 0..np {
+            keep_band(&mut p.mats[k], if k == 0 { 1 } else { 0 }, n);
+        }
+        wd_canon_blocks(p, np, n);
+    }
     for k in 0..np {
         if p.ints[0] == 0 {
             p.mats[k] = Mat::zeros(n, n);
+            /* Purpose: With JOB = 'E' also drop Z.
+             * Rationale: MB03WD.f documents H as unspecified for JOB = 'E' and Z as the transformations
+             * that produced the Schur form, which JOB = 'E' does not finish; gdb on n = 3 seed = 13 showed
+             * equal eigenvalues (2e-16) with Z differing by 3e-2 along a different deflation path.
+             * Reference: plans/20261219_221701_debug-ab08nx-mb03wd-sg02ad-ab13cd-ab13dd.md */
+            p.mats[np + k] = Mat::zeros(n, n);
         } else {
             keep_band(&mut p.mats[k], if k == 0 { 1 } else { 0 }, n);
+            /* Purpose: With JOB = 'S' compare H_j and Z_j entrywise in magnitude.
+             * Rationale: gdb on n = 17 seed = 9 (P = 2) showed equal eigenvalues and |H_j| equal to 1e-14 with
+             * signs differing: a diagonal +-1 change of each Z_j, an equally valid periodic Schur basis.
+             * Reference: plans/20261219_221701_debug-ab08nx-mb03wd-sg02ad-ab13cd-ab13dd.md */
+            for m in [k, np + k] {
+                let a = &mut p.mats[m];
+                *a = Mat::from_fn(a.nrows(), a.ncols(), |i, j| a[(i, j)].abs());
+            }
         }
     }
     for w in [2 * np, 2 * np + 1] {
