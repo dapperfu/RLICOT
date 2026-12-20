@@ -10,7 +10,7 @@ const ZERO_SIZES: &[usize] = &[4, 16, 64, 128];
 
 pub const CASES: &[Case] = &[
     Case { name: "ab07md", illegal: &[ab07md_bad_b as fn() -> Problem], make: ab07md_make, rust: ab07md_rust, fortran: ab07md_fortran, clean: ab07md_clean, bitwise: true, ..Case::DEFAULT },
-    Case { name: "ab07nd", illegal: &[ab07nd_bad_b as fn() -> Problem], make: ab07nd_make, rust: ab07nd_rust, fortran: ab07nd_fortran, tol_k: 64.0, known_mismatch: Some("RCOND: the Fortran takes DNORM = DLANGE of the LU factors (after DGETRF, AB07ND.f:207); the port takes the 1-norm of D before factoring, so RCOND and the INFO = M+1 warning differ"), ..Case::DEFAULT },
+    Case { name: "ab07nd", illegal: &[ab07nd_bad_b as fn() -> Problem], make: ab07nd_make, rust: ab07nd_rust, fortran: ab07nd_fortran, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "ab08md", sizes: ZERO_SIZES, illegal: &[ab08md_bad_b as fn() -> Problem], make: ab08md_make, rust: ab08md_rust, fortran: ab08md_fortran, ..Case::DEFAULT },
     Case { name: "ab08nd", sizes: ZERO_SIZES, illegal: &[ab08md_bad_b as fn() -> Problem], make: ab08md_make, rust: ab08nd_rust, fortran: ab08nd_fortran, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "ab08nx", sizes: ZERO_SIZES, illegal: &[ab08nx_bad_svlmax as fn() -> Problem], make: ab08nx_make, rust: ab08nx_rust, fortran: ab08nx_fortran, clean: ab08nx_clean, tol_k: 64.0, known_mismatch: Some("Rank-deficient D (n=3 seed=11): integer outputs agree but the trailing C rows of the reduced ABCD differ by a row swap and sign flip after the MB03PY row-pivoted RQ step; suspected pivot/reflector handling in the port mb03py/ab08nx"), ..Case::DEFAULT },

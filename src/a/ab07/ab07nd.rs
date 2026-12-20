@@ -42,11 +42,14 @@ pub fn ab07nd(
     if m == 0 {
         return Ok((1.0, false));
     }
-    let dnorm = dlange(Norm::One, d.as_ref());
     let (ipiv, info) = dgetrf(d.as_mut());
     if let Some(i) = info {
         return Err(Error::Computation { info: i as i32, reason: "D is exactly singular" });
     }
+    /* Purpose: Take DNORM of the LU factors, after DGETRF, as AB07ND.f lines 193 and 207 do.
+     * Rationale: RCOND and the INFO = M+1 warning must match the Fortran, which passes that norm to DGECON.
+     * Reference: plans/20261219_211924_check-known-mismatches.md */
+    let dnorm = dlange(Norm::One, d.as_ref());
     let rcond = dgecon(Norm::One, d.as_ref(), dnorm);
     let warning = rcond < EPS;
     dgetri(d.as_mut(), &ipiv);
