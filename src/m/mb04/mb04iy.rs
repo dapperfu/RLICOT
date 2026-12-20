@@ -44,6 +44,12 @@ pub fn mb04iy(
     }
     let len = nq - p;
     let single = |i: usize, c: &mut MatMut<'_, f64>| {
+        /* Purpose: With NQ = P the Fortran calls DLARF on a length-0 vector, a no-op; skip it.
+         * Rationale: Building the empty reflector and setting v[0] panicked (reached from IB01ND).
+         * Reference: plans/20261219_211924_check-known-mismatches.md */
+        if len == 0 {
+            return;
+        }
         let mut v = a.col(i).subrows(i, len).to_owned();
         v[0] = 1.0;
         let sub = if left { c.as_mut().subrows_mut(i, len) } else { c.as_mut().subcols_mut(i, len) };
