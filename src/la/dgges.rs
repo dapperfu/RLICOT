@@ -27,12 +27,16 @@ pub struct Gges {
 /// Rationale: faer's default jumps to a 96-wide window at order 590; its AED
 /// reordering then dominates (a 1024 pencil took over 200 s, 20 s with this cap).
 /// The `n / log2 n` rule used below 590 is kept and capped at 60.
+/// Orders 60..150 use window 2, not faer's default 10: on the SG02AD order-128 pencil (n = 64 seed = 4)
+/// faer's AED with window 10 returned eigenvalues 2.9e-3 off their exact reciprocal pairing, where LAPACK
+/// DHGEQZ (no AED) gives 2e-14 and window 2 passes all 20 comparison seeds.
 /// Reference: plans/20261218_173616_complete-slicot-port.md
+/// Reference: plans/20261219_221701_debug-ab08nx-mb03wd-sg02ad-ab13cd-ab13dd.md
 extern "C" fn qz_deflation_window(n: usize, _active: usize) -> usize {
     match n {
         0..30 => 2,
         30..60 => 4,
-        60..150 => 10,
+        60..150 => 2,
         _ => ((n as f64 / (n as f64).log2()) as usize).min(60),
     }
 }
