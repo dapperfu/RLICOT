@@ -1,0 +1,22 @@
+# Check the 16 known-mismatch comparison cases
+
+Find which `known_mismatch` notes in rlicot-ref/src/cases are stale and which are real port bugs, and fix them.
+
+## Assumed answers
+1. Add `RLICOT_REF_KNOWN=1` to tests/compare.rs so skipped cases can be run without editing them.
+2. Triage each of the 16 with 20 seeds.
+3. A case that passes with 20 seeds has its note removed.
+4. A failing case is debugged with gdb against the Fortran (debugger over prints).
+5. A real port bug is fixed in src/ and the note removed.
+6. A legitimate non-unique result is canonicalized in the case, with the reason.
+7. Tolerances widen only with gdb evidence of conditioning.
+8. A case that cannot be resolved keeps a note that states the verified cause.
+9. Each fix is its own commit with its TODO checkoff.
+10. docs/rel_error.csv and README are refreshed at the end.
+
+## TODOs
+- [x] Save this plan to plans/
+- [ ] Add RLICOT_REF_KNOWN switch to tests/compare.rs
+- [ ] Triage all 16 with 20 seeds
+- [ ] Resolve each failing case
+- [ ] Refresh docs/rel_error.csv and README
