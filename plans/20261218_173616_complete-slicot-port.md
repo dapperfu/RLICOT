@@ -102,6 +102,6 @@ cases to its own `rlicot-ref/src/cases/pNN.rs`.
 - [x] Wave 0 (40 routines, no unported callees): merged; unit, TP, coverage and 20-seed comparison pass on main
 - [x] Wave 1 (22): merged; unit, TP, coverage and 20-seed comparison pass on main
 - [x] Wave 2 (17): merged; unit, TP, coverage and 20-seed comparison pass on main
-- [ ] Wave 3 (20)
+- [x] Wave 3 (20): merged; unit, TP, coverage and 20-seed comparison pass on main (Fortran linked to reference BLAS/LAPACK; 5 tolerances loosened for the vectorized la kernels)
 - [ ] Wave 4 (13)
 - [ ] Coverage, comparison and all TP tests pass on `main`
