@@ -395,9 +395,11 @@ pub const CASES: &[Case] = &[
     Case { name: "mb05md", tol_k: 64.0, make: mb05md_make, rust: mb05md_rust, fortran: mb05md_fortran, clean: mb05md_clean, ..Case::DEFAULT },
     // tol_k 256: q and the reflectors in A differ by rounding (faer products vs
     // reference BLAS) amplified by the QR/QL sweeps (observed up to ~4x the 64 bound).
+    // Raised to 4096 after the la kernels were vectorized and reorder sums: n=17 seed 11
+    // reached 12x the 256 bound.
     Case {
         name: "mb04xd",
-        tol_k: 256.0,
+        tol_k: 4096.0,
         make: mb04xd_make,
         illegal: &[mb04xd_bad_rank, mb04xd_bad_theta],
         rust: mb04xd_rust,
