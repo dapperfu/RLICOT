@@ -4,6 +4,7 @@
 
 use crate::error::{Error, Result};
 use crate::la::level2::dgemv;
+use crate::la::simd::{axpy, mat_col, with_mat_col};
 use crate::types::Trans;
 use faer::{Col, ColRef, MatMut, MatRef};
 
@@ -50,31 +51,38 @@ pub fn nf01by(
     let ws = nz * nn;
     let ib = ws + nn;
     let bp1 = ib + nn;
-    for k in 0..nsmp {
-        j[(k, bp1)] = 1.0;
-    }
+    // Reference: plans/20261219_184953_simd-vectorization.md
+    // Loops run down contiguous columns of z and j; each sample keeps its
+    // summation order over l, so the results are unchanged.
+    with_mat_col(j.as_mut(), bp1, |c| c.fill(1.0));
+    let mut s = vec![0.0; nsmp];
     for i in 0..nn {
         // tmp = -2*(w_i'z + b_i); tanh = 2/(1+exp(tmp)) - 1, guarded as in Fortran.
+        s.fill(wb[ib + i]);
+        for l in 0..nz {
+            axpy(wb[i * nz + l], &mat_col(z, l), &mut s);
+        }
+        let (mut t, mut jib) = (vec![0.0; nsmp], vec![0.0; nsmp]);
         for k in 0..nsmp {
-            let mut s = wb[ib + i];
-            for l in 0..nz {
-                s += z[(k, l)] * wb[i * nz + l];
-            }
-            let tmp = -2.0 * s;
-            let t = if tmp.abs() >= big {
+            let tmp = -2.0 * s[k];
+            t[k] = if tmp.abs() >= big {
                 if tmp > 0.0 { -1.0 } else { 1.0 }
             } else if tmp.abs() <= sml {
                 0.0
             } else {
                 2.0 / (1.0 + tmp.exp()) - 1.0
             };
-            j[(k, ws + i)] = t;
-            j[(k, ib + i)] = wb[ws + i] * (1.0 - t * t);
+            jib[k] = wb[ws + i] * (1.0 - t[k] * t[k]);
         }
+        with_mat_col(j.as_mut(), ws + i, |c| c.copy_from_slice(&t));
+        with_mat_col(j.as_mut(), ib + i, |c| c.copy_from_slice(&jib));
         for l in 0..nz {
-            for k in 0..nsmp {
-                j[(k, i * nz + l)] = j[(k, ib + i)] * z[(k, l)];
-            }
+            let zl = mat_col(z, l);
+            with_mat_col(j.as_mut(), i * nz + l, |c| {
+                for ((cv, a), b) in c.iter_mut().zip(&jib).zip(zl.iter()) {
+                    *cv = a * b;
+                }
+            });
         }
     }
     Ok(e.map(|e| {
