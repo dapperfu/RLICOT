@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" font-family="Helvetica, Arial, sans-serif">
+  <rect width="640" height="400" fill="#f4f1ea"/>
+  <!-- whiteboard -->
+  <rect x="350" y="30" width="270" height="200" rx="6" fill="#fff" stroke="#555" stroke-width="3"/>
+  <text x="485" y="58" text-anchor="middle" font-size="16" font-weight="bold" fill="#333">Step response</text>
+  <line x1="370" y1="200" x2="600" y2="200" stroke="#888" stroke-width="2"/>
+  <line x1="370" y1="200" x2="370" y2="70" stroke="#888" stroke-width="2"/>
+  <line x1="370" y1="110" x2="600" y2="110" stroke="#2a7" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M370 200 C 395 40, 415 40, 430 110 S 455 190, 470 110 S 495 50, 510 110 S 535 170, 550 110 S 575 70, 600 110"
+        fill="none" stroke="#d33" stroke-width="3"/>
+  <text x="485" y="222" text-anchor="middle" font-size="12" fill="#666">overshoot: yes · settling: eventually</text>
+  <!-- legs -->
+  <g stroke="#c0392b" stroke-width="9" stroke-linecap="round" fill="none">
+    <path d="M120 300 l-40 25 l-15 35"/><path d="M135 312 l-30 35 l-5 30"/><path d="M155 318 l-15 40 l5 25"/>
+    <path d="M260 300 l40 25 l15 35"/><path d="M245 312 l30 35 l5 30"/><path d="M225 318 l15 40 l-5 25"/>
+  </g>
+  <!-- arms -->
+  <g stroke="#c0392b" stroke-width="12" stroke-linecap="round" fill="none">
+    <path d="M115 270 Q 70 230 75 180"/><path d="M265 270 Q 320 210 345 160"/>
+  </g>
+  <!-- left claw -->
+  <path d="M75 185 q-35 -30 -10 -70 q10 30 25 25 q15 -25 5 -45 q35 25 10 85 z" fill="#e74c3c" stroke="#922" stroke-width="3"/>
+  <!-- right claw holding marker -->
+  <rect x="338" y="120" width="10" height="45" rx="3" fill="#2c3e50" transform="rotate(30 343 142)"/>
+  <path d="M345 165 q30 -20 20 -55 q-15 15 -25 10 q-5 -20 5 -35 q-40 15 -25 75 z" fill="#e74c3c" stroke="#922" stroke-width="3"/>
+  <!-- body -->
+  <ellipse cx="190" cy="285" rx="100" ry="55" fill="#e74c3c" stroke="#922" stroke-width="4"/>
+  <!-- eyes -->
+  <g stroke="#922" stroke-width="5"><line x1="165" y1="235" x2="160" y2="200"/><line x1="215" y1="235" x2="220" y2="200"/></g>
+  <circle cx="160" cy="195" r="14" fill="#fff" stroke="#922" stroke-width="3"/><circle cx="163" cy="193" r="6" fill="#111"/>
+  <circle cx="220" cy="195" r="14" fill="#fff" stroke="#922" stroke-width="3"/><circle cx="223" cy="193" r="6" fill="#111"/>
+  <path d="M165 300 q25 18 50 0" fill="none" stroke="#5a1010" stroke-width="4" stroke-linecap="round"/>
+  <!-- speech bubble -->
+  <path d="M20 30 h300 a12 12 0 0 1 12 12 v58 a12 12 0 0 1 -12 12 h-160 l-25 30 l5 -30 h-120 a12 12 0 0 1 -12 -12 v-58 a12 12 0 0 1 12 -12 z"
+        fill="#fff" stroke="#333" stroke-width="2.5"/>
+  <text x="170" y="62" text-anchor="middle" font-size="17" fill="#222">"It's not oscillating. I'm just</text>
+  <text x="170" y="88" text-anchor="middle" font-size="17" fill="#222">moving <tspan font-style="italic">sideways</tspan> toward the setpoint."</text>
+  <text x="620" y="385" text-anchor="end" font-size="13" fill="#777">All poles in the left half-plane. The crab insists.</text>
+</svg>
