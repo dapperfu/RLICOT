@@ -225,7 +225,7 @@ pub fn mb03wd(
                     hh12 = hh!(k - 1, k - 1, 1) * hp12 + hh!(k - 1, k, 1) * hp22;
                 }
                 wr!(k - 1) = hh11;
-                dw!(nh - i + k - 1) = hh12;
+                dw!(nh + k - 1 - i) = hh12; // NH-I+K-1, reordered: NH-I alone can be negative.
                 let mut tst1 = hh11.abs() + hh22.abs();
                 if tst1 == 0.0 {
                     tst1 = dlanhs1(h[0].as_ref().submatrix(l - 1, l - 1, i - l + 1, i - l + 1));
@@ -318,7 +318,7 @@ pub fn mb03wd(
             let mut m = i - 2;
             loop {
                 let h11 = wr!(m);
-                let h12 = dw!(nh - i + m);
+                let h12 = dw!(nh + m - i); // NH-I+M, reordered: NH-I alone can be negative.
                 let h21 = wi!(m + 1);
                 let h22 = wr!(m + 1);
                 let h44s = h44 - h11;
