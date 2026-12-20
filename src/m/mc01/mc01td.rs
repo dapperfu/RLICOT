@@ -84,9 +84,12 @@ pub fn mc01td(dico: Dico, p: &[f64]) -> Result<Mc01td> {
                 if alpha == 0.0 {
                     return Err(unknown);
                 }
-                for i in 0..k1 {
-                    d[k2 + i] = d[k + i] / alpha;
-                }
+                /* Purpose: DCOPY then DRSCL, as MC01TD.f does: scale by 1/ALPHA, not divide.
+                 * Rationale: The rounding of x*(1/a) and x/a differs, and on ill-conditioned degree-64
+                 * inputs that flipped NZ against the Fortran.
+                 * Reference: plans/20261219_211924_check-known-mismatches.md */
+                d.copy_within(k..k + k1, k2);
+                crate::la::drscl::drscl(&mut d[k2..k2 + k1], alpha);
                 let p1 = d[k2];
                 let pk1 = d[k2 + k1 - 1];
                 for i in 1..k1 {
