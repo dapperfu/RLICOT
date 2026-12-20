@@ -4,7 +4,7 @@
 
 use crate::error::{Error, Result};
 use crate::types::Part;
-use crate::la::simd::{mat_col, scal, with_mat_col};
+use crate::la::simd::scal_col;
 use faer::{MatMut, MatRef};
 
 /// DLAMCH('S'): safe minimum, 1/sfmin does not overflow.
@@ -24,29 +24,31 @@ fn part_rows(part: Part, j: usize, m: usize) -> std::ops::Range<usize> {
 }
 
 /// DLACPY: copy the `part` of `a` into `b` (same shape).
+/// Rationale: faer's column copy handles strided views in place, with no buffer.
+/// Reference: plans/20261220_092515_simd-slowdown-fixes.md
 pub fn dlacpy(part: Part, a: MatRef<'_, f64>, mut b: MatMut<'_, f64>) {
     assert_eq!(a.shape(), b.shape());
     // Reference: plans/20261219_184953_simd-vectorization.md
     let m = a.nrows();
     for j in 0..a.ncols() {
         let r = part_rows(part, j, m);
-        let src = mat_col(a, j);
-        with_mat_col(b.as_mut(), j, |d| d[r.clone()].copy_from_slice(&src[r]));
+        let n = r.len();
+        b.as_mut().col_mut(j).subrows_mut(r.start, n).copy_from(a.col(j).subrows(r.start, n));
     }
 }
 
 /// DLASET: off-diagonal entries of the `part` set to `alpha`, diagonal to `beta`.
+/// Reference: plans/20261220_092515_simd-slowdown-fixes.md
 pub fn dlaset(part: Part, alpha: f64, beta: f64, mut a: MatMut<'_, f64>) {
     // Reference: plans/20261219_184953_simd-vectorization.md
     let m = a.nrows();
     for j in 0..a.ncols() {
         let r = part_rows(part, j, m);
-        with_mat_col(a.as_mut(), j, |d| {
-            d[r].fill(alpha);
-            if j < m {
-                d[j] = beta;
-            }
-        });
+        let n = r.len();
+        a.as_mut().col_mut(j).subrows_mut(r.start, n).fill(alpha);
+        if j < m {
+            a[(j, j)] = beta;
+        }
     }
 }
 
@@ -94,10 +96,14 @@ pub fn dlascl(part: Part, cfrom: f64, cto: f64, mut a: MatMut<'_, f64>) -> Resul
             }
         }
         // Reference: plans/20261219_184953_simd-vectorization.md
+        // Reference: plans/20261220_092515_simd-slowdown-fixes.md
         let m = a.nrows();
         for j in 0..a.ncols() {
             let r = part_rows(part, j, m);
-            with_mat_col(a.as_mut(), j, |d| scal(mul, &mut d[r]));
+            {
+                let n = r.len();
+                scal_col(mul, a.as_mut().col_mut(j).subrows_mut(r.start, n));
+            }
         }
         if done {
             return Ok(());
