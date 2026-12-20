@@ -3,6 +3,7 @@
 
 use crate::la::dlacn2::dlacn2;
 use crate::la::dlange::Norm;
+use crate::la::simd::{axpy, dot, mat_col};
 use faer::MatRef;
 
 /// DGECON: estimate `1 / (||A|| * ||inv(A)||)` in the 1-norm (`Norm::One`)
@@ -23,27 +24,29 @@ pub fn dgecon(norm: Norm, lu: MatRef<'_, f64>, anorm: f64) -> f64 {
         return if anorm.is_nan() { anorm } else { 0.0 };
     }
     // inv(L) then inv(U), or inv(U^T) then inv(L^T).
+    // Reference: plans/20261219_184953_simd-vectorization.md
     let solve = |x: &mut [f64], t: bool| {
         if !t {
             for j in 0..n {
-                for i in j + 1..n {
-                    x[i] -= x[j] * lu[(i, j)];
-                }
+                let c = mat_col(lu, j);
+                let xj = x[j];
+                axpy(-xj, &c[j + 1..], &mut x[j + 1..]);
             }
             for j in (0..n).rev() {
-                x[j] /= lu[(j, j)];
-                for i in 0..j {
-                    x[i] -= x[j] * lu[(i, j)];
-                }
+                let c = mat_col(lu, j);
+                x[j] /= c[j];
+                let xj = x[j];
+                axpy(-xj, &c[..j], &mut x[..j]);
             }
         } else {
             for j in 0..n {
-                let s: f64 = (0..j).map(|i| lu[(i, j)] * x[i]).sum();
-                x[j] = (x[j] - s) / lu[(j, j)];
+                let c = mat_col(lu, j);
+                let s = dot(&c[..j], &x[..j]);
+                x[j] = (x[j] - s) / c[j];
             }
             for j in (0..n).rev() {
-                let s: f64 = (j + 1..n).map(|i| lu[(i, j)] * x[i]).sum();
-                x[j] -= s;
+                let c = mat_col(lu, j);
+                x[j] -= dot(&c[j + 1..], &x[j + 1..]);
             }
         }
     };
