@@ -2,6 +2,7 @@
 
 mod sb10dd;
 mod sb10ed;
+mod sb10fd;
 mod sb10id;
 mod sb10jd;
 mod sb10kd;
@@ -19,6 +20,7 @@ mod sb10zd;
 mod sb10zp;
 pub use sb10dd::*;
 pub use sb10ed::*;
+pub use sb10fd::*;
 pub use sb10id::*;
 pub use sb10jd::*;
 pub use sb10kd::*;
