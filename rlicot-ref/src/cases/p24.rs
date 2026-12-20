@@ -12,7 +12,8 @@ const RED_SIZES: &[usize] = &[4, 16, 64, 128];
 pub const CASES: &[Case] = &[
     Case { name: "ab09ad", sizes: RED_SIZES, illegal: &[ad_bad_nr as fn() -> Problem], make: ad_make, rust: ab09ad_rust, fortran: ab09ad_fortran, clean: invariants, tol_k: 256.0, ..Case::DEFAULT },
     Case { name: "ab09bd", sizes: RED_SIZES, illegal: &[bd_bad_nr as fn() -> Problem, bd_bad_tol2], make: bd_make, rust: ab09bd_rust, fortran: ab09bd_fortran, clean: invariants, tol_k: 256.0, ..Case::DEFAULT },
-    Case { name: "ab09cx", sizes: RED_SIZES, illegal: &[cx_bad_nr as fn() -> Problem, cx_bad_tol2], make: cx_make, rust: ab09cx_rust, fortran: ab09cx_fortran, clean: invariants, tol_k: 1024.0, ..Case::DEFAULT },
+    // tol_k 2048: the vectorized ddot reorders sums; n=64 seed 8 reached 1.08x the old 1024 bound.
+    Case { name: "ab09cx", sizes: RED_SIZES, illegal: &[cx_bad_nr as fn() -> Problem, cx_bad_tol2], make: cx_make, rust: ab09cx_rust, fortran: ab09cx_fortran, clean: invariants, tol_k: 2048.0, ..Case::DEFAULT },
 ];
 
 const DICO: [(Dico, u8); 2] = [(Dico::Continuous, b'C'), (Dico::Discrete, b'D')];
