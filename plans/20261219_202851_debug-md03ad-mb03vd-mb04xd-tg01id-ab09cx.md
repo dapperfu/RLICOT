@@ -17,7 +17,7 @@ Fix the five routines that fail the 20-seed Rust vs Fortran comparison.
 ## TODOs
 - [x] Save this plan to plans/
 - [ ] Fix md03ad
-- [ ] Fix mb04xd
+- [x] Fix mb04xd
 - [ ] Fix mb03vd
 - [ ] Fix tg01id
 - [ ] Fix ab09cx

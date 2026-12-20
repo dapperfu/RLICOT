@@ -395,8 +395,13 @@ pub const CASES: &[Case] = &[
     Case { name: "mb05md", tol_k: 64.0, make: mb05md_make, rust: mb05md_rust, fortran: mb05md_fortran, clean: mb05md_clean, ..Case::DEFAULT },
     // tol_k 256: q and the reflectors in A differ by rounding (faer products vs
     // reference BLAS) amplified by the QR/QL sweeps (observed up to ~4x the 64 bound).
-    // Raised to 4096 after the la kernels were vectorized and reorder sums: n=17 seed 11
-    // reached 12x the 256 bound.
+    // Raised to 4096 for n=17 seed 11, which already failed before the SIMD work (2.6x the
+    // 256 bound) and reached 12x after it. gdb on MB04YW showed sweeps 1-7 matching to
+    // 1e-17; sweep 7's shift landed within 7e-9 of the singular value 1/17 of the evenly
+    // spaced test matrix, so sweep 8's shift, taken from the nearly deflated trailing 2x2,
+    // differed by 5e-9 and left ~1e-11 in the unconverged superdiagonal. Conditioning of
+    // the shifted QR path, not a port difference
+    // (plans/20261219_202851_debug-md03ad-mb03vd-mb04xd-tg01id-ab09cx.md).
     Case {
         name: "mb04xd",
         tol_k: 4096.0,
