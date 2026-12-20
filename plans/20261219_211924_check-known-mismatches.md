@@ -16,7 +16,7 @@ Find which `known_mismatch` notes in rlicot-ref/src/cases are stale and which ar
 
 ## TODOs
 - [x] Save this plan to plans/
-- [ ] Add RLICOT_REF_KNOWN switch to tests/compare.rs
+- [x] Add RLICOT_REF_KNOWN switch to tests/compare.rs
 - [ ] Triage all 16 with 20 seeds
 - [ ] Resolve each failing case
 - [ ] Refresh docs/rel_error.csv and README
