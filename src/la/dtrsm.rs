@@ -9,6 +9,7 @@ use faer::{MatMut, MatRef};
 /// DTRSM: overwrite `b` with `alpha * inv(op(a)) * b` (`Side::Left`) or
 /// `alpha * b * inv(op(a))` (`Side::Right`). No singularity test is made.
 /// Reference: plans/20261219_184953_simd-vectorization.md
+/// Reference: plans/20261220_092515_simd-slowdown-fixes.md
 pub fn dtrsm(
     side: Side,
     uplo: Uplo,
@@ -19,6 +20,21 @@ pub fn dtrsm(
     mut b: MatMut<'_, f64>,
 ) {
     assert_eq!(a.nrows(), a.ncols());
+    /* Strided operands are copied once per call, so the column solves below
+     * borrow slices instead of copying every column of A and B. */
+    let a_owned;
+    let a = if a.row_stride() == 1 {
+        a
+    } else {
+        a_owned = a.to_owned();
+        a_owned.as_ref()
+    };
+    if side == Side::Left && b.row_stride() != 1 && alpha != 0.0 {
+        let mut w = b.as_ref().to_owned();
+        dtrsm(side, uplo, ta, diag, alpha, a, w.as_mut());
+        b.copy_from(&w);
+        return;
+    }
     if alpha == 0.0 {
         b.fill(0.0);
         return;
