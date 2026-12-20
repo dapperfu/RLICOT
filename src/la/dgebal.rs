@@ -1,6 +1,7 @@
 //! DGEBAL with JOB = 'S' (LAPACK 3.0 form): diagonal scaling that balances row and column norms.
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
+use crate::la::dnrm2::dnrm2;
 use crate::la::aux::{PRECISION, SAFE_MIN};
 use crate::la::idamax::idamax;
 use crate::error::{Error, Result};
@@ -15,68 +16,7 @@ pub fn dgebal_scale(mut a: MatMut<'_, f64>) -> Result<Vec<f64>> {
     let n = a.nrows();
     assert_eq!(a.ncols(), n);
     let mut scale = vec![1.0; n];
-    const SCLFAC: f64 = 8.0;
-    const FACTOR: f64 = 0.95;
-    let sfmin1 = SAFE_MIN / PRECISION;
-    let sfmax1 = 1.0 / sfmin1;
-    let sfmin2 = sfmin1 * SCLFAC;
-    let sfmax2 = 1.0 / sfmin2;
-    let mut noconv = true;
-    while noconv {
-        noconv = false;
-        for i in 0..n {
-            let mut c: f64 = (0..n).filter(|&j| j != i).map(|j| a[(j, i)].abs()).sum();
-            let mut r: f64 = (0..n).filter(|&j| j != i).map(|j| a[(i, j)].abs()).sum();
-            let ica = idamax(a.as_ref().col(i));
-            let mut ca = a[(ica, i)].abs();
-            let ira = idamax(a.as_ref().row(i).transpose());
-            let mut ra = a[(i, ira)].abs();
-            if c == 0.0 || r == 0.0 {
-                continue;
-            }
-            if (c + ca + r + ra).is_nan() {
-                return Err(Error::IllegalArgument("A"));
-            }
-            let mut g = r / SCLFAC;
-            let mut f = 1.0f64;
-            let s = c + r;
-            while c < g && f.max(c).max(ca) < sfmax2 && r.min(g).min(ra) > sfmin2 {
-                f *= SCLFAC;
-                c *= SCLFAC;
-                ca *= SCLFAC;
-                r /= SCLFAC;
-                g /= SCLFAC;
-                ra /= SCLFAC;
-            }
-            g = c / SCLFAC;
-            while g >= r && r.max(ra) < sfmax2 && f.min(c).min(g).min(ca) > sfmin2 {
-                f /= SCLFAC;
-                c /= SCLFAC;
-                g /= SCLFAC;
-                ca /= SCLFAC;
-                r *= SCLFAC;
-                ra *= SCLFAC;
-            }
-            if c + r >= FACTOR * s {
-                continue;
-            }
-            if f < 1.0 && scale[i] < 1.0 && f * scale[i] <= sfmin1 {
-                continue;
-            }
-            if f > 1.0 && scale[i] > 1.0 && scale[i] >= sfmax1 / f {
-                continue;
-            }
-            let g = 1.0 / f;
-            scale[i] *= f;
-            noconv = true;
-            for j in 0..n {
-                a[(i, j)] *= g;
-            }
-            for j in 0..n {
-                a[(j, i)] *= f;
-            }
-        }
-    }
+    scale_loop(a.as_mut(), 0, n, &mut scale)?;
     Ok(scale)
 }
 
@@ -169,7 +109,19 @@ pub fn dgebal(job: BalanceJob, mut a: MatMut<'_, f64>) -> Result<Balance> {
     if job == BalanceJob::Permute {
         return Ok(Balance { ilo: k - 1, ihi: l, scale });
     }
-    const SCLFAC: f64 = 8.0;
+    scale_loop(a.as_mut(), k - 1, l, &mut scale)?;
+    Ok(Balance { ilo: k - 1, ihi: l, scale })
+}
+
+/// Purpose: The scaling iteration of LAPACK 3.12 DGEBAL on rows/columns `k..l` (0-based, `l` exclusive).
+/// Rationale: The linked reference LAPACK is 3.12, which balances with 2-norms (DNRM2, diagonal included)
+/// and SCLFAC = 2; the earlier port used the pre-3.5 1-norm sums without the diagonal and SCLFAC = 8, so D
+/// and the balanced matrix differed from the Fortran (MB04DY, TB01TD).
+/// Constraints: Same order of tests and scalings as dgebal.f v3.12.0.
+/// Reference: plans/20261219_211924_check-known-mismatches.md
+fn scale_loop(mut a: MatMut<'_, f64>, k: usize, l: usize, scale: &mut [f64]) -> Result<()> {
+    let n = a.nrows();
+    const SCLFAC: f64 = 2.0;
     const FACTOR: f64 = 0.95;
     let sfmin1 = SAFE_MIN / PRECISION;
     let sfmax1 = 1.0 / sfmin1;
@@ -178,13 +130,13 @@ pub fn dgebal(job: BalanceJob, mut a: MatMut<'_, f64>) -> Result<Balance> {
     let mut noconv = true;
     while noconv {
         noconv = false;
-        for i in k - 1..l {
-            let mut c: f64 = (k - 1..l).filter(|&j| j != i).map(|j| a[(j, i)].abs()).sum();
-            let mut r: f64 = (k - 1..l).filter(|&j| j != i).map(|j| a[(i, j)].abs()).sum();
+        for i in k..l {
+            let mut c = dnrm2(a.as_ref().col(i).subrows(k, l - k));
+            let mut r = dnrm2(a.as_ref().row(i).subcols(k, l - k).transpose());
             let ica = idamax(a.as_ref().col(i).subrows(0, l));
             let mut ca = a[(ica, i)].abs();
-            let ira = idamax(a.as_ref().row(i).subcols(k - 1, n - k + 1).transpose());
-            let mut ra = a[(i, ira + k - 1)].abs();
+            let ira = idamax(a.as_ref().row(i).subcols(k, n - k).transpose());
+            let mut ra = a[(i, ira + k)].abs();
             if c == 0.0 || r == 0.0 {
                 continue;
             }
@@ -223,7 +175,7 @@ pub fn dgebal(job: BalanceJob, mut a: MatMut<'_, f64>) -> Result<Balance> {
             let g = 1.0 / f;
             scale[i] *= f;
             noconv = true;
-            for j in k - 1..n {
+            for j in k..n {
                 a[(i, j)] *= g;
             }
             for j in 0..l {
@@ -231,7 +183,7 @@ pub fn dgebal(job: BalanceJob, mut a: MatMut<'_, f64>) -> Result<Balance> {
             }
         }
     }
-    Ok(Balance { ilo: k - 1, ihi: l, scale })
+    Ok(())
 }
 
 #[cfg(test)]
