@@ -29,15 +29,24 @@ pub fn mb01sd(job: ScaleJob, mut a: MatMut<'_, f64>, r: &[f64], c: &[f64]) -> Re
     if cols && c.len() < n {
         return Err(Error::IllegalArgument("C"));
     }
+    // Reference: plans/20261219_184953_simd-vectorization.md
+    // Job match hoisted out of the element loop; each branch is a slice loop.
     for j in 0..n {
-        for i in 0..m {
-            a[(i, j)] = match job {
-                ScaleJob::Columns => c[j] * a[(i, j)],
-                ScaleJob::Rows => r[i] * a[(i, j)],
-                ScaleJob::Both => c[j] * r[i] * a[(i, j)],
-                ScaleJob::None => a[(i, j)],
-            };
-        }
+        let cj = if cols { c[j] } else { 1.0 };
+        crate::la::simd::with_mat_col(a.as_mut(), j, |x| match job {
+            ScaleJob::Columns => crate::la::simd::scal(cj, x),
+            ScaleJob::Rows => {
+                for (xi, ri) in x.iter_mut().zip(r) {
+                    *xi = ri * *xi;
+                }
+            }
+            ScaleJob::Both => {
+                for (xi, ri) in x.iter_mut().zip(r) {
+                    *xi = cj * ri * *xi;
+                }
+            }
+            ScaleJob::None => {}
+        });
     }
     Ok(())
 }
