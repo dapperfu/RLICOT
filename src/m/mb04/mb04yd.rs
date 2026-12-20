@@ -32,11 +32,17 @@ fn opt<'a>(on: bool, m: &'a mut MatMut<'_, f64>) -> Option<MatMut<'a, f64>> {
 
 /// DROT on columns `c1`, `c2` (1-based).
 fn rot_cols(a: &mut MatMut<'_, f64>, c1: usize, c2: usize, c: f64, s: f64) {
-    for r in 0..a.nrows() {
-        let (x, y) = (a[(r, c1 - 1)], a[(r, c2 - 1)]);
-        a[(r, c1 - 1)] = c * x + s * y;
-        a[(r, c2 - 1)] = c * y - s * x;
-    }
+    // Reference: plans/20261219_184953_simd-vectorization.md
+    let (c1, c2) = a.as_mut().two_cols_mut(c1 - 1, c2 - 1);
+    crate::la::simd::with_col_mut(c1, |xs| {
+        crate::la::simd::with_col_mut(c2, |ys| {
+            for (xi, yi) in xs.iter_mut().zip(ys.iter_mut()) {
+                let (x, y) = (*xi, *yi);
+                *xi = c * x + s * y;
+                *yi = c * y - s * x;
+            }
+        });
+    });
 }
 
 /// MB04YD: reduce the p x p upper bidiagonal `J` (diagonal `q`, superdiagonal
