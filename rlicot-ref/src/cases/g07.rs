@@ -24,7 +24,7 @@ pub const CASES: &[Case] = &[
     Case { name: "mb02dd", sizes: TOEP_SIZES, make: mb02dd_make, rust: mb02dd_rust, fortran: mb02dd_fortran, clean: mb02dd_clean, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "mb02fd", sizes: TOEP_SIZES, illegal: &[mb02fd_bad_s as fn() -> Problem], make: mb02fd_make, rust: mb02fd_rust, fortran: mb02fd_fortran, clean: mb02fd_clean, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "mb02gd", sizes: TOEP_SIZES, illegal: &[mb02gd_bad_nl as fn() -> Problem], make: mb02gd_make, rust: mb02gd_rust, fortran: mb02gd_fortran, clean: mb02gd_clean, tol_k: 64.0, ..Case::DEFAULT },
-    Case { name: "mb02hd", sizes: TOEP_SIZES, illegal: &[mb02hd_bad_ml as fn() -> Problem], make: mb02hd_make, rust: mb02hd_rust, fortran: mb02hd_fortran, clean: mb02hd_clean, tol_k: 64.0, known_mismatch: Some("TRIU=T, K=L=2, M=3, ML=2, N=2, NU=0, S=2 (n=5 seed=8): Rust MB02CU step returns INFO=1 (rank deficient) where Fortran factors the full-rank 6x4 T; port bug in the triangular-structure path"), ..Case::DEFAULT },
+    Case { name: "mb02hd", sizes: TOEP_SIZES, illegal: &[mb02hd_bad_ml as fn() -> Problem], make: mb02hd_make, rust: mb02hd_rust, fortran: mb02hd_fortran, clean: mb02hd_clean, tol_k: 64.0, ..Case::DEFAULT },
 ];
 
 /// Block Toeplitz routines form or factor a dense T in the port: O(n^3).

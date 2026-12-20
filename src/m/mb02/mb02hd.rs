@@ -117,7 +117,11 @@ pub fn mb02hd(
     let (pre, stps);
     if p == 0 {
         let lenc = (ml + 1) * k;
-        let lenl = ml + 1 + nu.min(n.saturating_sub(m));
+        /* Purpose: LENL = MAX(ML + 1 + MIN(NU, N - M), 0) as MB02HD.f line 311, in signed arithmetic.
+         * Rationale: N - M is negative when N < M; clamping it to 0 gave one LENL too many, so an
+         * extra TC block was written into the circular generator and wrapped onto its first rows.
+         * Reference: plans/20261219_211924_check-known-mismatches.md */
+        let lenl = (mli + 1 + (nu as i64).min(ni - mi)).max(0) as usize;
         let mut q = tc.submatrix(0, 0, lenc, l).to_owned();
         let tau = dgeqrf(q.as_mut());
         let mut p1 = Mat::<f64>::zeros(lenr, l);
