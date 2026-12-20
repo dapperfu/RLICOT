@@ -2,6 +2,7 @@
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
 use crate::error::{Error, Result};
+use crate::la::simd;
 use faer::{ColRef, MatMut, RowMut};
 
 /// MB04OY: `[a; B] := H * [a; B]` with `H = I - tau u u'`, `u = [1; v]`.
@@ -19,15 +20,12 @@ pub fn mb04oy(v: ColRef<'_, f64>, tau: f64, mut a: RowMut<'_, f64>, mut b: MatMu
     if tau == 0.0 {
         return Ok(());
     }
+    // Reference: plans/20261219_184953_simd-vectorization.md
+    let vs = simd::col_slice(v);
     for j in 0..n {
-        let mut sum = a[j];
-        for k in 0..m {
-            sum += v[k] * b[(k, j)];
-        }
+        let sum = a[j] + simd::dot(&vs, &simd::mat_col(b.as_ref(), j));
         a[j] -= sum * tau;
-        for k in 0..m {
-            b[(k, j)] -= sum * tau * v[k];
-        }
+        simd::with_mat_col(b.as_mut(), j, |bj| simd::axpy(-(sum * tau), &vs, bj));
     }
     Ok(())
 }
