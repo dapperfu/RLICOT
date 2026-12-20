@@ -2,6 +2,7 @@
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
 use crate::la::aux::{PRECISION, SAFE_MIN};
+use crate::la::simd::{scal, with_mat_col};
 use faer::MatMut;
 
 /// Form of equilibration (Fortran EQUED = 'N', 'R', 'C', 'B').
@@ -41,16 +42,15 @@ pub fn dlaqge(mut a: MatMut<'_, f64>, r: &[f64], c: &[f64], rowcnd: f64, colcnd:
     } else {
         Equed::Both
     };
+    // Reference: plans/20261219_184953_simd-vectorization.md
     for j in 0..n {
-        for i in 0..m {
-            let f = match equed {
-                Equed::None => 1.0,
-                Equed::Col => c[j],
-                Equed::Row => r[i],
-                Equed::Both => r[i] * c[j],
-            };
-            a[(i, j)] *= f;
-        }
+        let r = &r[..m];
+        with_mat_col(a.as_mut(), j, |d| match equed {
+            Equed::None => {}
+            Equed::Col => scal(c[j], d),
+            Equed::Row => d.iter_mut().zip(r).for_each(|(x, ri)| *x *= ri),
+            Equed::Both => d.iter_mut().zip(r).for_each(|(x, ri)| *x *= ri * c[j]),
+        });
     }
     equed
 }
