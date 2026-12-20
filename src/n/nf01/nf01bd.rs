@@ -3,6 +3,7 @@
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
 use crate::error::{Error, Result};
+use crate::la::simd::{dot, mat_col, with_mat_col};
 use crate::la::dlamch::{dlamch, Mach};
 use crate::n::nf01::nf01ad::nf01ad;
 use crate::n::nf01::nf01ay::nf01ay;
@@ -96,19 +97,19 @@ pub fn nf01bd(n: usize, nn: usize, l: usize, x: &[f64], u: MatRef<'_, f64>, e: O
         xp[k] += h;
         let yk = nf01ad(l, n, nn, &xp, u)?;
         xp[k] = parsav;
-        for c in 0..l {
-            for r in 0..nsmp {
-                j[(c * nsmp + r, kcol)] = (yk[(r, c)] - y[(r, c)]) / h;
+        // Reference: plans/20261219_184953_simd-vectorization.md
+        with_mat_col(j.as_mut(), kcol, |col| {
+            for c in 0..l {
+                let (a, b) = (mat_col(yk.as_ref(), c), mat_col(y.as_ref(), c));
+                for ((o, p), q) in col[c * nsmp..(c + 1) * nsmp].iter_mut().zip(a.iter()).zip(b.iter()) {
+                    *o = (p - q) / h;
+                }
             }
-        }
+        });
     }
     if let (Some(jte), Some(e)) = (jte.as_mut(), e) {
         for k in 0..lths {
-            let mut t = 0.0;
-            for r in 0..nsml {
-                t += j[(r, bsn + k)] * e[r];
-            }
-            jte[nths + k] = t;
+            jte[nths + k] = dot(&mat_col(j.as_ref(), bsn + k), &e[..nsml]);
         }
     }
     Ok(Nf01bd { j, jte })
