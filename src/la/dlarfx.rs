@@ -13,6 +13,7 @@ use faer::MatMut;
 /// The sums are taken in the same order as the LAPACK unrolled code.
 /// Both sides run on contiguous columns (see `dlarf`).
 /// Reference: plans/20261219_184953_simd-vectorization.md
+/// Reference: plans/20261220_092515_simd-slowdown-fixes.md
 pub fn dlarfx(side: Side, v: &[f64], tau: f64, mut c: MatMut<'_, f64>) {
     if tau == 0.0 {
         return;
@@ -21,20 +22,19 @@ pub fn dlarfx(side: Side, v: &[f64], tau: f64, mut c: MatMut<'_, f64>) {
     if matches!(side, Side::Left) {
         let v = &v[..m];
         for j in 0..n {
-            simd::with_mat_col(c.as_mut(), j, |cj| {
-                let sum = simd::dot(v, cj);
-                simd::axpy(-sum * tau, v, cj);
-            });
+            let sum = simd::dot_col_slice(c.as_ref().col(j), v);
+            simd::axpy_to_col(-sum * tau, v, c.as_mut().col_mut(j));
         }
     } else {
         let v = &v[..n];
-        let mut w = vec![0.0; m];
-        for (j, &vj) in v.iter().enumerate() {
-            simd::axpy(vj, &simd::mat_col(c.as_ref(), j), &mut w);
-        }
-        for (j, &vj) in v.iter().enumerate() {
-            simd::with_mat_col(c.as_mut(), j, |cj| simd::axpy(-(tau * vj), &w, cj));
-        }
+        simd::with_scratch(m, |w| {
+            for (j, &vj) in v.iter().enumerate() {
+                simd::axpy_from_col(vj, c.as_ref().col(j), w);
+            }
+            for (j, &vj) in v.iter().enumerate() {
+                simd::axpy_to_col(-(tau * vj), w, c.as_mut().col_mut(j));
+            }
+        });
     }
 }
 
