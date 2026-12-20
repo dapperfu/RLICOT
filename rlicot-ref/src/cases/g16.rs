@@ -11,7 +11,6 @@ pub const CASES: &[Case] = &[
     Case { name: "sb02cx", sizes: SCALAR_SIZES, make: eig_make, rust: sb02cx_rust, fortran: sb02cx_fortran, bitwise: true, ..Case::DEFAULT },
     Case { name: "sb02mr", sizes: SCALAR_SIZES, make: eig_make, rust: sb02mr_rust, fortran: sb02mr_fortran, bitwise: true, ..Case::DEFAULT },
     Case { name: "sb02ms", sizes: SCALAR_SIZES, make: eig_make, rust: sb02ms_rust, fortran: sb02ms_fortran, bitwise: true,
-        known_mismatch: Some("sb02ms uses f64::hypot where SB02MS uses DLAPY2; on the unit circle (e.g. cos t, sin t) they round differently, so |lambda| >= 1 flips (seed 18)"),
         ..Case::DEFAULT },
     Case { name: "sb02mv", sizes: SCALAR_SIZES, make: eig_make, rust: sb02mv_rust, fortran: sb02mv_fortran, bitwise: true, ..Case::DEFAULT },
     Case { name: "sb01bx", make: sb01bx_make, rust: sb01bx_rust, fortran: sb01bx_fortran, bitwise: true, ..Case::DEFAULT },

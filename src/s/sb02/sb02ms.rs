@@ -3,8 +3,11 @@
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
 /// SB02MS: true when the eigenvalue `reig + i*ieig` has modulus `>= 1`.
+/// Purpose: Select unstable discrete-time eigenvalues exactly as SB02MS.f does.
+/// Rationale: DLAPY2, not f64::hypot: they round differently on the unit circle, which flips the selection.
+/// Reference: Req: SSS-SB02MS, plans/20261219_211924_check-known-mismatches.md
 pub fn sb02ms(reig: f64, ieig: f64) -> bool {
-    reig.hypot(ieig) >= 1.0
+    crate::la::dlapy2::dlapy2(reig, ieig) >= 1.0
 }
 
 #[cfg(test)]
