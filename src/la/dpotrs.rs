@@ -1,35 +1,27 @@
 //! DPOTRS: solve A X = B with the Cholesky factor from DPOTRF.
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
-use crate::types::Uplo;
+use crate::la::{dtrsv::trsv_slice, simd};
+use crate::types::{Diag, Trans, Uplo};
 use faer::{MatMut, MatRef};
 
 /// DPOTRS: overwrites `b` with `A^{-1} b`, where the `uplo` triangle of `f`
 /// holds `U` (`A = U^T U`) or `L` (`A = L L^T`) from DPOTRF. Only that
 /// triangle of `f` is read.
+/// Reference: plans/20261219_184953_simd-vectorization.md
 pub fn dpotrs(uplo: Uplo, f: MatRef<'_, f64>, mut b: MatMut<'_, f64>) {
     let n = f.nrows();
     assert!(f.ncols() == n && b.nrows() == n);
-    // g(i, k) is the lower factor G with A = G G^T.
-    let g = |i: usize, k: usize| match uplo {
-        Uplo::Upper => f[(k, i)],
-        Uplo::Lower => f[(i, k)],
+    // Reference DPOTRS: two DTRSM solves, op(F) then the other op(F).
+    let (first, second) = match uplo {
+        Uplo::Upper => (Trans::Yes, Trans::No),
+        Uplo::Lower => (Trans::No, Trans::Yes),
     };
     for c in 0..b.ncols() {
-        for i in 0..n {
-            let mut s = b[(i, c)];
-            for k in 0..i {
-                s -= g(i, k) * b[(k, c)];
-            }
-            b[(i, c)] = s / g(i, i);
-        }
-        for i in (0..n).rev() {
-            let mut s = b[(i, c)];
-            for k in i + 1..n {
-                s -= g(k, i) * b[(k, c)];
-            }
-            b[(i, c)] = s / g(i, i);
-        }
+        simd::with_mat_col(b.as_mut(), c, |x| {
+            trsv_slice(uplo, first, Diag::NonUnit, f, x, false);
+            trsv_slice(uplo, second, Diag::NonUnit, f, x, false);
+        });
     }
 }
 
