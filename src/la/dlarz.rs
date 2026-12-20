@@ -13,6 +13,7 @@ use faer::{ColRef, MatMut};
 /// Both sides run on contiguous columns of `c`: Left takes a dot per column,
 /// Right forms `w` by column axpys.
 /// Reference: plans/20261219_184953_simd-vectorization.md
+/// Reference: plans/20261220_092515_simd-slowdown-fixes.md
 pub fn dlarz(side: Side, v: ColRef<'_, f64>, tau: f64, mut c: MatMut<'_, f64>) {
     assert!(side != Side::Both, "dlarz: Side::Both is not a valid side");
     if tau == 0.0 {
@@ -23,23 +24,25 @@ pub fn dlarz(side: Side, v: ColRef<'_, f64>, tau: f64, mut c: MatMut<'_, f64>) {
     if side == Side::Left {
         let off = c.nrows() - l;
         for j in 0..c.ncols() {
-            simd::with_mat_col(c.as_mut(), j, |cj| {
-                let tw = tau * (cj[0] + simd::dot(&cj[off..], &vs));
-                cj[0] -= tw;
-                simd::axpy(-tw, &vs, &mut cj[off..]);
-            });
+            let tw = tau * (c[(0, j)] + simd::dot_col_slice(c.as_ref().col(j).subrows(off, l), &vs));
+            c[(0, j)] -= tw;
+            simd::axpy_to_col(-tw, &vs, c.as_mut().col_mut(j).subrows_mut(off, l));
         }
     } else {
         let off = c.ncols() - l;
-        let mut w = simd::mat_col(c.as_ref(), 0).into_owned();
-        for (k, &vk) in vs.iter().enumerate() {
-            simd::axpy(vk, &simd::mat_col(c.as_ref(), off + k), &mut w);
-        }
-        simd::scal(tau, &mut w);
-        simd::with_mat_col(c.as_mut(), 0, |c0| simd::axpy(-1.0, &w, c0));
-        for (k, &vk) in vs.iter().enumerate() {
-            simd::with_mat_col(c.as_mut(), off + k, |ck| simd::axpy(-vk, &w, ck));
-        }
+        simd::with_scratch(c.nrows(), |w| {
+            for (i, wi) in w.iter_mut().enumerate() {
+                *wi = c[(i, 0)];
+            }
+            for (k, &vk) in vs.iter().enumerate() {
+                simd::axpy_from_col(vk, c.as_ref().col(off + k), w);
+            }
+            simd::scal(tau, w);
+            simd::axpy_to_col(-1.0, w, c.as_mut().col_mut(0));
+            for (k, &vk) in vs.iter().enumerate() {
+                simd::axpy_to_col(-vk, w, c.as_mut().col_mut(off + k));
+            }
+        });
     }
 }
 
