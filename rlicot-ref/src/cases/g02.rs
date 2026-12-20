@@ -13,7 +13,7 @@ pub const CASES: &[Case] = &[
     Case { name: "ab07nd", illegal: &[ab07nd_bad_b as fn() -> Problem], make: ab07nd_make, rust: ab07nd_rust, fortran: ab07nd_fortran, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "ab08md", sizes: ZERO_SIZES, illegal: &[ab08md_bad_b as fn() -> Problem], make: ab08md_make, rust: ab08md_rust, fortran: ab08md_fortran, ..Case::DEFAULT },
     Case { name: "ab08nd", sizes: ZERO_SIZES, illegal: &[ab08md_bad_b as fn() -> Problem], make: ab08md_make, rust: ab08nd_rust, fortran: ab08nd_fortran, tol_k: 64.0, ..Case::DEFAULT },
-    Case { name: "ab08nx", sizes: ZERO_SIZES, illegal: &[ab08nx_bad_svlmax as fn() -> Problem], make: ab08nx_make, rust: ab08nx_rust, fortran: ab08nx_fortran, clean: ab08nx_clean, tol_k: 64.0, known_mismatch: Some("Rank-deficient D (n=3 seed=11): integer outputs agree but the trailing C rows of the reduced ABCD differ by a row swap and sign flip after the MB03PY row-pivoted RQ step; suspected pivot/reflector handling in the port mb03py/ab08nx"), ..Case::DEFAULT },
+    Case { name: "ab08nx", sizes: ZERO_SIZES, illegal: &[ab08nx_bad_svlmax as fn() -> Problem], make: ab08nx_make, rust: ab08nx_rust, fortran: ab08nx_fortran, clean: ab08nx_clean, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "ab09dd", illegal: &[ab09dd_bad_nr as fn() -> Problem], make: ab09dd_make, rust: ab09dd_rust, fortran: ab09dd_fortran, clean: ab09dd_clean, tol_k: 64.0, ..Case::DEFAULT },
     Case { name: "ab09ix", sizes: ZERO_SIZES, illegal: &[ab09ix_bad_scalec as fn() -> Problem], make: ab09ix_make, rust: ab09ix_rust, fortran: ab09ix_fortran, clean: ab09ix_clean, tol_k: 256.0, ..Case::DEFAULT },
     Case { name: "ab09jv", sizes: ZERO_SIZES, illegal: &[ab09jv_bad_b as fn() -> Problem], make: ab09jv_make, rust: ab09jv_rust, fortran: ab09jv_fortran, clean: ab09jv_clean, tol_k: 256.0, ..Case::DEFAULT },
@@ -258,7 +258,8 @@ fn ab08nx_make(n: usize, rng: &mut SmallRng) -> Problem {
     let (m, p) = (rng.random_range(0..=n / 2 + 2), rng.random_range(0..=n / 2 + 2));
     let mut abcd = random_mat(rng, n + p, m + n);
     // Rank-deficient D part in some inputs, so the reduction takes several steps.
-    if p > 0 && m > 0 && rng.random_bool(0.4) {
+    let deficient = p > 0 && m > 0 && rng.random_bool(0.4);
+    if deficient {
         let r = rng.random_range(0..p.min(m));
         let d = random_mat(rng, p, r) * random_mat(rng, r, m);
         abcd.as_mut().submatrix_mut(n, 0, p, m).copy_from(&d);
@@ -266,7 +267,12 @@ fn ab08nx_make(n: usize, rng: &mut SmallRng) -> Problem {
     let svlmax = if rng.random_bool(0.5) { 0.0 } else { abcd.norm_l2() };
     Problem {
         mats: vec![abcd],
-        scalars: vec![svlmax, if rng.random_bool(0.5) { 0.0 } else { 1e-10 }],
+        /* Purpose: Use TOL = 1e-10 whenever D is rank deficient.
+         * Rationale: gdb on n = 17 seed = 2 showed TOL = 0 letting MB03OY accept a rank-5 pivot
+         * whose partial column norms were all 2e-18..2e-16 (D has rank 4); which noise column won
+         * differed between Rust and Fortran, permuting the inputs of the reduced system.
+         * Reference: plans/20261219_221701_debug-ab08nx-mb03wd-sg02ad-ab13cd-ab13dd.md */
+        scalars: vec![svlmax, if rng.random_bool(0.5) && !deficient { 0.0 } else { 1e-10 }],
         // Original-system mode only (RO = P, SIGMA = 0): the pertransposed mode reads rows past N+P
         // and is only meaningful on the intermediate matrix AB08ND builds; ab08nd covers it.
         ints: vec![n as i32, m as i32, p as i32, 0],
