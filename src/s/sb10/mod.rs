@@ -1,5 +1,6 @@
 //! SB10 routines.
 
+mod sb10ad;
 mod sb10dd;
 mod sb10ed;
 mod sb10fd;
@@ -18,6 +19,7 @@ mod sb10wd;
 mod sb10yd;
 mod sb10zd;
 mod sb10zp;
+pub use sb10ad::*;
 pub use sb10dd::*;
 pub use sb10ed::*;
 pub use sb10fd::*;
