@@ -1,33 +1,78 @@
 //! DTRSV: triangular solve with one right-hand side.
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
+use crate::la::simd;
 use crate::types::{Diag, Trans, Uplo};
 use faer::{ColMut, MatRef};
 
 /// DTRSV: `x := op(a)^{-1} x` for triangular `a` (only the `uplo` triangle
 /// is read). No singularity test is made, as in reference BLAS.
-pub fn dtrsv(uplo: Uplo, trans: Trans, diag: Diag, a: MatRef<'_, f64>, mut x: ColMut<'_, f64>) {
+/// Reference: plans/20261219_184953_simd-vectorization.md
+pub fn dtrsv(uplo: Uplo, trans: Trans, diag: Diag, a: MatRef<'_, f64>, x: ColMut<'_, f64>) {
     let n = a.nrows();
     assert_eq!(a.ncols(), n);
     assert_eq!(x.nrows(), n);
-    let lower = (uplo == Uplo::Lower) != (trans == Trans::Yes);
-    let el = |i: usize, j: usize| if trans == Trans::Yes { a[(j, i)] } else { a[(i, j)] };
-    let solve = |i: usize, s: f64| if diag == Diag::Unit { s } else { s / el(i, i) };
-    if lower {
-        for i in 0..n {
-            let mut s = x[i];
-            for j in 0..i {
-                s -= el(i, j) * x[j];
+    simd::with_col_mut(x, |x| trsv_slice(uplo, trans, diag, a, x, true));
+}
+
+/// Substitution on a contiguous `x` in the reference-BLAS loop order:
+/// column axpys for `Trans::No`, ordered column dots for `Trans::Yes`.
+/// `lower_trans_desc` picks DTRSV's descending inner order for (Lower, Yes);
+/// DTRSM sums that case ascending.
+/// Reference: plans/20261219_184953_simd-vectorization.md
+pub(crate) fn trsv_slice(uplo: Uplo, trans: Trans, diag: Diag, a: MatRef<'_, f64>, x: &mut [f64], lower_trans_desc: bool) {
+    let n = x.len();
+    let unit = diag == Diag::Unit;
+    match (uplo, trans) {
+        (Uplo::Upper, Trans::No) => {
+            for j in (0..n).rev() {
+                if x[j] != 0.0 {
+                    let col = simd::mat_col(a, j);
+                    if !unit {
+                        x[j] /= col[j];
+                    }
+                    simd::axpy(-x[j], &col[..j], &mut x[..j]);
+                }
             }
-            x[i] = solve(i, s);
         }
-    } else {
-        for i in (0..n).rev() {
-            let mut s = x[i];
-            for j in i + 1..n {
-                s -= el(i, j) * x[j];
+        (Uplo::Lower, Trans::No) => {
+            for j in 0..n {
+                if x[j] != 0.0 {
+                    let col = simd::mat_col(a, j);
+                    if !unit {
+                        x[j] /= col[j];
+                    }
+                    let (head, tail) = x.split_at_mut(j + 1);
+                    simd::axpy(-head[j], &col[j + 1..], tail);
+                }
             }
-            x[i] = solve(i, s);
+        }
+        (Uplo::Upper, _) => {
+            for j in 0..n {
+                let col = simd::mat_col(a, j);
+                let mut t = x[j];
+                for (ai, xi) in col[..j].iter().zip(&x[..j]) {
+                    t -= ai * xi;
+                }
+                x[j] = if unit { t } else { t / col[j] };
+            }
+        }
+        (Uplo::Lower, _) => {
+            for j in (0..n).rev() {
+                let col = simd::mat_col(a, j);
+                let mut t = x[j];
+                let pairs = col[j + 1..].iter().zip(&x[j + 1..]);
+                if lower_trans_desc {
+                    for (ai, xi) in pairs.rev() {
+                        t -= ai * xi;
+                    }
+                } else {
+                    for (ai, xi) in pairs {
+                        t -= ai * xi;
+                    }
+                }
+                x[j] = if unit { t } else { t / col[j] };
+            }
         }
     }
 }
