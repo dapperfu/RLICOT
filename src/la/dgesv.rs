@@ -2,6 +2,7 @@
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
 use crate::error::{Error, Result};
+use crate::la::simd;
 use faer::MatMut;
 
 /// DGESV: overwrite square `a` with its LU factors (unit lower L below the
@@ -13,6 +14,7 @@ use faer::MatMut;
 /// Purpose: LAPACK DGESV for SLICOT callers such as MB05ND.
 /// Rationale: Unblocked right-looking DGETF2 order gives LAPACK's pivot choice.
 /// Reference: plans/20261218_173616_complete-slicot-port.md
+/// Reference: plans/20261219_184953_simd-vectorization.md
 pub fn dgesv(mut a: MatMut<'_, f64>, mut b: MatMut<'_, f64>) -> Result<Vec<usize>> {
     let n = a.nrows();
     if a.ncols() != n {
@@ -52,39 +54,42 @@ pub fn dgesv(mut a: MatMut<'_, f64>, mut b: MatMut<'_, f64>) -> Result<Vec<usize
         for j in k + 1..n {
             let akj = a[(k, j)];
             if akj != 0.0 {
-                for i in k + 1..n {
-                    let l = a[(i, k)];
-                    a[(i, j)] -= l * akj;
-                }
+                // a - l*akj == a + (-akj)*l exactly, so the axpy keeps the bits.
+                col_axpy(a.as_mut(), -akj, k, j, k + 1);
             }
         }
     }
     if info != 0 {
         return Err(Error::Computation { info: info as i32, reason: "U(i,i) is exactly zero" });
     }
+    let a = a.as_ref();
     for c in 0..b.ncols() {
-        for k in 0..n {
-            if ipiv[k] != k {
-                let t = b[(k, c)];
-                b[(k, c)] = b[(ipiv[k], c)];
-                b[(ipiv[k], c)] = t;
+        simd::with_mat_col(b.as_mut(), c, |x| {
+            for k in 0..n {
+                x.swap(k, ipiv[k]);
             }
-        }
-        for k in 0..n {
-            let x = b[(k, c)];
-            for i in k + 1..n {
-                b[(i, c)] -= a[(i, k)] * x;
+            for k in 0..n {
+                let (head, tail) = x.split_at_mut(k + 1);
+                simd::axpy(-head[k], &simd::mat_col(a, k)[k + 1..], tail);
             }
-        }
-        for k in (0..n).rev() {
-            b[(k, c)] /= a[(k, k)];
-            let x = b[(k, c)];
-            for i in 0..k {
-                b[(i, c)] -= a[(i, k)] * x;
+            for k in (0..n).rev() {
+                let col = simd::mat_col(a, k);
+                x[k] /= col[k];
+                simd::axpy(-x[k], &col[..k], &mut x[..k]);
             }
-        }
+        });
     }
     Ok(ipiv)
+}
+
+/// Purpose: `a[r0.., dst] += alpha * a[r0.., src]` on contiguous column slices.
+/// Rationale: lets the O(n^3) rank-1 update vectorize; strided views are copied.
+/// Reference: plans/20261219_184953_simd-vectorization.md
+fn col_axpy(a: MatMut<'_, f64>, alpha: f64, src: usize, dst: usize, r0: usize) {
+    let len = a.nrows() - r0;
+    let (x, y) = a.two_cols_mut(src, dst);
+    let x = simd::col_slice(x.as_ref().subrows(r0, len));
+    simd::with_col_mut(y.subrows_mut(r0, len), |y| simd::axpy(alpha, &x, y));
 }
 
 #[cfg(test)]
