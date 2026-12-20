@@ -5,7 +5,8 @@ use crate::error::{Error, Result};
 use crate::la::dgetrf::dgetrf;
 use crate::m::ma02::ma02gd;
 use crate::types::Trans;
-use faer::MatMut;
+use crate::la::simd;
+use faer::{MatMut, MatRef};
 
 /// MB02VD: overwrite `b` (m-by-n) with `X` solving `X op(A) = B`, and `a`
 /// (n-by-n) with the `L`, `U` factors of `A = P L U`. Returns the 0-based
@@ -30,44 +31,43 @@ pub fn mb02vd(trans: Trans, mut a: MatMut<'_, f64>, mut b: MatMut<'_, f64>) -> R
     match trans {
         Trans::Yes => {
             ma02gd(b.as_mut(), 0, n - 1, &ipiv, 1)?;
-            for r in 0..m {
-                for j in 0..n {
-                    let mut s = b[(r, j)];
-                    for k in 0..j {
-                        s -= b[(r, k)] * a[(j, k)];
-                    }
-                    b[(r, j)] = s;
-                }
-                for j in (0..n).rev() {
-                    let mut s = b[(r, j)];
-                    for k in j + 1..n {
-                        s -= b[(r, k)] * a[(j, k)];
-                    }
-                    b[(r, j)] = s / a[(j, j)];
-                }
-            }
+            sweep(b.as_mut(), 0..n, |j| 0..j, |j, k| a[(j, k)], None);
+            sweep(b.as_mut(), (0..n).rev(), |j| j + 1..n, |j, k| a[(j, k)], Some(a.as_ref()));
         }
         Trans::No => {
-            for r in 0..m {
-                for j in 0..n {
-                    let mut s = b[(r, j)];
-                    for k in 0..j {
-                        s -= b[(r, k)] * a[(k, j)];
-                    }
-                    b[(r, j)] = s / a[(j, j)];
-                }
-                for j in (0..n).rev() {
-                    let mut s = b[(r, j)];
-                    for k in j + 1..n {
-                        s -= b[(r, k)] * a[(k, j)];
-                    }
-                    b[(r, j)] = s;
-                }
-            }
+            sweep(b.as_mut(), 0..n, |j| 0..j, |j, k| a[(k, j)], Some(a.as_ref()));
+            sweep(b.as_mut(), (0..n).rev(), |j| j + 1..n, |j, k| a[(k, j)], None);
             ma02gd(b.as_mut(), 0, n - 1, &ipiv, -1)?;
         }
     }
     Ok(ipiv)
+}
+
+/// For each column `j` of `b` in order `js`: `b[:,j] -= coef(j,k) * b[:,k]`
+/// for `k` in `ks(j)` (ascending), then `b[:,j] /= d[j,j]` when `d` is given.
+/// Column-oriented form of the per-row solves; per-element rounding is unchanged.
+// Reference: plans/20261219_184953_simd-vectorization.md
+fn sweep(
+    mut b: MatMut<'_, f64>,
+    js: impl Iterator<Item = usize>,
+    ks: impl Fn(usize) -> std::ops::Range<usize>,
+    coef: impl Fn(usize, usize) -> f64,
+    d: Option<MatRef<'_, f64>>,
+) {
+    let mut t: Vec<f64> = vec![0.0; b.nrows()];
+    for j in js {
+        t.copy_from_slice(&simd::mat_col(b.as_ref(), j));
+        for k in ks(j) {
+            simd::axpy(-coef(j, k), &simd::mat_col(b.as_ref(), k), &mut t);
+        }
+        if let Some(d) = d {
+            let djj = d[(j, j)];
+            for v in t.iter_mut() {
+                *v /= djj;
+            }
+        }
+        simd::with_mat_col(b.as_mut(), j, |x| x.copy_from_slice(&t));
+    }
 }
 
 #[cfg(test)]

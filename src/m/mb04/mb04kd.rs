@@ -4,6 +4,7 @@
 use crate::error::{Error, Result};
 use crate::la::dger::dger;
 use crate::la::dlarfg::dlarfg;
+use crate::la::simd;
 use crate::types::Part;
 use faer::{Col, MatMut};
 
@@ -55,20 +56,16 @@ pub fn mb04kd(
         }
         let v: Col<f64> = a.as_ref().col(i).subrows(0, im).to_owned();
         let k = n - i - 1;
+        // Reference: plans/20261219_184953_simd-vectorization.md
+        let vs = simd::col_slice(v.as_ref());
         let mut w = Col::<f64>::zeros(k);
         for j in 0..k {
-            let mut s = r[(i, i + 1 + j)];
-            for q in 0..im {
-                s += a[(q, i + 1 + j)] * v[q];
-            }
-            w[j] = s;
+            let aj = simd::mat_col(a.as_ref(), i + 1 + j);
+            w[j] = r[(i, i + 1 + j)] + simd::dot(&aj[..im], &vs);
         }
         for j in 0..m {
-            let mut s = 0.0;
-            for q in 0..im {
-                s += b[(q, j)] * v[q];
-            }
-            c[(i, j)] = s;
+            let bj = simd::mat_col(b.as_ref(), j);
+            c[(i, j)] = simd::dot(&bj[..im], &vs);
         }
         for j in 0..k {
             r[(i, i + 1 + j)] -= t * w[j];

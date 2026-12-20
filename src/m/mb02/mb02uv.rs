@@ -52,11 +52,7 @@ pub fn mb02uv(mut a: MatMut<'_, f64>) -> Result<Mb02uv> {
         }
         ipiv[i] = ipv;
         if jpv != i {
-            for k in 0..n {
-                let t = a[(k, jpv)];
-                a[(k, jpv)] = a[(k, i)];
-                a[(k, i)] = t;
-            }
+            faer::perm::swap_cols_idx(a.as_mut(), i, jpv);
         }
         jpiv[i] = jpv;
         if a[(i, i)].abs() < smin {
@@ -68,12 +64,14 @@ pub fn mb02uv(mut a: MatMut<'_, f64>) -> Result<Mb02uv> {
             for p in i + 1..n {
                 a[(p, i)] *= r;
             }
+            // Reference: plans/20261219_184953_simd-vectorization.md
+            // Rank-1 update as one axpy per contiguous trailing column.
+            let lcol: Vec<f64> = (i + 1..n).map(|p| a[(p, i)]).collect();
             for q in i + 1..n {
                 let u = a[(i, q)];
-                for p in i + 1..n {
-                    let l = a[(p, i)];
-                    a[(p, q)] -= l * u;
-                }
+                crate::la::simd::with_mat_col(a.as_mut(), q, |x| {
+                    crate::la::simd::axpy(-u, &lcol, &mut x[i + 1..]);
+                });
             }
         }
     }

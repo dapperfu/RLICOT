@@ -301,13 +301,8 @@ pub fn ma02gd(
         if j >= ncols || jp >= ncols {
             return Err(Error::IllegalArgument("IPIV"));
         }
-        if jp != j {
-            for i in 0..a.nrows() {
-                let t = a[(i, j)];
-                a[(i, j)] = a[(i, jp)];
-                a[(i, jp)] = t;
-            }
-        }
+        // Reference: plans/20261219_184953_simd-vectorization.md
+        faer::perm::swap_cols_idx(a.as_mut(), j, jp);
         Ok(())
     };
     if incx > 0 {
@@ -350,21 +345,45 @@ mod tests_ma02gd {
 /// trapezoid (`Upper`), lower trapezoid (`Lower`) or whole matrix (`Full`).
 /// Entries outside the selected part are ignored (SSS-MA02HD).
 pub fn ma02hd(job: Part, diag: f64, a: MatRef<'_, f64>) -> bool {
+    // Reference: plans/20261219_184953_simd-vectorization.md
     let (m, n) = (a.nrows(), a.ncols());
     for j in 0..n {
-        for i in 0..m {
-            let used = match job {
-                Part::Upper => i <= j,
-                Part::Lower => i >= j,
-                Part::Full => true,
-            };
-            let want = if i == j { diag } else { 0.0 };
-            if used && a[(i, j)] != want {
-                return false;
-            }
+        // Rows of column j that the job covers, as the range lo..hi.
+        let (lo, hi) = match job {
+            Part::Upper => (0, (j + 1).min(m)),
+            Part::Lower => (j.min(m), m),
+            Part::Full => (0, m),
+        };
+        let col = crate::la::simd::mat_col(a, j);
+        let col = &col[lo..hi];
+        let mut bad = false;
+        if j >= lo && j < hi {
+            bad = col[j - lo] != diag;
+            // Off-diagonal parts on either side of the diagonal entry.
+            bad |= !all_zero(&col[..j - lo]) | !all_zero(&col[j - lo + 1..]);
+        } else {
+            bad |= !all_zero(col);
+        }
+        if bad {
+            return false;
         }
     }
     true
+}
+
+/// True when every entry is `0.0`; branch-free per chunk so it vectorizes.
+fn all_zero(x: &[f64]) -> bool {
+    let mut chunks = x.chunks_exact(8);
+    for c in &mut chunks {
+        let mut bad = false;
+        for &v in c {
+            bad |= v != 0.0;
+        }
+        if bad {
+            return false;
+        }
+    }
+    chunks.remainder().iter().all(|&v| v == 0.0)
 }
 
 #[cfg(test)]

@@ -2,6 +2,7 @@
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
 use crate::error::{Error, Result};
+use crate::la::simd;
 use faer::{ColMut, ColRef, MatMut};
 
 /// MB04NY: `[a B] := [a B] * H` with `H = I - tau u u'`, `u = [1; v]`.
@@ -20,16 +21,22 @@ pub fn mb04ny(v: ColRef<'_, f64>, tau: f64, mut a: ColMut<'_, f64>, mut b: MatMu
     if tau == 0.0 {
         return Ok(());
     }
-    for j in 0..m {
-        let mut sum = a[j];
+    // Reference: plans/20261219_184953_simd-vectorization.md
+    // Loop interchange: lanes run over the rows j; per-row sum order is unchanged.
+    let vs = simd::col_slice(v);
+    simd::with_col_mut(a.as_mut(), |av| {
+        let mut sum = av.to_vec();
         for k in 0..n {
-            sum += v[k] * b[(j, k)];
+            simd::axpy(vs[k], &simd::mat_col(b.as_ref(), k), &mut sum);
         }
-        a[j] -= sum * tau;
+        for (x, s) in av.iter_mut().zip(&mut sum) {
+            *s *= tau;
+            *x -= *s;
+        }
         for k in 0..n {
-            b[(j, k)] -= sum * tau * v[k];
+            simd::with_mat_col(b.as_mut(), k, |bk| simd::axpy(-vs[k], &sum, bk));
         }
-    }
+    });
     Ok(())
 }
 

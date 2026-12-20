@@ -2,6 +2,7 @@
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
 use crate::error::{Error, Result};
+use crate::la::simd;
 use faer::{Mat, MatRef};
 
 /// MC03MD: compute `P3(x) := P1(x) * P2(x) + alpha * P3(x)`.
@@ -59,14 +60,19 @@ pub fn mc03md(
     for (k, a) in p1.iter().enumerate() {
         for (i, b) in p2.iter().enumerate() {
             let c = &mut p3[k + i];
-            for j in 0..rp1 {
-                for h in 0..cp2 {
-                    let mut s = 0.0;
-                    for l in 0..cp1 {
-                        s += a[(j, l)] * b[(l, h)];
-                    }
-                    c[(j, h)] += s;
+            // Reference: plans/20261219_184953_simd-vectorization.md
+            // Loop interchange: lanes over rows j; per-entry sum order is unchanged.
+            let mut tmp = vec![0.0; rp1];
+            for h in 0..cp2 {
+                tmp.fill(0.0);
+                for l in 0..cp1 {
+                    simd::axpy(b[(l, h)], &simd::mat_col(a.as_ref(), l), &mut tmp);
                 }
+                simd::with_mat_col(c.as_mut(), h, |x| {
+                    for (xi, ti) in x.iter_mut().zip(&tmp) {
+                        *xi += ti;
+                    }
+                });
             }
         }
     }

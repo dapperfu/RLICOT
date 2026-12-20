@@ -6,13 +6,18 @@ use faer::ColMut;
 /// MB04TU: for each i, `y_i := c x_i + s y_i` and `x_i := c y_i - s x_i`
 /// (old values on the right), i.e. DROT followed by swapping `x` and `y`.
 /// Fortran negative increments correspond to passing reversed views.
-pub fn mb04tu(mut x: ColMut<'_, f64>, mut y: ColMut<'_, f64>, c: f64, s: f64) {
+pub fn mb04tu(x: ColMut<'_, f64>, y: ColMut<'_, f64>, c: f64, s: f64) {
     assert_eq!(x.nrows(), y.nrows());
-    for i in 0..x.nrows() {
-        let t = c * y[i] - s * x[i];
-        y[i] = c * x[i] + s * y[i];
-        x[i] = t;
-    }
+    // Reference: plans/20261219_184953_simd-vectorization.md
+    crate::la::simd::with_col_mut(x, |xs| {
+        crate::la::simd::with_col_mut(y, |ys| {
+            for (xi, yi) in xs.iter_mut().zip(ys.iter_mut()) {
+                let t = c * *yi - s * *xi;
+                *yi = c * *xi + s * *yi;
+                *xi = t;
+            }
+        });
+    });
 }
 
 #[cfg(test)]

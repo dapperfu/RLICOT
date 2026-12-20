@@ -4,6 +4,7 @@
 use crate::error::{Error, Result};
 use crate::la::dger::dger;
 use crate::la::dlarfg::dlarfg;
+use crate::la::simd;
 use crate::types::Part;
 use faer::{Col, MatMut};
 
@@ -55,20 +56,17 @@ pub fn mb04ld(
         }
         let v: Col<f64> = a.as_ref().row(i).subcols(0, im).transpose().to_owned();
         let k = n - i - 1;
-        let mut w = Col::<f64>::zeros(k);
-        for j in 0..k {
-            let mut s = l[(i + 1 + j, i)];
-            for q in 0..im {
-                s += a[(i + 1 + j, q)] * v[q];
-            }
-            w[j] = s;
+        // Reference: plans/20261219_184953_simd-vectorization.md
+        // Loop interchange: one axpy per reflector entry, same sum order per output.
+        let mut w = Col::<f64>::from_fn(k, |j| l[(i + 1 + j, i)]);
+        let mut cc = vec![0.0; p];
+        for q in 0..im {
+            let aq = simd::mat_col(a.as_ref(), q);
+            simd::axpy(v[q], &aq[i + 1..i + 1 + k], w.as_mut().try_as_col_major_mut().unwrap().as_slice_mut());
+            simd::axpy(v[q], &simd::mat_col(b.as_ref(), q), &mut cc);
         }
         for j in 0..p {
-            let mut s = 0.0;
-            for q in 0..im {
-                s += b[(j, q)] * v[q];
-            }
-            c[(j, i)] = s;
+            c[(j, i)] = cc[j];
         }
         for j in 0..k {
             l[(i + 1 + j, i)] -= t * w[j];

@@ -25,17 +25,22 @@ pub fn mb01vd(
     if c.nrows() < mc || c.ncols() < nc {
         return Err(Error::IllegalArgument("C"));
     }
+    // Reference: plans/20261219_184953_simd-vectorization.md
+    // Each (ia, ja, jb) block is a contiguous mb-long segment of column j of c.
     for ja in 0..na {
         for jb in 0..nb {
             let j = ja * nb + jb;
+            let bcol = crate::la::simd::mat_col(ob, jb);
             for ia in 0..ma {
                 let aij = if alpha == 0.0 { 0.0 } else { alpha * oa[(ia, ja)] };
-                for ib in 0..mb {
-                    let i = ia * mb + ib;
-                    let old = if beta == 0.0 { 0.0 } else { beta * c[(i, j)] };
-                    let prod = if alpha == 0.0 { 0.0 } else { aij * ob[(ib, jb)] };
-                    c[(i, j)] = prod + old;
-                }
+                crate::la::simd::with_mat_col(c.as_mut(), j, |col| {
+                    let seg = &mut col[ia * mb..(ia + 1) * mb];
+                    for (ci, bi) in seg.iter_mut().zip(bcol.iter()) {
+                        let old = if beta == 0.0 { 0.0 } else { beta * *ci };
+                        let prod = if alpha == 0.0 { 0.0 } else { aij * bi };
+                        *ci = prod + old;
+                    }
+                });
             }
         }
     }
