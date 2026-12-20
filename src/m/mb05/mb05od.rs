@@ -6,6 +6,7 @@ use crate::la::aux::{dlascl, EPS};
 use crate::la::dgetrf::dgetrf;
 use crate::la::dgetrs::dgetrs;
 use crate::la::dlange::{dlange, Norm};
+use crate::la::simd;
 use crate::m::mb04::mb04md;
 use crate::m::mb05::mb05oy::{mb05oy, BalanceJob};
 use crate::types::{Part, Trans};
@@ -143,23 +144,15 @@ pub fn mb05od(balanc: Mb05odBalance, ndiag: usize, delta: f64, mut a: MatMut<'_,
     let mut a3 = Mat::<f64>::zeros(n, n);
     let mut pw = Mat::<f64>::zeros(n, ndiag);
     for j in 0..n {
-        if ndagm1 >= 1 {
+        // Reference: plans/20261219_184953_simd-vectorization.md
+        let mut x = simd::mat_col(a.as_ref(), j).into_owned();
+        let mut y = vec![0.0; n];
+        for k in 0..ndagm1 {
+            matvec(a.as_ref(), &x, &mut y);
             for i in 0..n {
-                let mut s = 0.0;
-                for l in 0..n {
-                    s += a[(i, l)] * a[(l, j)];
-                }
-                pw[(i, 0)] = s;
+                pw[(i, k)] = y[i];
             }
-            for k in 1..ndagm1 {
-                for i in 0..n {
-                    let mut s = 0.0;
-                    for l in 0..n {
-                        s += a[(i, l)] * pw[(l, k - 1)];
-                    }
-                    pw[(i, k)] = s;
-                }
-            }
+            std::mem::swap(&mut x, &mut y);
         }
         for i in 0..n {
             let mut s = 0.0;
@@ -284,6 +277,15 @@ pub fn mb05od(balanc: Mb05odBalance, ndiag: usize, delta: f64, mut a: MatMut<'_,
         iwarn = 2;
     }
     Ok(Mb05od { mdig, idig, iwarn })
+}
+
+/// `y = A x` as column axpys, so the lanes run over the contiguous rows and
+/// each `y[i]` is still summed over `l` in ascending order.
+fn matvec(a: faer::MatRef<'_, f64>, x: &[f64], y: &mut [f64]) {
+    y.fill(0.0);
+    for (l, &xl) in x.iter().enumerate() {
+        simd::axpy(xl, &simd::mat_col(a, l), y);
+    }
 }
 
 #[cfg(test)]
