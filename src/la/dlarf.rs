@@ -14,6 +14,7 @@ use faer::{ColRef, MatMut};
 /// `C -= (tau w) v^T` by column axpys, avoiding row-strided access.
 /// Reference: plans/20261218_173616_complete-slicot-port.md
 /// Reference: plans/20261219_184953_simd-vectorization.md
+/// Reference: plans/20261220_092515_simd-slowdown-fixes.md
 pub fn dlarf(side: Side, v: ColRef<'_, f64>, tau: f64, mut c: MatMut<'_, f64>) {
     if tau == 0.0 {
         return;
@@ -23,22 +24,21 @@ pub fn dlarf(side: Side, v: ColRef<'_, f64>, tau: f64, mut c: MatMut<'_, f64>) {
     match side {
         Side::Right => {
             assert_eq!(vs.len(), n);
-            let mut w = vec![0.0; m];
-            for (j, &vj) in vs.iter().enumerate() {
-                simd::axpy(vj, &simd::mat_col(c.as_ref(), j), &mut w);
-            }
-            simd::scal(tau, &mut w);
-            for (j, &vj) in vs.iter().enumerate() {
-                simd::with_mat_col(c.as_mut(), j, |cj| simd::axpy(-vj, &w, cj));
-            }
+            simd::with_scratch(m, |w| {
+                for (j, &vj) in vs.iter().enumerate() {
+                    simd::axpy_from_col(vj, c.as_ref().col(j), w);
+                }
+                simd::scal(tau, w);
+                for (j, &vj) in vs.iter().enumerate() {
+                    simd::axpy_to_col(-vj, w, c.as_mut().col_mut(j));
+                }
+            });
         }
         _ => {
             assert_eq!(vs.len(), m);
             for j in 0..n {
-                simd::with_mat_col(c.as_mut(), j, |cj| {
-                    let w = tau * simd::dot(cj, &vs);
-                    simd::axpy(-w, &vs, cj);
-                });
+                let w = tau * simd::dot_col_slice(c.as_ref().col(j), &vs);
+                simd::axpy_to_col(-w, &vs, c.as_mut().col_mut(j));
             }
         }
     }
