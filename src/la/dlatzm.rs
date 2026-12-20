@@ -11,6 +11,7 @@ use faer::{ColRef, MatMut};
 /// Both sides run on contiguous columns of `c2`: Left takes a dot per
 /// column, Right forms `w` by column axpys.
 /// Reference: plans/20261219_184953_simd-vectorization.md
+/// Reference: plans/20261220_092515_simd-slowdown-fixes.md
 pub fn dlatzm(side: Side, v: ColRef<'_, f64>, tau: f64, mut c1: MatMut<'_, f64>, mut c2: MatMut<'_, f64>) {
     assert!(side != Side::Both);
     if tau == 0.0 {
@@ -21,26 +22,27 @@ pub fn dlatzm(side: Side, v: ColRef<'_, f64>, tau: f64, mut c1: MatMut<'_, f64>,
         let n = c1.ncols();
         assert!(c1.nrows() == 1 && c2.ncols() == n && c2.nrows() == vs.len());
         for j in 0..n {
-            let tw = simd::with_mat_col(c2.as_mut(), j, |cj| {
-                let tw = tau * (c1[(0, j)] + simd::dot(cj, &vs));
-                simd::axpy(-tw, &vs, cj);
-                tw
-            });
+            let tw = tau * (c1[(0, j)] + simd::dot_col_slice(c2.as_ref().col(j), &vs));
+            simd::axpy_to_col(-tw, &vs, c2.as_mut().col_mut(j));
             c1[(0, j)] -= tw;
         }
     } else {
         let m = c1.nrows();
         assert!(c1.ncols() == 1 && c2.nrows() == m && c2.ncols() == vs.len());
         // w = tau * (c1 + c2 * v)
-        let mut w = simd::mat_col(c1.as_ref(), 0).into_owned();
-        for (j, &vj) in vs.iter().enumerate() {
-            simd::axpy(vj, &simd::mat_col(c2.as_ref(), j), &mut w);
-        }
-        simd::scal(tau, &mut w);
-        simd::with_mat_col(c1.as_mut(), 0, |c0| simd::axpy(-1.0, &w, c0));
-        for (j, &vj) in vs.iter().enumerate() {
-            simd::with_mat_col(c2.as_mut(), j, |cj| simd::axpy(-vj, &w, cj));
-        }
+        simd::with_scratch(m, |w| {
+            for (i, wi) in w.iter_mut().enumerate() {
+                *wi = c1[(i, 0)];
+            }
+            for (j, &vj) in vs.iter().enumerate() {
+                simd::axpy_from_col(vj, c2.as_ref().col(j), w);
+            }
+            simd::scal(tau, w);
+            simd::axpy_to_col(-1.0, w, c1.as_mut().col_mut(0));
+            for (j, &vj) in vs.iter().enumerate() {
+                simd::axpy_to_col(-vj, w, c2.as_mut().col_mut(j));
+            }
+        });
     }
 }
 
