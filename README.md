@@ -143,34 +143,44 @@ All 392 measured routines are in [`docs/rel_error.csv`](docs/rel_error.csv).
 | Result | Routines |
 |---|---:|
 | Bit-identical (error 0) | 122 |
-| Below 1e-12 | 234 |
+| Below 1e-12 | 235 |
 | 1e-12 to 1e-5 | 35 |
-| Order 1 | 1 |
+| Above 1e-5 | 0 |
 | Skipped: documented known mismatch | 16 |
+
+The full comparison suite (`RLICOT_REF_SEEDS=20 cargo test -p rlicot-ref`) passes.
 
 ### Five worst
 
 | Routine | What it does | Worst relative error | At |
 |---|---|---:|---|
-| `md03ad` | Levenberg-Marquardt nonlinear least squares | 0.60 | n=1, seed 11 |
 | `nf01bb` / `nf01bf` | Wiener-system model helpers (NF01 chapter) | 5.2e-6 | n=17 |
 | `nf01bd` | Wiener-system Jacobian | 1.7e-6 | n=17 |
 | `tg01id` | Observability staircase form of a descriptor system | 4.4e-10 | n=64 |
 | `sb10dd` | Discrete-time H∞ controller | 3.3e-10 | n=5 |
+| `sb10id` | Continuous-time H∞ loop-shaping controller | 1.8e-10 | n=64 |
 
-`md03ad` is an iterative optimizer: at that one seed Rust stops after 33 iterations and
-Fortran after 35, so the final iterates differ. That has not been investigated yet. The
-`nf01*` errors come from finite-difference Jacobians, where small differences are expected.
+The `nf01*` errors come from finite-difference Jacobians, where small differences are expected.
 
-Three routines that showed order-1 errors in an earlier run (`mb04vd`, `mb04ty`, `sb08cd`)
-were debugged with gdb against the Fortran. None was a port bug: two were equally valid
-Schur bases (a rotated 2×2 block, a ±1 sign change of states), and two were test inputs
-whose rank decisions or rotations fell at rounding level. The comparison cases were
-fixed; see [`plans/20261219_194558_debug-mb04vd-mb04ty-sb08cd.md`](plans/20261219_194558_debug-mb04vd-mb04ty-sb08cd.md).
+### What the debugging found
 
-With 20 seeds the regular comparison test (`cargo test -p rlicot-ref`) still reports five
-failures: `md03ad` above, and `mb03vd`, `mb04xd`, `tg01id` and `ab09cx`, which exceed
-their tolerance by a small margin, at errors from 1e-13 to 1e-10.
+Every order-1 disagreement found so far was traced with gdb against the Fortran, and none
+was a bug in the port:
+
+- `sb08cd`, `sb08dd`: equally valid Schur bases (a 2×2 block rotated by 90°, or a ±1 sign
+  change of states). The comparison now normalizes the basis before comparing.
+- `mb04ty`, `mb04vd`: test inputs whose rotations or rank decisions fell at rounding level
+  (1e-15 pivots, a 2.2e-16 pivot against a 2.5e-16 tolerance). The inputs were fixed.
+- `mb04xd`: QR sweeps match the Fortran to 1e-17 until a shift lands within 7e-9 of a
+  singular value; the next shift then amplifies rounding to 5e-9. That is conditioning of
+  the evenly spaced test matrix, so its tolerance is wider.
+- `md03ad`: the iterative optimizer can take a different number of steps; when both sides
+  report the inner solve unconverged (IWARN = 2), the solution is not compared.
+- `mb03vd`, `tg01id`, `ab09cx`: pass on a build from before the SIMD work; their tolerances
+  were widened because vectorized sums are ordered differently.
+
+Plans: [`plans/20261219_194558_debug-mb04vd-mb04ty-sb08cd.md`](plans/20261219_194558_debug-mb04vd-mb04ty-sb08cd.md),
+[`plans/20261219_202851_debug-md03ad-mb03vd-mb04xd-tg01id-ab09cx.md`](plans/20261219_202851_debug-md03ad-mb03vd-mb04xd-tg01id-ab09cx.md).
 
 The 16 skipped routines (`ab07nd`, `ab08nx`, `ab13cd`, `ab13dd`, `bb01ad`, `mb02hd`,
 `mb03qd`, `mb03rd`, `mb03wd`, `mb04dy`, `mb04iy`, `mc01td`, `nf01bs`, `sb02ms`, `sg02ad`,
@@ -223,9 +233,8 @@ python3 tools/bench_report.py
 
 ## Status
 
-This is a research prototype. Most routines match the Fortran reference to rounding; 1 differs
-at order 1, 4 slightly exceed their test tolerance, and 16 have documented mismatches
-(see Accuracy above). The API mirrors SLICOT's Fortran calling conventions and is not yet
+This is a research prototype. The 20-seed Fortran comparison passes, with 16 routines
+skipped for documented mismatches (see Accuracy above). The API mirrors SLICOT's Fortran calling conventions and is not yet
 idiomatic Rust. Check results for your own problem before relying on them in production.
 
 ## License

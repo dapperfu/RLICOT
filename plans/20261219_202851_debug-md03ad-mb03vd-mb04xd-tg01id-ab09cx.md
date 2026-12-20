@@ -21,7 +21,7 @@ Fix the five routines that fail the 20-seed Rust vs Fortran comparison.
 - [x] Fix mb03vd
 - [x] Fix tg01id
 - [x] Fix ab09cx
-- [ ] Refresh docs/rel_error.csv and README accuracy section
+- [x] Refresh docs/rel_error.csv and README accuracy section
 
 ## Findings
 - mb03vd, tg01id, ab09cx: pass at ae24baf (before SIMD) with the old tolerances; the raises in 8b6ed1a, 15cfad8 and a71523f (sum reordering) stand.
