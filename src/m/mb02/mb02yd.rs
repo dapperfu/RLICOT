@@ -89,11 +89,14 @@ pub fn mb02yd(cond: RankCond, mut r: MatMut<'_, f64>, ipvt: &[usize], diag: &[f6
                     let t = cs * c[k] + sn * qtbpj;
                     qtbpj = -sn * c[k] + cs * qtbpj;
                     c[k] = t;
-                    for i in k..n {
-                        let (a, b) = (r[(i, k)], w[i]);
-                        r[(i, k)] = cs * a + sn * b;
-                        w[i] = cs * b - sn * a;
-                    }
+                    // Reference: plans/20261219_184953_simd-vectorization.md
+                    crate::la::simd::with_mat_col(r.as_mut(), k, |rk| {
+                        for (x, y) in rk[k..].iter_mut().zip(&mut w[k..]) {
+                            let (a, b) = (*x, *y);
+                            *x = cs * a + sn * b;
+                            *y = cs * b - sn * a;
+                        }
+                    });
                 }
             }
         }
