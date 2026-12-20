@@ -2,37 +2,43 @@
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
 use crate::types::Side;
+use crate::la::simd;
 use faer::{ColRef, MatMut};
 
 /// DLARF: `C <- H * C` (`Side::Left`) or `C <- C * H` (`Side::Right`) with
 /// `H = I - tau * v * v^T`. `v` holds the full vector (its first entry is
 /// used as stored). `Side::Both` is treated as `Side::Left`.
 /// Purpose: Apply Householder reflectors produced by DLARFG.
-/// Rationale: Plain in-order sums, so a row-wise and a column-wise use on
-/// transposed data round identically, as the reference BLAS does.
+/// Rationale: Both sides work on contiguous columns: Left takes a dot per
+/// column then an axpy; Right forms `w = C v` by column axpys, then
+/// `C -= (tau w) v^T` by column axpys, avoiding row-strided access.
 /// Reference: plans/20261218_173616_complete-slicot-port.md
+/// Reference: plans/20261219_184953_simd-vectorization.md
 pub fn dlarf(side: Side, v: ColRef<'_, f64>, tau: f64, mut c: MatMut<'_, f64>) {
     if tau == 0.0 {
         return;
     }
     let (m, n) = (c.nrows(), c.ncols());
+    let vs = simd::col_slice(v);
     match side {
         Side::Right => {
-            assert_eq!(v.nrows(), n);
-            for i in 0..m {
-                let w: f64 = (0..n).map(|j| c[(i, j)] * v[j]).sum();
-                for j in 0..n {
-                    c[(i, j)] -= tau * w * v[j];
-                }
+            assert_eq!(vs.len(), n);
+            let mut w = vec![0.0; m];
+            for (j, &vj) in vs.iter().enumerate() {
+                simd::axpy(vj, &simd::mat_col(c.as_ref(), j), &mut w);
+            }
+            simd::scal(tau, &mut w);
+            for (j, &vj) in vs.iter().enumerate() {
+                simd::with_mat_col(c.as_mut(), j, |cj| simd::axpy(-vj, &w, cj));
             }
         }
         _ => {
-            assert_eq!(v.nrows(), m);
+            assert_eq!(vs.len(), m);
             for j in 0..n {
-                let w: f64 = (0..m).map(|i| c[(i, j)] * v[i]).sum();
-                for i in 0..m {
-                    c[(i, j)] -= tau * v[i] * w;
-                }
+                simd::with_mat_col(c.as_mut(), j, |cj| {
+                    let w = tau * simd::dot(cj, &vs);
+                    simd::axpy(-w, &vs, cj);
+                });
             }
         }
     }
