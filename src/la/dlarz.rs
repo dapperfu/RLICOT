@@ -2,6 +2,7 @@
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
 use crate::types::Side;
+use crate::la::simd;
 use faer::{ColRef, MatMut};
 
 /// Purpose: DLARZ: `c = H c` (`Side::Left`) or `c = c H` (`Side::Right`) with
@@ -9,26 +10,35 @@ use faer::{ColRef, MatMut};
 /// last l rows (left) or columns (right) of `c`.
 /// Rationale: The zero block of u is skipped, as in LAPACK.
 /// Reference: plans/20261218_173616_complete-slicot-port.md
-pub fn dlarz(side: Side, v: ColRef<'_, f64>, tau: f64, c: MatMut<'_, f64>) {
-    let mut c = match side {
-        Side::Left => c.transpose_mut(),
-        Side::Right => c,
-        Side::Both => panic!("dlarz: Side::Both is not a valid side"),
-    };
+/// Both sides run on contiguous columns of `c`: Left takes a dot per column,
+/// Right forms `w` by column axpys.
+/// Reference: plans/20261219_184953_simd-vectorization.md
+pub fn dlarz(side: Side, v: ColRef<'_, f64>, tau: f64, mut c: MatMut<'_, f64>) {
+    assert!(side != Side::Both, "dlarz: Side::Both is not a valid side");
     if tau == 0.0 {
         return;
     }
-    let (m, n) = (c.nrows(), c.ncols());
-    let l = v.nrows();
-    let off = n - l;
-    for i in 0..m {
-        let mut w = c[(i, 0)];
-        for k in 0..l {
-            w += c[(i, off + k)] * v[k];
+    let vs = simd::col_slice(v);
+    let l = vs.len();
+    if side == Side::Left {
+        let off = c.nrows() - l;
+        for j in 0..c.ncols() {
+            simd::with_mat_col(c.as_mut(), j, |cj| {
+                let tw = tau * (cj[0] + simd::dot(&cj[off..], &vs));
+                cj[0] -= tw;
+                simd::axpy(-tw, &vs, &mut cj[off..]);
+            });
         }
-        c[(i, 0)] -= tau * w;
-        for k in 0..l {
-            c[(i, off + k)] -= tau * w * v[k];
+    } else {
+        let off = c.ncols() - l;
+        let mut w = simd::mat_col(c.as_ref(), 0).into_owned();
+        for (k, &vk) in vs.iter().enumerate() {
+            simd::axpy(vk, &simd::mat_col(c.as_ref(), off + k), &mut w);
+        }
+        simd::scal(tau, &mut w);
+        simd::with_mat_col(c.as_mut(), 0, |c0| simd::axpy(-1.0, &w, c0));
+        for (k, &vk) in vs.iter().enumerate() {
+            simd::with_mat_col(c.as_mut(), off + k, |ck| simd::axpy(-vk, &w, ck));
         }
     }
 }
