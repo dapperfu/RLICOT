@@ -1,18 +1,19 @@
 //! DGER: rank-one update of a general matrix.
 //! Reference: plans/20261218_173616_complete-slicot-port.md
 
+use crate::la::simd;
 use faer::{ColRef, MatMut};
 
-/// DGER: `a += alpha * x * y^T`.
+/// DGER: `a += alpha * x * y^T`, one column axpy per nonzero `y[j]`.
+/// Reference: plans/20261219_184953_simd-vectorization.md
 pub fn dger(alpha: f64, x: ColRef<'_, f64>, y: ColRef<'_, f64>, mut a: MatMut<'_, f64>) {
     assert_eq!(a.nrows(), x.nrows());
     assert_eq!(a.ncols(), y.nrows());
+    let xs = simd::col_slice(x);
     for j in 0..a.ncols() {
         if y[j] != 0.0 {
             let t = alpha * y[j];
-            for i in 0..a.nrows() {
-                a[(i, j)] += x[i] * t;
-            }
+            simd::with_mat_col(a.as_mut(), j, |aj| simd::axpy(t, &xs, aj));
         }
     }
 }

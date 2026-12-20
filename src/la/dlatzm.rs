@@ -2,37 +2,44 @@
 //! two parts that need not be adjacent. Reference: plans/20261218_173616_complete-slicot-port.md
 
 use crate::types::Side;
-use faer::{Col, ColRef, MatMut};
+use crate::la::simd;
+use faer::{ColRef, MatMut};
 
 /// DLATZM: `[c1; c2] = H * [c1; c2]` (`Side::Left`, `c1` is 1-by-n) or
 /// `[c1 c2] = [c1 c2] * H` (`Side::Right`, `c1` is m-by-1); `v` has the
 /// length of `c2`'s rows (Left) or columns (Right). Does nothing when `tau = 0`.
+/// Both sides run on contiguous columns of `c2`: Left takes a dot per
+/// column, Right forms `w` by column axpys.
+/// Reference: plans/20261219_184953_simd-vectorization.md
 pub fn dlatzm(side: Side, v: ColRef<'_, f64>, tau: f64, mut c1: MatMut<'_, f64>, mut c2: MatMut<'_, f64>) {
     assert!(side != Side::Both);
     if tau == 0.0 {
         return;
     }
+    let vs = simd::col_slice(v);
     if side == Side::Left {
         let n = c1.ncols();
-        assert!(c1.nrows() == 1 && c2.ncols() == n && c2.nrows() == v.nrows());
-        // w = c1' + c2' * v
-        let w = Col::<f64>::from_fn(n, |j| c1[(0, j)] + (0..v.nrows()).map(|i| c2[(i, j)] * v[i]).sum::<f64>());
+        assert!(c1.nrows() == 1 && c2.ncols() == n && c2.nrows() == vs.len());
         for j in 0..n {
-            c1[(0, j)] -= tau * w[j];
-            for i in 0..v.nrows() {
-                c2[(i, j)] -= tau * v[i] * w[j];
-            }
+            let tw = simd::with_mat_col(c2.as_mut(), j, |cj| {
+                let tw = tau * (c1[(0, j)] + simd::dot(cj, &vs));
+                simd::axpy(-tw, &vs, cj);
+                tw
+            });
+            c1[(0, j)] -= tw;
         }
     } else {
         let m = c1.nrows();
-        assert!(c1.ncols() == 1 && c2.nrows() == m && c2.ncols() == v.nrows());
-        // w = c1 + c2 * v
-        let w = Col::<f64>::from_fn(m, |i| c1[(i, 0)] + (0..v.nrows()).map(|j| c2[(i, j)] * v[j]).sum::<f64>());
-        for i in 0..m {
-            c1[(i, 0)] -= tau * w[i];
-            for j in 0..v.nrows() {
-                c2[(i, j)] -= tau * w[i] * v[j];
-            }
+        assert!(c1.ncols() == 1 && c2.nrows() == m && c2.ncols() == vs.len());
+        // w = tau * (c1 + c2 * v)
+        let mut w = simd::mat_col(c1.as_ref(), 0).into_owned();
+        for (j, &vj) in vs.iter().enumerate() {
+            simd::axpy(vj, &simd::mat_col(c2.as_ref(), j), &mut w);
+        }
+        simd::scal(tau, &mut w);
+        simd::with_mat_col(c1.as_mut(), 0, |c0| simd::axpy(-1.0, &w, c0));
+        for (j, &vj) in vs.iter().enumerate() {
+            simd::with_mat_col(c2.as_mut(), j, |cj| simd::axpy(-vj, &w, cj));
         }
     }
 }
