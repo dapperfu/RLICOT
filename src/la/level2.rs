@@ -12,6 +12,7 @@ use std::borrow::Cow;
 /// column dot products, so `a` is always read down contiguous columns.
 /// Constraints: Forming the transposed view and walking it by columns read `a` along rows (strided).
 /// Reference: plans/20261218_184054_column-order-blas-level2.md
+/// Reference: plans/20261220_092515_simd-slowdown-fixes.md
 pub fn dgemv(
     trans: Trans,
     alpha: f64,
@@ -34,19 +35,14 @@ pub fn dgemv(
     if alpha == 0.0 {
         return;
     }
-    let x: Vec<f64> = x.iter().copied().collect();
+    let x = super::simd::col_slice(x);
     if trans == Trans::No {
-        with_slice(y, |y| {
-            for (j, &xj) in x.iter().enumerate() {
-                let t = alpha * xj;
-                for (yi, ai) in y.iter_mut().zip(column(a, j).iter()) {
-                    *yi += t * ai;
-                }
-            }
-        });
+        for (j, &xj) in x.iter().enumerate() {
+            super::simd::axpy_col(alpha * xj, a.col(j), y.as_mut());
+        }
     } else {
         for j in 0..a.ncols() {
-            let t = super::simd::dot(&column(a, j), &x);
+            let t = super::simd::dot_col_slice(a.col(j), &x);
             y[j] += alpha * t;
         }
     }
@@ -81,7 +77,16 @@ fn with_slice(mut x: ColMut<'_, f64>, f: impl FnOnce(&mut [f64])) {
 /// Assumptions: Like reference BLAS, a zero `x[j]` skips column `j` in the no-transpose case.
 /// Constraints: Row-order traversal was up to 10.8x slower at n = 1024 (strided access).
 /// Reference: plans/20261218_184054_column-order-blas-level2.md
+/// Reference: plans/20261220_092515_simd-slowdown-fixes.md
 pub fn dtrmv(uplo: Uplo, trans: Trans, diag: Diag, a: MatRef<'_, f64>, x: ColMut<'_, f64>) {
+    // A strided `a` is copied once per call, not once per column.
+    let owned;
+    let a = if a.row_stride() == 1 {
+        a
+    } else {
+        owned = a.to_owned();
+        owned.as_ref()
+    };
     let n = a.nrows();
     assert_eq!(a.ncols(), n);
     assert_eq!(x.nrows(), n);

@@ -22,7 +22,7 @@ Targets (old/new Rust A/B): mb02dd, mb02fd, mb01vd, mb04tu, ib01my, mb02cd, tg01
 
 - [x] Save this plan to plans/
 - [x] simd.rs: view-based dot/axpy/scal/rot with in-place strided paths and a small scratch buffer
-- [ ] la kernels: drot, dlarf, dlarfx, dlatzm, dlarz, dger, dsyr2, level1, level2 use the view kernels
+- [x] la kernels: drot, dlarf, dlarfx, dlatzm, dlarz, dger, dsyr2, level1, level2 use the view kernels
 - [ ] dpotrf Upper: in-place strided path
 - [ ] Routines: mb04tu, mb04yd, mb01vd, sb04my use the view kernels
 - [ ] lib tests and 5-seed Fortran compare pass
