@@ -5,6 +5,7 @@
 use crate::la::aux::{PRECISION, SAFE_MIN};
 use crate::la::dladiv::dladiv;
 use crate::la::dlaln2::dlaln2;
+use crate::la::simd::{axpy, mat_col, with_mat_col};
 use faer::{MatMut, MatRef};
 
 const IPIVOT: [[usize; 4]; 4] = [[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]];
@@ -132,9 +133,17 @@ fn dlaln2_complex(smin: f64, a: MatRef<'_, f64>, b: [[f64; 2]; 2], wr: f64, wi: 
 
 /// `y[0..len] -= alpha * T[0..len, col]`.
 fn axpy_col(t: MatRef<'_, f64>, len: usize, col: usize, alpha: f64, y: &mut [f64]) {
-    for k in 0..len {
-        y[k] -= alpha * t[(k, col)];
+    // Reference: plans/20261219_184953_simd-vectorization.md
+    axpy(-alpha, &mat_col(t, col)[..len], &mut y[..len]);
+}
+
+/// `d[..w.len()] = w * s`, remainder of `d` zeroed.
+fn fill_scaled(d: &mut [f64], w: &[f64], s: f64) {
+    let (head, tail) = d.split_at_mut(w.len());
+    for (x, v) in head.iter_mut().zip(w) {
+        *x = v * s;
     }
+    tail.fill(0.0);
 }
 
 /// DTREVC with SIDE = 'R', HOWMNY = 'A': the n right eigenvectors of the
@@ -235,9 +244,7 @@ pub fn dtrevc_right(t: MatRef<'_, f64>, mut vr: MatMut<'_, f64>) {
                 }
             }
             let remax = 1.0 / w1[ii].abs();
-            for k in 0..n {
-                vr[(k, is - 1)] = if k < ki { w1[k] * remax } else { 0.0 };
-            }
+            with_mat_col(vr.as_mut(), is - 1, |d| fill_scaled(d, &w1[..ki], remax));
         } else {
             if t[(ki - 2, ki - 1)].abs() >= t[(ki - 1, ki - 2)].abs() {
                 w1[ki - 2] = 1.0;
@@ -317,10 +324,8 @@ pub fn dtrevc_right(t: MatRef<'_, f64>, mut vr: MatMut<'_, f64>) {
                 emax = emax.max(w1[k].abs() + w2[k].abs());
             }
             let remax = 1.0 / emax;
-            for k in 0..n {
-                vr[(k, is - 2)] = if k < ki { w1[k] * remax } else { 0.0 };
-                vr[(k, is - 1)] = if k < ki { w2[k] * remax } else { 0.0 };
-            }
+            with_mat_col(vr.as_mut(), is - 2, |d| fill_scaled(d, &w1[..ki], remax));
+            with_mat_col(vr.as_mut(), is - 1, |d| fill_scaled(d, &w2[..ki], remax));
         }
         is -= 1;
         if ip != 0 {
