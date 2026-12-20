@@ -4,6 +4,7 @@
 
 use crate::la::aux::EPS;
 use crate::la::dlarfg::dlarfg;
+use crate::la::simd::{axpy, dot, with_mat_col};
 use faer::MatMut;
 
 /// DGEQP3 with all columns free (JPVT = 0 on entry). On return the upper
@@ -41,17 +42,15 @@ pub fn dgeqp3(mut a: MatMut<'_, f64>) -> (Vec<usize>, Vec<f64>) {
         a[(i, i)] = alpha;
         if i + 1 < n && t != 0.0 {
             // DLARF: apply H(i) to A(i:m, i+1:n) from the left with v(1) = 1.
+            // Reference: plans/20261219_184953_simd-vectorization.md
+            let v: Vec<f64> = a.as_ref().col(i).iter().skip(i + 1).copied().collect();
             for j in i + 1..n {
-                let mut s = a[(i, j)];
-                for r in i + 1..m {
-                    s += a[(r, i)] * a[(r, j)];
-                }
-                s *= t;
-                a[(i, j)] -= s;
-                for r in i + 1..m {
-                    let v = a[(r, i)];
-                    a[(r, j)] -= s * v;
-                }
+                with_mat_col(a.as_mut(), j, |x| {
+                    let (head, tail) = x[i..].split_at_mut(1);
+                    let s = (head[0] + dot(&v, tail)) * t;
+                    head[0] -= s;
+                    axpy(-s, &v, tail);
+                });
             }
         }
         for j in i + 1..n {
