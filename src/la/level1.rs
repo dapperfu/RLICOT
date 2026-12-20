@@ -8,7 +8,8 @@ use faer::{ColMut, ColRef};
 pub fn ddot(x: ColRef<'_, f64>, y: ColRef<'_, f64>) -> f64 {
     assert_eq!(x.nrows(), y.nrows());
     // Reference: plans/20261219_184953_simd-vectorization.md
-    simd::dot(&simd::col_slice(x), &simd::col_slice(y))
+    // Reference: plans/20261220_092515_simd-slowdown-fixes.md
+    simd::dot_col(x, y)
 }
 
 /// DAXPY: `y += alpha * x`.
@@ -17,8 +18,8 @@ pub fn daxpy(alpha: f64, x: ColRef<'_, f64>, y: ColMut<'_, f64>) {
     if alpha == 0.0 {
         return;
     }
-    let x = simd::col_slice(x);
-    simd::with_col_mut(y, |y| simd::axpy(alpha, &x, y));
+    // Reference: plans/20261220_092515_simd-slowdown-fixes.md
+    simd::axpy_col(alpha, x, y);
 }
 
 /// DCOPY: `y = x`.
@@ -28,7 +29,8 @@ pub fn dcopy(x: ColRef<'_, f64>, mut y: ColMut<'_, f64>) {
 
 /// DSCAL: `x *= alpha`.
 pub fn dscal(alpha: f64, x: ColMut<'_, f64>) {
-    simd::with_col_mut(x, |x| simd::scal(alpha, x));
+    // Reference: plans/20261220_092515_simd-slowdown-fixes.md
+    simd::scal_col(alpha, x);
 }
 
 /// DSWAP: exchange `x` and `y`.
