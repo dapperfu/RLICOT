@@ -26,4 +26,4 @@ Targets (old/new Rust A/B): mb02dd, mb02fd, mb01vd, mb04tu, ib01my, mb02cd, tg01
 - [x] dpotrf Upper: in-place strided path
 - [x] Routines: mb04tu, mb04yd, mb01vd, sb04my use the view kernels
 - [x] lib tests and 5-seed Fortran compare pass
-- [ ] A/B on the 13 routines; update docs/simd-evaluation.md
+- [x] A/B on the 13 routines; update docs/simd-evaluation.md

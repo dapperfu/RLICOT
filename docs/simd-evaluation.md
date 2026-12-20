@@ -98,9 +98,33 @@ These come from the code. Measured slowdowns: mb02dd 0.35x, mb02fd 0.41x, mb01vd
    **Fix:** keep the plain loop below a length threshold, and add fixed-size paths for 2 and 3 elements.
 3. **Kernels allocate on every call.** `dgemv` copies x into a `Vec`. `dlarf` and `dlatzm` Right allocate `w`. `dorm2r`, `dormqr` and `dgehrd` allocate `v` for each reflector.
 
+### Status after the fix pass (plans/20261220_092515_simd-slowdown-fixes.md)
+
+All 13 are fixed. `src/la/simd.rs` gained view kernels (`dot_col`, `axpy_col`, `axpy_to_col`, `axpy_from_col`, `dot_col_slice`, `scal_col`, `zip_col`) that use the slice kernels for unit-stride columns and run strided columns in place with no buffer, plus `with_scratch`, a work buffer kept on the stack up to 16 elements. `simd::dot` runs a plain loop below 8 elements. The kernels switched over are drot, ddot/daxpy/dscal, dger, dsyr2, dlarf, dlarfx, dlatzm, dlarz and dgemv. dtrmv, dtrsm and dpotrf Upper copy a strided operand once per call. dlacpy/dlaset/dlascl work in place. The routines switched over are mb04tu, mb04yd, mb01vd and sb04my. The cause of the mb02fd slowdown was dlacpy on a transposed R; the reviewers had blamed dtrsm and dlarf.
+
+Old (8f2f6f5) vs new (60272fc) Rust, largest size, same machine, back to back. Run-to-run noise is about ±15%.
+
+| Routine | Before fix | After fix |
+|---|---|---|
+| mb02dd | 0.35x | 1.11x |
+| mb02fd | 0.41x | 0.94x |
+| mb01vd | 0.45x | 1.47x |
+| mb04tu | 0.45x | 0.97x |
+| ib01my | 0.50x | 1.06x |
+| mb02cd | 0.59x | 1.17x |
+| tg01jd | 0.61x | 1.12x |
+| sb01md | 0.63x | 1.01x |
+| mb02cx | 0.64x | 1.03x |
+| sb04my | 0.78x | 1.17x |
+| mb02gd | 0.79x | 0.87x |
+| mb01yd | 0.80x | 1.00x |
+| mb01ry | 0.85x | 1.07x |
+
+The earlier wins held: tg01dd 7.5x, mc03md 8.3x, mb03vd 6.0x. Library tests (746) and the 5-seed Fortran comparison pass on 60272fc.
+
 ## Remaining opportunities, ranked
 
-1. **Fix the slowdowns above first.** This is cheap, and every change can be bit-exact.
+1. **Fix the slowdowns above first.** Done; see the status table above.
 2. **Blocked Householder.** `dgeqrf`, `dormqr`, `dorgqr`, `dgehrd`, `dgerqf` and `dlarf` are still unblocked level-2 sweeps. A compact-WY form that uses faer matmul would reach about 130 routines. It reorders sums.
 3. **`sb03my` and `sb03mx`**, the Lyapunov solvers under every Riccati solve. They allocate a `Mat` and a `Vec` for each block pair and use serial strided dots. Through sb02rd and sb02qd, they set the run time of the sb02/sb03/sb10 routines that time out at 600 s.
 4. **Sylvester and Lyapunov block kernels.** sb04py, sb03ot, sb03or, sg03ax, sg03ay, sg03bw and sb04rv use serial closure dots over strided rows and allocate tiny matrices per step. Reading rows through a transposed copy, using `simd::dot` and keeping 2x2 buffers on the stack would fix all of them.
