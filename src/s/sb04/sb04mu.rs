@@ -4,6 +4,7 @@
 
 use super::sb04mr::sb04mr;
 use crate::error::{Error, Result};
+use crate::la::simd::{axpy, mat_col, with_mat_col};
 use faer::{MatMut, MatRef};
 
 /// SB04MU: update columns `ind - 1` and `ind` (0-based; Fortran IND - 1 and
@@ -28,12 +29,14 @@ pub fn sb04mu(ind: usize, a: MatRef<'_, f64>, b: MatRef<'_, f64>, mut c: MatMut<
         return Err(Error::IllegalArgument("IND"));
     }
     let i1 = ind - 1;
-    for i in ind + 1..n {
-        for k in 0..m {
-            let ci = c[(k, i)];
-            c[(k, i1)] -= b[(i1, i)] * ci;
-            c[(k, ind)] -= b[(ind, i)] * ci;
-        }
+    // Reference: plans/20261219_184953_simd-vectorization.md
+    let (mut left, right) = c.as_mut().split_at_col_mut(ind + 1);
+    for t in [i1, ind] {
+        with_mat_col(left.as_mut(), t, |ct| {
+            for i in ind + 1..n {
+                axpy(-b[(t, i)], &mat_col(right.as_ref(), i - ind - 1), ct);
+            }
+        });
     }
     // Compact row-wise storage (1-based indices as in the Fortran).
     let m2 = 2 * m;
