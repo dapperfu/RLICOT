@@ -21,12 +21,13 @@ Source: docs/simd-evaluation.md (58 own-loop rows, 128 kernel-bound rows).
 
 - [x] Save this plan to plans/
 - [x] Level 1: ddot (4-way accumulators), daxpy, dscal, dswap over slices
-- [ ] Level 2: dgemv transpose dot and dtrmv via shared dot kernel; dger, dsyr2, dsymv inner loops
-- [ ] dlarf/dlarfx/dlarz/dlatzm: slice dot plus axpy; Right case as column axpys
-- [ ] dtrsm/dtrsv/dtrtrs/dpotrs: column-oriented solves
-- [ ] dgetrf/dgetrs/dgetri/dpotrf/dtrtri: slice trailing updates
-- [ ] drot, dlasr, la/aux.rs lacpy/laset/lascl: hoisted slice loops
-- [ ] Chapter M own-loop routines
-- [ ] Chapters S/N own-loop routines
-- [ ] Chapters A/D/T own-loop routines
-- [ ] Compare against baseline and regenerate benchmarks for touched routines
+- [x] Level 2: dgemv transpose dot and dtrmv via shared dot kernel; dger, dsyr2, dsymv inner loops
+- [x] dlarf/dlarfx/dlarz/dlatzm: slice dot plus axpy; Right case as column axpys
+- [x] dtrsm/dtrsv/dtrtrs/dpotrs: column-oriented solves
+- [x] dgetrf/dgetrs/dgetri/dpotrf/dtrtri: slice trailing updates
+- [x] drot, dlasr, la/aux.rs lacpy/laset/lascl: hoisted slice loops
+- [x] Chapter M own-loop routines
+- [x] Chapters S/N own-loop routines
+- [x] Chapters A/D/T own-loop routines
+- [x] Compare against baseline (5 seeds: baseline failed mb04ty, mb04vd, mb04vx, sb08cd; merged code fails none)
+- [ ] Regenerate benchmarks for touched routines
