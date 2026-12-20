@@ -118,10 +118,19 @@ fn sb08l_clean(pr: &mut Problem) {
         return;
     }
     let [a, b, c, _, br, _] = &mut pr.mats[..] else { unreachable!() };
+    sb08l_canon(a, nq, b, c, br);
     *a = Mat::from_fn(a.nrows(), a.ncols(), |i, j| if i < nq && j < nq { a[(i, j)].abs() } else { 0.0 });
     *b = Mat::from_fn(b.nrows(), b.ncols(), |i, j| if i < nq { b[(i, j)].abs() } else { 0.0 });
     *c = Mat::from_fn(c.nrows(), c.ncols(), |i, j| if j < nq { c[(i, j)].abs() } else { 0.0 });
     *br = Mat::from_fn(br.nrows(), br.ncols(), |i, j| if i < nq { br[(i, j)].abs() } else { 0.0 });
+}
+
+/// Purpose: Orient each 2x2 block of AQ the same way on both sides before comparing.
+/// Rationale: gdb on n = 5 seed = 3 showed the Rust and Fortran AQ differing only by a
+/// 90-degree rotation of a standardized 2x2 block, an equally valid Schur form.
+/// Reference: Req: SRS-VERIF-001, plans/20261219_194558_debug-mb04vd-mb04ty-sb08cd.md
+fn sb08l_canon(a: &mut Mat<f64>, nq: usize, b: &mut Mat<f64>, c: &mut Mat<f64>, br: &mut Mat<f64>) {
+    crate::canon_schur_blocks(a, nq, &mut [b, br], &mut [c]);
 }
 
 /// Continuous system with ALPHA >= 0: Rust "ALPHA", Fortran INFO = -5.
