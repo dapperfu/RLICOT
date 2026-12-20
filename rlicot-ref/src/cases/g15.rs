@@ -24,7 +24,7 @@ pub const CASES: &[Case] = &[
     Case { name: "nf01bu", sizes: QUAD_SIZES, illegal: &[nf01bu_bad_ipar as fn() -> Problem], make: nf01bu_make, rust: nf01bu_rust, fortran: nf01bu_fortran, clean: jtj_clean, ..Case::DEFAULT },
     Case { name: "nf01bw", illegal: &[nf01bw_bad_x as fn() -> Problem], make: nf01bw_make, rust: nf01bw_rust, fortran: nf01bw_fortran, ..Case::DEFAULT },
     Case { name: "nf01bx", make: nf01bx_make, rust: nf01bx_rust, fortran: nf01bx_fortran, ..Case::DEFAULT },
-    Case { name: "nf01bs", sizes: &[8, 64, 256], illegal: &[nf01bs_bad_fnorm as fn() -> Problem], make: nf01bs_make, rust: nf01bs_rust, fortran: nf01bs_fortran, clean: nf01bs_clean, tol_k: 64.0, known_mismatch: Some("NF01BS: for IPAR=(ST,BN,BSM,BSN)=(1,2,3,2) (BSN < BSM < 2*BSN) the Rust R differs by ~0.79 from Fortran; the Fortran R was checked against an independent numpy block QR, so the port is wrong there; 140 other block configurations agree"), ..Case::DEFAULT },
+    Case { name: "nf01bs", sizes: &[8, 64, 256], illegal: &[nf01bs_bad_fnorm as fn() -> Problem], make: nf01bs_make, rust: nf01bs_rust, fortran: nf01bs_fortran, clean: nf01bs_clean, tol_k: 64.0, known_mismatch: Some("NF01BS: with ST = 0 and BSM = BSN (n=5 seed=16, IPAR = (0,2,2,2)) the Fortran R is wrong: a hand-computed pivoted QR of each 2x2 block gives R01 = 0.7086, |R11| = 0.2244 and R01 = -0.7912, |R11| = 0.1629, which the Rust returns, while the Fortran returns 1.1693, -1.0056 and zeros (checked with gdb, plans/20261219_211924_check-known-mismatches.md). The old (1,2,3,2) mismatch no longer occurs."), ..Case::DEFAULT },
 ];
 
 fn col(m: &Mat<f64>) -> &[f64] {
