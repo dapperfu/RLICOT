@@ -4,6 +4,8 @@
 the Fortran 77 Subroutine Library In COntrol Theory, built with `faer` instead of
 BLAS/LAPACK.
 
+![A crab at a whiteboard, defending an oscillating step response as sideways progress toward the setpoint](docs/img/crab-controls.svg)
+
 This is a proof of concept. An AI agent ported a large, established numerical
 library, and every step was driven by requirements, not by "vibing". Each routine
 traces back to a written requirement, is checked against the Fortran reference on
