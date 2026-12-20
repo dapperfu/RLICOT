@@ -173,6 +173,39 @@ pub fn compare(case: &Case, n: usize, rust: &Problem, fortran: &Problem) -> Resu
     Ok(())
 }
 
+/// Purpose: Observed relative error of `rust` against `fortran`: the largest max|r - f| / max(max|f|, 1) over all real outputs.
+/// Rationale: `compare` only says pass or fail; the report needs the actual figure, on the same scale.
+/// Assumptions: Integer outputs are excluded; they are compared exactly by `compare`.
+/// Constraints: Returns infinity when output arity or shapes differ or a non-finite value disagrees.
+/// Reference: Req: SRS-VERIF-001, plans/20261219_193143_relative-error-report.md
+pub fn rel_error(rust: &Problem, fortran: &Problem) -> f64 {
+    if rust.mats.len() != fortran.mats.len() || rust.scalars.len() != fortran.scalars.len() {
+        return f64::INFINITY;
+    }
+    let mut worst = 0.0f64;
+    for (r, f) in rust.mats.iter().zip(&fortran.mats) {
+        if r.shape() != f.shape() {
+            return f64::INFINITY;
+        }
+        let (mut diff, mut scale) = (0.0f64, 0.0f64);
+        for j in 0..f.ncols() {
+            for i in 0..f.nrows() {
+                let (x, y) = (r[(i, j)], f[(i, j)]);
+                if y.is_finite() {
+                    scale = scale.max(y.abs());
+                }
+                diff = diff.max(entry_diff(x, y));
+            }
+        }
+        worst = worst.max(diff / scale.max(1.0));
+    }
+    for (r, f) in rust.scalars.iter().zip(&fortran.scalars) {
+        let scale = if f.is_finite() { f.abs() } else { 0.0 };
+        worst = worst.max(entry_diff(*r, *f) / scale.max(1.0));
+    }
+    worst
+}
+
 /// Purpose: Replace the reference LAPACK XERBLA, which prints and STOPs the process on INFO < 0.
 /// Rationale: The illegal-argument comparison needs the Fortran routine to return its INFO to the caller.
 /// Assumptions: A symbol defined in the test executable takes precedence over liblapack's for both static and dynamic references.
